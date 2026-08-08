@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { Star, Shield, ShoppingCart, ArrowRight } from "lucide-react";
 
 const products = [
@@ -129,19 +131,34 @@ function StarRating({ rating, reviews }) {
 }
 
 function ProductCard({ product }) {
-  const {
-    brand,
-    title,
-    image,
-    discount,
-    rating,
-    reviews,
-    price,
-    originalPrice,
-    warranty,
-    inStock,
-  } = product;
+  const brand = product.brand?.name || product.brand || "Unknown Brand";
 
+const title = product.name || product.title;
+
+const image = product.image
+  ? `http://127.0.0.1:8003/uploads/products/${product.image}`
+  : "https://via.placeholder.com/400x300?text=No+Image";
+
+const price = product.price;
+
+const originalPrice = product.discount_price || product.originalPrice || product.price;
+
+const rating = 4;
+
+const reviews = product.total_reviews || product.reviews || 0;
+
+const warranty = "2 Years Warranty";
+
+const inStock = Number(product.stock) > 0;
+
+const discount =
+  product.discount_price
+    ? Math.round(
+        ((Number(product.price) - Number(product.discount_price)) /
+          Number(product.price)) *
+          100
+      )
+    : product.discount || 0;
   return (
     <div
       style={{
@@ -258,6 +275,20 @@ function ProductCard({ product }) {
 }
 
 export default function FeaturedProducts() {
+ const [apiProducts, setApiProducts] = useState([]);
+
+useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      const res = await axios.get("http://127.0.0.1:8003/api/products");
+      setApiProducts(res.data.data);
+    } catch (error) {
+      console.error("Failed to load products:", error);
+    }
+  };
+
+  fetchProducts();
+}, []);
   return (
     <section style={{ backgroundColor: "#f8fafc", width: "100%" }}>
       <div
@@ -313,9 +344,12 @@ export default function FeaturedProducts() {
             gap: "24px",
           }}
         >
-          {products.map((product) => (
-            <ProductCard key={product.title} product={product} />
-          ))}
+          {(apiProducts.length > 0 ? apiProducts : products).map((product, index) => (
+  <ProductCard
+    key={product.id || index}
+    product={product}
+  />
+))}
         </div>
       </div>
     </section>
