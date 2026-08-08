@@ -82,17 +82,17 @@ export default function HeroSection() {
               style={{ gap: "16px", marginBottom: "40px" }}
             >
               <button
-                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500"
+                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
                 style={{ padding: "16px 32px", fontSize: "16px" }}
               >
                 Shop Now
                 <ArrowRight className="h-5 w-5" />
               </button>
               <button
-                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10"
+                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer"
                 style={{ padding: "16px 32px", fontSize: "16px" }}
               >
-                <Sparkles className="h-5 w-5 text-amber-400" />
+                <Sparkles className="h-5 w-5 text-amber-400 " />
                 AI Recommendation
               </button>
             </div>
