@@ -64,12 +64,12 @@ function Register() {
 
   return (
 
-<div className="min-h-screen flex bg-white">
+<div className="min-h-screen justify-center flex bg-white">
 
 
 {/* LEFT SIDE */}
 
-<div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-950 to-blue-700 text-white px-16 py-12 flex-col justify-between">
+{/* <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-950 to-blue-700 text-white px-16 py-12 flex-col justify-between">
 
 
 <div>
@@ -174,7 +174,7 @@ Satisfaction
 </div>
 
 
-</div>
+</div> */}
 
 
 
@@ -184,7 +184,6 @@ Satisfaction
 
 
 <div className="w-full lg:w-1/2 flex items-center justify-center px-12">
-
 
 <div className="w-full max-w-xl">
 

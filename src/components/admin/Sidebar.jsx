@@ -8,7 +8,6 @@ import {
   Tag,
   Award,
   Boxes,
-  History,
   ShoppingBag,
   CreditCard,
   RotateCcw,
@@ -26,10 +25,16 @@ import {
 
 const nav = [
   {
-    label: "Overview",
-    collapsible: false,
-    items: [{ label: "Dashboard", icon: LayoutGrid, active: true }],
-  },
+  label: "Overview",
+  collapsible: false,
+  items: [
+    {
+      label: "Dashboard",
+      icon: LayoutGrid,
+      path: "/admin/dashboard",
+    },
+  ],
+},
   {
     label: "Catalog",
     collapsible: true,
@@ -46,12 +51,46 @@ const nav = [
   sub: true,
   path: "/admin/products/create",
 },
-      { label: "All Categories", icon: Tag },
-      { label: "Add Category", icon: Plus, sub: true },
-      { label: "All Brands", icon: Award, hovered: true },
-      { label: "Add Brand", icon: Plus, sub: true },
-      { label: "Inventory", icon: Boxes },
-      { label: "Stock History", icon: History },
+      {
+  label: "All Categories",
+  icon: Tag,
+  path: "/admin/categories",
+},
+{
+  label: "Add Category",
+  icon: Plus,
+  sub: true,
+  path: "/admin/categories/create",
+},
+     {
+  label: "All Brands",
+  icon: Award,
+  path: "/admin/brands",
+},
+      {
+  label: "Add Brand",
+  icon: Plus,
+  sub: true,
+  path: "/admin/brands/create",
+},
+    {
+  label: "Inventory",
+  icon: Boxes,
+  path: "/admin/inventories",
+},
+
+{
+  label: "Customers",
+  icon: Users,
+  path: "/admin/customers",
+},
+
+{
+  label: "Add Customer",
+  icon: Plus,
+  sub: true,
+  path: "/admin/customers/create",
+},
     ],
   },
   {
