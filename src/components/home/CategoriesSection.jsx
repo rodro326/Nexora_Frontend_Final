@@ -1,14 +1,68 @@
 import { useEffect, useState } from "react";
-import { Zap, BatteryCharging, Sun, Wrench, Home, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  Zap,
+  BatteryCharging,
+  Sun,
+  Wrench,
+  Home,
+  ArrowRight,
+} from "lucide-react";
 
-const categories = [
-  { name: "IPS / UPS", count: "48 Products", icon: Zap, iconBg: "#e6f0ff", iconColor: "#2563eb", border: "#dbeafe" },
-  { name: "Batteries", count: "72 Products", icon: BatteryCharging, iconBg: "#e6f9f0", iconColor: "#0f9d58", border: "#d1fae5" },
-  { name: "Solar Panels", count: "36 Products", icon: Sun, iconBg: "#fff7e0", iconColor: "#d97706", border: "#fef3c7" },
-  { name: "Inverters", count: "24 Products", icon: Zap, iconBg: "#f2e9ff", iconColor: "#7c3aed", border: "#ede9fe" },
-  { name: "Accessories", count: "96 Products", icon: Wrench, iconBg: "#ffe9ec", iconColor: "#e11d48", border: "#fecdd3" },
-  { name: "Home Solutions", count: "18 Products", icon: Home, iconBg: "#e6fbfb", iconColor: "#0891b2", border: "#cffafe" },
-];
+import { getCategories } from "../../services/categoryService";
+
+
+const categoryDesign = {
+  "IPS / UPS": {
+    icon: Zap,
+    iconBg: "#e6f0ff",
+    iconColor: "#2563eb",
+    border: "#dbeafe",
+  },
+
+  "Batteries": {
+    icon: BatteryCharging,
+    iconBg: "#e6f9f0",
+    iconColor: "#0f9d58",
+    border: "#d1fae5",
+  },
+
+  "Solar Panels": {
+    icon: Sun,
+    iconBg: "#fff7e0",
+    iconColor: "#d97706",
+    border: "#fef3c7",
+  },
+
+  "Inverters": {
+    icon: Zap,
+    iconBg: "#f2e9ff",
+    iconColor: "#7c3aed",
+    border: "#ede9fe",
+  },
+
+  "Accessories": {
+    icon: Wrench,
+    iconBg: "#ffe9ec",
+    iconColor: "#e11d48",
+    border: "#fecdd3",
+  },
+
+  "Home Solutions": {
+    icon: Home,
+    iconBg: "#e6fbfb",
+    iconColor: "#0891b2",
+    border: "#cffafe",
+  },
+};
+
+
+const defaultDesign = {
+  icon: Zap,
+  iconBg: "#e6f0ff",
+  iconColor: "#2563eb",
+  border: "#dbeafe",
+};
 
 function useCountdown(initialSeconds) {
   const [seconds, setSeconds] = useState(initialSeconds);
@@ -53,6 +107,27 @@ function TimeBox({ value, label }) {
 }
 
 export default function CategoriesAndFlashSale() {
+  const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  const fetchCategories = async () => {
+    try {
+      const response = await getCategories();
+
+      console.log("Categories:", response);
+
+      setCategories(response.data || []);
+    } catch (error) {
+      console.error("Failed to load categories:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchCategories();
+}, []);
   const { hours, mins, secs } = useCountdown(5 * 3600 + 42 * 60 + 17);
 
   return (
@@ -88,7 +163,7 @@ export default function CategoriesAndFlashSale() {
             </p>
           </div>
           <a
-            href="#"
+         href="/categories"
             style={{
               display: "flex",
               alignItems: "center",
@@ -113,41 +188,84 @@ export default function CategoriesAndFlashSale() {
             marginBottom: "40px",
           }}
         >
-          {categories.map(({ name, count, icon: Icon, iconBg, iconColor, border }) => (
-            <div
-              key={name}
-              style={{
-                backgroundColor: "#ffffff",
-                border: `1px solid ${border}`,
-                borderRadius: "16px",
-                padding: "28px 20px",
-                textAlign: "center",
-                cursor: "pointer",
-                boxSizing: "border-box",
-              }}
-            >
-              <div
-                style={{
-                  width: "56px",
-                  height: "56px",
-                  borderRadius: "14px",
-                  backgroundColor: iconBg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 16px",
-                }}
-              >
-                <Icon style={{ width: "26px", height: "26px", color: iconColor }} />
-              </div>
-              <div style={{ fontSize: "17px", fontWeight: 600, color: "#0f172a" }}>
-                {name}
-              </div>
-              <div style={{ fontSize: "14px", color: "#94a3b8", marginTop: "4px" }}>
-                {count}
-              </div>
-            </div>
-          ))}
+         {!loading &&
+  categories.map((category) => {
+
+    const design =
+      categoryDesign[category.name] || defaultDesign;
+
+    const Icon = design.icon;
+
+return (
+  <div
+    key={category.id}
+    onClick={() => navigate(`/category/${category.id}`)}
+    style={{
+      backgroundColor: "#ffffff",
+      border: `1px solid ${design.border}`,
+      borderRadius: "16px",
+      padding: "28px 20px",
+      textAlign: "center",
+      cursor: "pointer",
+      boxSizing: "border-box",
+    }}
+  >
+        <div
+          style={{
+            width: "56px",
+            height: "56px",
+            borderRadius: "14px",
+            backgroundColor: design.iconBg,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            margin: "0 auto 16px",
+          }}
+        >
+         {category.image ? (
+  <img
+    src={`http://127.0.0.1:8000/uploads/categories/${category.image}`}
+    alt={category.name}
+    style={{
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      borderRadius: "14px",
+    }}
+  />
+) : (
+  <Icon
+    size={30}
+    style={{
+      color: design.iconColor,
+    }}
+  />
+)}
+        </div>
+
+        <div
+          style={{
+            fontSize: "17px",
+            fontWeight: 600,
+            color: "#0f172a",
+          }}
+        >
+          {category.name}
+        </div>
+
+        <div
+          style={{
+            fontSize: "14px",
+            color: "#94a3b8",
+            marginTop: "4px",
+          }}
+        >
+          Products
+        </div>
+
+      </div>
+    );
+  })}
         </div>
 
         {/* Flash sale banner */}

@@ -110,7 +110,11 @@ const nav = [
     items: [
       { label: "Service Requests", icon: Wrench },
       { label: "Warranty", icon: ShieldCheck },
-      { label: "Technicians", icon: Users },
+    {
+  label: "Technicians",
+  icon: Users,
+  path: "/admin/technicians",
+},
     ],
   },
   {

@@ -535,11 +535,13 @@ const handleUpdate = async () => {
     formData.append("category_id", basicInfo.category);
     formData.append("brand_id", basicInfo.brand);
     formData.append("name", basicInfo.name);
+    formData.append("sku", basicInfo.sku);
     formData.append("price", pricing.regularPrice);
     formData.append("discount_price", pricing.discountPrice);
     formData.append("stock", pricing.stockQuantity);
     formData.append("short_description", basicInfo.shortDescription);
     formData.append("description", basicInfo.fullDescription);
+    formData.append("warranty", basicInfo.warranty);
 
     formData.append(
       "specification",
@@ -867,76 +869,49 @@ const handleUpdate = async () => {
               )}
 
               {/* ---------------- Pricing tab ---------------- */}
-              {activeTab === "pricing" && (
-                <div style={{ ...s.fieldGridTwo, ...(isDesktop ? s.fieldGridTwoDesktop : {}) }}>
-                  <FormField label="Regular Price" required>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={pricing.regularPrice}
-                      onChange={(e) => updatePricing("regularPrice", e.target.value)}
-                      style={s.input}
-                    />
-                  </FormField>
-                  <FormField label="Discount Price">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={pricing.discountPrice}
-                      onChange={(e) => updatePricing("discountPrice", e.target.value)}
-                      style={s.input}
-                    />
-                  </FormField>
-                  <FormField label="Cost Price">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={pricing.costPrice}
-                      onChange={(e) => updatePricing("costPrice", e.target.value)}
-                      style={s.input}
-                    />
-                  </FormField>
-                  <FormField label="Stock Quantity" required>
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="0"
-                      value={pricing.stockQuantity}
-                      onChange={(e) => updatePricing("stockQuantity", e.target.value)}
-                      style={s.input}
-                    />
-                  </FormField>
-                  <FormField label="Low Stock Alert">
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="0"
-                      value={pricing.lowStockAlert}
-                      onChange={(e) => updatePricing("lowStockAlert", e.target.value)}
-                      style={s.input}
-                    />
-                  </FormField>
-                  <FormField label="Installation Cost">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={pricing.installationCost}
-                      onChange={(e) =>
-                        updatePricing("installationCost", e.target.value)
-                      }
-                      style={s.input}
-                    />
-                  </FormField>
-                </div>
-              )}
+            {activeTab === "pricing" && (
+  <div
+    style={{
+      ...s.fieldGridTwo,
+      ...(isDesktop ? s.fieldGridTwoDesktop : {}),
+    }}
+  >
+    <FormField label="Regular Price" required>
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="0.00"
+        value={pricing.regularPrice}
+        onChange={(e) => updatePricing("regularPrice", e.target.value)}
+        style={s.input}
+      />
+    </FormField>
+
+    <FormField label="Discount Price">
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="0.00"
+        value={pricing.discountPrice}
+        onChange={(e) => updatePricing("discountPrice", e.target.value)}
+        style={s.input}
+      />
+    </FormField>
+
+    <FormField label="Stock Quantity" required>
+      <input
+        type="number"
+        min="0"
+        placeholder="0"
+        value={pricing.stockQuantity}
+        onChange={(e) => updatePricing("stockQuantity", e.target.value)}
+        style={s.input}
+      />
+    </FormField>
+  </div>
+)}
             </div>
           </div>
         </div>

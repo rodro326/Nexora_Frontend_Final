@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Search, Bell } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Bell } from "lucide-react";
 
 function getFormattedToday() {
   return new Date().toLocaleDateString("en-US", {
@@ -14,26 +15,22 @@ export default function AdminTopbar({
   pageTitle = "Dashboard Overview",
   pageSubtitle,
 }) {
+  const navigate = useNavigate();
+
   const [collapsed, setCollapsed] = useState(false);
   const subtitle = pageSubtitle || getFormattedToday();
 
   return (
     <div style={{ width: "100%", fontFamily: "inherit" }}>
-      <style>{`
-        .topbar-icon-btn:hover {
-          background-color: #f1f5f9;
-        }
-        .topbar-search-input {
-          transition: box-shadow 120ms ease, border-color 120ms ease;
-        }
-        .topbar-search-input:focus {
-          outline: none;
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
-        }
-      `}</style>
+      <style>
+        {`
+          .topbar-icon-btn:hover {
+            background-color: #f1f5f9;
+          }
+        `}
+      </style>
 
-      {/* Top row: search / bell / avatar */}
+      {/* Top row */}
       <div
         style={{
           height: "64px",
@@ -65,42 +62,23 @@ export default function AdminTopbar({
           }}
         >
           {collapsed ? (
-            <ChevronRight style={{ width: "16px", height: "16px", color: "#94a3b8" }} />
+            <ChevronRight
+              style={{
+                width: "16px",
+                height: "16px",
+                color: "#94a3b8",
+              }}
+            />
           ) : (
-            <ChevronLeft style={{ width: "16px", height: "16px", color: "#94a3b8" }} />
+            <ChevronLeft
+              style={{
+                width: "16px",
+                height: "16px",
+                color: "#94a3b8",
+              }}
+            />
           )}
         </button>
-
-        {/* Search bar */}
-        <div style={{ position: "relative", flex: "1 1 auto", maxWidth: "384px" }}>
-          <Search
-            style={{
-              position: "absolute",
-              left: "12px",
-              top: "50%",
-              transform: "translateY(-50%)",
-              width: "15px",
-              height: "15px",
-              color: "#94a3b8",
-              pointerEvents: "none",
-            }}
-          />
-          <input
-            type="text"
-            placeholder="Search anything..."
-            className="topbar-search-input"
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              backgroundColor: "#f8fafc",
-              border: "1px solid #e2e8f0",
-              borderRadius: "8px",
-              padding: "8px 16px 8px 36px",
-              fontSize: "14px",
-              color: "#334155",
-            }}
-          />
-        </div>
 
         {/* Right side group */}
         <div
@@ -126,7 +104,14 @@ export default function AdminTopbar({
               cursor: "pointer",
             }}
           >
-            <Bell style={{ width: "17px", height: "17px", color: "#64748b" }} />
+            <Bell
+              style={{
+                width: "17px",
+                height: "17px",
+                color: "#64748b",
+              }}
+            />
+
             <span
               style={{
                 position: "absolute",
@@ -141,8 +126,31 @@ export default function AdminTopbar({
           </button>
 
           {/* Divider */}
-          <div style={{ width: "1px", height: "28px", backgroundColor: "#e2e8f0" }} />
-
+          <div
+            style={{
+              width: "1px",
+              height: "28px",
+              backgroundColor: "#e2e8f0",
+            }}
+          />
+<button
+  onClick={() => navigate("/")}
+  style={{
+    display: "flex",
+    alignItems: "center",
+    gap: "7px",
+    backgroundColor: "#2563eb",
+    color: "#ffffff",
+    border: "none",
+    borderRadius: "9px",
+    padding: "9px 14px",
+    fontSize: "13px",
+    fontWeight: 600,
+    cursor: "pointer",
+  }}
+>
+  View Website
+</button>
           {/* Avatar + info */}
           <div
             style={{
@@ -170,11 +178,26 @@ export default function AdminTopbar({
             >
               A
             </div>
+
             <div style={{ whiteSpace: "nowrap" }}>
-              <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b" }}>
+              <div
+                style={{
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#1e293b",
+                }}
+              >
                 Admin User
               </div>
-              <div style={{ fontSize: "10px", color: "#94a3b8" }}>Super Admin</div>
+
+              <div
+                style={{
+                  fontSize: "10px",
+                  color: "#94a3b8",
+                }}
+              >
+                Super Admin
+              </div>
             </div>
           </div>
         </div>
@@ -195,16 +218,35 @@ export default function AdminTopbar({
         }}
       >
         <div>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "#0f172a" }}>
+          <div
+            style={{
+              fontSize: "18px",
+              fontWeight: 700,
+              color: "#0f172a",
+            }}
+          >
             {pageTitle}
           </div>
-          <div style={{ fontSize: "14px", color: "#64748b", marginTop: "2px" }}>
+
+          <div
+            style={{
+              fontSize: "14px",
+              color: "#64748b",
+              marginTop: "2px",
+            }}
+          >
             {subtitle}
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          {/* Actions slot — pass buttons via props/children if needed */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+          }}
+        >
+          {/* Actions slot */}
         </div>
       </div>
     </div>

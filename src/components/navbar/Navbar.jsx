@@ -8,6 +8,8 @@ import {
   FiBell,
   FiMenu,
   FiX,
+  FiLogIn,
+  FiUserPlus,
 } from "react-icons/fi";
 import { HiLightningBolt } from "react-icons/hi";
 
@@ -24,6 +26,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  // purely visual toggle for the search bar's expand/collapse animation
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
 
@@ -107,9 +112,35 @@ const handleLogout = () => {
 
           {/* Search */}
 
-          <button className="text-gray-600 transition hover:text-blue-600">
-            <FiSearch size={21} />
-          </button>
+          <div className="flex items-center">
+            <div
+              className={`flex items-center overflow-hidden rounded-full border transition-all duration-300 ease-out ${
+                searchOpen
+                  ? "w-56 border-gray-200 bg-gray-50 px-4"
+                  : "w-0 border-transparent"
+              }`}
+            >
+              <input
+                type="text"
+                placeholder="Search products..."
+                className={`h-10 w-full bg-transparent text-sm text-gray-700 placeholder:text-gray-400 outline-none transition-opacity duration-200 ${
+                  searchOpen ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            </div>
+
+            <button
+              onClick={() => setSearchOpen((prev) => !prev)}
+              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition ${
+                searchOpen
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+              }`}
+              aria-label={searchOpen ? "Close search" : "Open search"}
+            >
+              {searchOpen ? <FiX size={19} /> : <FiSearch size={19} />}
+            </button>
+          </div>
 
           {/* Cart */}
 
@@ -150,16 +181,18 @@ const handleLogout = () => {
   <>
     <NavLink
       to="/login"
-      className="text-[15px] font-medium text-gray-700 transition hover:text-blue-600"
+      className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-[15px] font-semibold text-gray-700 transition hover:bg-gray-100 hover:text-blue-600"
     >
+      <FiLogIn size={17} />
       Login
     </NavLink>
 
 
     <NavLink
       to="/register"
-      className="rounded-xl bg-blue-600 px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-blue-700"
+      className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-blue-500/25 transition hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-500/30"
     >
+      <FiUserPlus size={17} />
       Register
     </NavLink>
   </>
@@ -181,6 +214,16 @@ const handleLogout = () => {
       {menuOpen && (
         <div className="border-t border-gray-200 bg-white lg:hidden">
           <div className="flex flex-col px-6 py-5">
+
+            {/* Mobile search */}
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+              <FiSearch size={18} className="text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search products..."
+                className="w-full bg-transparent text-sm text-gray-700 placeholder:text-gray-400 outline-none"
+              />
+            </div>
 
             {navLinks.map((item) => (
               <NavLink
@@ -204,16 +247,18 @@ const handleLogout = () => {
             <NavLink
               to="/login"
               onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-4 py-3 text-[15px] font-medium text-gray-700 hover:bg-gray-100"
+              className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-[15px] font-semibold text-gray-700 transition hover:bg-gray-100 hover:text-blue-600"
             >
+              <FiLogIn size={17} />
               Login
             </NavLink>
 
             <NavLink
               to="/register"
               onClick={() => setMenuOpen(false)}
-              className="mt-3 rounded-xl bg-blue-600 px-4 py-3 text-center text-[15px] font-semibold text-white hover:bg-blue-700"
+              className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-3 text-center text-[15px] font-semibold text-white shadow-md shadow-blue-500/25 transition hover:from-blue-700 hover:to-indigo-700"
             >
+              <FiUserPlus size={17} />
               Register
             </NavLink>
 

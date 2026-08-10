@@ -28,11 +28,14 @@ function Register() {
 
     try {
 
-      await api.post("/register", formData);
+     const response = await api.post("/register", formData);
 
-      alert("OTP sent to your email");
+// Save email for OTP verification
+localStorage.setItem("verify_email", formData.email);
 
-      navigate("/verify-otp");
+alert("OTP sent to your email");
+
+navigate("/verify-otp");
 
     } catch(error){
 
@@ -64,7 +67,19 @@ function Register() {
 
   return (
 
-<div className="min-h-screen justify-center flex bg-white">
+<div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 px-4 sm:px-6 py-10 sm:py-14">
+
+{/* decorative background */}
+<div className="pointer-events-none absolute -top-40 -left-32 w-[28rem] h-[28rem] rounded-full bg-blue-200/50 blur-3xl" />
+<div className="pointer-events-none absolute -bottom-40 -right-32 w-[28rem] h-[28rem] rounded-full bg-indigo-200/50 blur-3xl" />
+<div
+  className="pointer-events-none absolute inset-0 opacity-[0.4]"
+  style={{
+    backgroundImage:
+      "radial-gradient(#cbd5e1 1px, transparent 1px)",
+    backgroundSize: "26px 26px",
+  }}
+/>
 
 
 {/* LEFT SIDE */}
@@ -183,29 +198,37 @@ Satisfaction
 {/* RIGHT SIDE */}
 
 
-<div className="w-full lg:w-1/2 flex items-center justify-center px-12">
+<div className="relative w-full max-w-xl">
 
-<div className="w-full max-w-xl">
+<div className="flex flex-col items-center text-center mb-8 sm:mb-10">
 
+  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/30 mb-4">
+    ⚡
+  </div>
 
-<h1 className="text-4xl font-bold text-gray-900">
-Create your account
-</h1>
+  <span className="font-semibold text-gray-500 text-sm tracking-wide uppercase mb-2">
+    Molla IPS & Solar
+  </span>
 
+  <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight">
+  Create your account
+  </h1>
 
-<p className="text-gray-500 mt-3 text-lg">
-Join Molla IPS & Solar — free forever for customers.
-</p>
+  <p className="text-gray-500 mt-3 text-lg">
+  Join Molla IPS & Solar — free forever for customers.
+  </p>
+
+</div>
 
 
 
 <form
 onSubmit={handleSubmit}
-className="mt-8 bg-white border border-gray-200 rounded-3xl shadow-xl p-10"
+className="bg-white border border-gray-100 rounded-3xl shadow-xl shadow-blue-900/5 p-6 sm:p-10"
 >
 
 
-<label className="font-semibold text-gray-700">
+<label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
 Full Name
 </label>
 
@@ -216,12 +239,12 @@ name="name"
 placeholder="Your name"
 value={formData.name}
 onChange={handleChange}
-className="w-full mt-2 mb-5 p-4 rounded-xl border border-gray-200"
+className="w-full mt-2 mb-6 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
 />
 
 
 
-<label className="font-semibold text-gray-700">
+<label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
 Email Address
 </label>
 
@@ -232,32 +255,32 @@ name="email"
 placeholder="your@email.com"
 value={formData.email}
 onChange={handleChange}
-className="w-full mt-2 mb-5 p-4 rounded-xl border border-gray-200"
+className="w-full mt-2 mb-6 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
 />
 
 
 
-<label className="font-semibold text-gray-700">
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 mb-6">
+
+<div>
+<label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
 Password
 </label>
-
 
 <input
 type="password"
 name="password"
-placeholder="Minimum 8 characters"
+placeholder="Min. 8 characters"
 value={formData.password}
 onChange={handleChange}
-className="w-full mt-2 mb-5 p-4 rounded-xl border border-gray-200"
+className="w-full mt-2 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
 />
+</div>
 
-
-
-
-<label className="font-semibold text-gray-700">
+<div>
+<label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
 Confirm Password
 </label>
-
 
 <input
 type="password"
@@ -265,27 +288,33 @@ name="password_confirmation"
 placeholder="Re-enter password"
 value={formData.password_confirmation}
 onChange={handleChange}
-className="w-full mt-2 mb-5 p-4 rounded-xl border border-gray-200"
+className="w-full mt-2 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+/>
+</div>
+
+</div>
+
+
+
+<label className="flex gap-3 items-center mb-8 cursor-pointer select-none">
+
+<input
+  type="checkbox"
+  className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
 />
 
-
-
-<div className="flex gap-2 items-center mb-6">
-
-<input type="checkbox"/>
-
-<span>
+<span className="text-base text-gray-600">
 I agree to Terms & Conditions
 </span>
 
-</div>
+</label>
 
 
 
 
 <button
   type="submit"
-  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-semibold text-lg cursor-pointer"
+  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.99] text-white py-4 sm:py-5 rounded-2xl font-semibold text-lg sm:text-xl shadow-lg shadow-blue-500/25 cursor-pointer transition"
 >
   Create Account →
 </button>
@@ -293,22 +322,19 @@ I agree to Terms & Conditions
 
 
 
-<p className="text-center mt-6 text-gray-600">
+<p className="text-center mt-7 text-gray-600 text-base">
 
 Already have an account?
 
 <span
   onClick={() => navigate("/login")}
-  className="text-blue-600 ml-2 cursor-pointer"
+  className="text-blue-600 font-semibold ml-2 cursor-pointer hover:text-blue-700"
 >
   Sign in
 </span>
 
 </p>
 </form>
-
-
-</div>
 
 
 </div>
