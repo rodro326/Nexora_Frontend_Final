@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
+
 import {
   Zap,
   LayoutGrid,
@@ -23,411 +24,899 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+
+// =====================================================
+// SIDEBAR NAVIGATION
+// =====================================================
+
 const nav = [
   {
-  label: "Overview",
-  collapsible: false,
-  items: [
-    {
-      label: "Dashboard",
-      icon: LayoutGrid,
-      path: "/admin/dashboard",
-    },
-  ],
-},
+    label: "Overview",
+    collapsible: false,
+    items: [
+      {
+        label: "Dashboard",
+        icon: LayoutGrid,
+        path: "/admin/dashboard",
+      },
+    ],
+  },
+
   {
     label: "Catalog",
     collapsible: true,
     defaultOpen: true,
     items: [
-    {
-  label: "All Products",
-  icon: Package,
-  path: "/admin/products",
-},
-     {
-  label: "Add Product",
-  icon: Plus,
-  sub: true,
-  path: "/admin/products/create",
-},
       {
-  label: "All Categories",
-  icon: Tag,
-  path: "/admin/categories",
-},
-{
-  label: "Add Category",
-  icon: Plus,
-  sub: true,
-  path: "/admin/categories/create",
-},
-     {
-  label: "All Brands",
-  icon: Award,
-  path: "/admin/brands",
-},
+        label: "All Products",
+        icon: Package,
+        path: "/admin/products",
+      },
       {
-  label: "Add Brand",
-  icon: Plus,
-  sub: true,
-  path: "/admin/brands/create",
-},
-    {
-  label: "Inventory",
-  icon: Boxes,
-  path: "/admin/inventories",
-},
-
-{
-  label: "Customers",
-  icon: Users,
-  path: "/admin/customers",
-},
-
-{
-  label: "Add Customer",
-  icon: Plus,
-  sub: true,
-  path: "/admin/customers/create",
-},
+        label: "Add Product",
+        icon: Plus,
+        sub: true,
+        path: "/admin/products/create",
+      },
+      {
+        label: "All Categories",
+        icon: Tag,
+        path: "/admin/categories",
+      },
+      {
+        label: "Add Category",
+        icon: Plus,
+        sub: true,
+        path: "/admin/categories/create",
+      },
+      {
+        label: "All Brands",
+        icon: Award,
+        path: "/admin/brands",
+      },
+      {
+        label: "Add Brand",
+        icon: Plus,
+        sub: true,
+        path: "/admin/brands/create",
+      },
+      {
+        label: "Inventory",
+        icon: Boxes,
+        path: "/admin/inventories",
+      },
+      {
+        label: "Customers",
+        icon: Users,
+        path: "/admin/customers",
+      },
+      {
+        label: "Add Customer",
+        icon: Plus,
+        sub: true,
+        path: "/admin/customers/create",
+      },
     ],
   },
+
+  // ===================================================
+  // SALES
+  // ===================================================
+
   {
     label: "Sales",
     collapsible: true,
-    defaultOpen: false,
+    defaultOpen: true,
+
     items: [
-      { label: "Orders", icon: ShoppingBag },
-      { label: "Payments", icon: CreditCard },
-      { label: "Refunds", icon: RotateCcw },
+      {
+        label: "Orders",
+        icon: ShoppingBag,
+        path: "/admin/orders",
+      },
+
+      {
+        label: "Payments",
+        icon: CreditCard,
+      },
+
+      {
+        label: "Refunds",
+        icon: RotateCcw,
+      },
     ],
   },
+
+  // ===================================================
+  // SERVICES
+  // ===================================================
+
   {
     label: "Services",
     collapsible: true,
     defaultOpen: false,
+
     items: [
-      { label: "Service Requests", icon: Wrench },
-      { label: "Warranty", icon: ShieldCheck },
-    {
-  label: "Technicians",
-  icon: Users,
-  path: "/admin/technicians",
-},
+      {
+        label: "Service Requests",
+        icon: Wrench,
+      },
+
+      {
+        label: "Warranty",
+        icon: ShieldCheck,
+      },
+
+      {
+        label: "Technicians",
+        icon: Users,
+        path: "/admin/technicians",
+      },
     ],
   },
+
+  // ===================================================
+  // INSIGHTS
+  // ===================================================
+
   {
     label: "Insights",
     collapsible: false,
+
     items: [
-      { label: "Reports", icon: BarChart3 },
-      { label: "Analytics", icon: PieChart },
+      {
+        label: "Reports",
+        icon: BarChart3,
+      },
+
+      {
+        label: "Analytics",
+        icon: PieChart,
+      },
     ],
   },
+
+  // ===================================================
+  // SYSTEM
+  // ===================================================
+
   {
     label: "System",
     collapsible: false,
-    items: [{ label: "Settings", icon: Settings }],
+
+    items: [
+      {
+        label: "Settings",
+        icon: Settings,
+      },
+    ],
   },
 ];
 
+
+// =====================================================
+// ADMIN SIDEBAR
+// =====================================================
+
 export default function AdminSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [openGroups, setOpenGroups] = useState(() => {
-    const initial = {};
-    nav.forEach((group) => {
-      if (group.collapsible) initial[group.label] = !!group.defaultOpen;
+  const location = useLocation();
+
+  const [collapsed, setCollapsed] =
+    useState(false);
+
+  const [openGroups, setOpenGroups] =
+    useState(() => {
+      const initial = {};
+
+      nav.forEach((group) => {
+        if (group.collapsible) {
+          initial[group.label] =
+            !!group.defaultOpen;
+        }
+      });
+
+      return initial;
     });
-    return initial;
-  });
+
+
+  // ===================================================
+  // TOGGLE GROUP
+  // ===================================================
 
   const toggleGroup = (label) => {
-    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+    setOpenGroups((prev) => ({
+      ...prev,
+      [label]: !prev[label],
+    }));
   };
+
+
+  // ===================================================
+  // CHECK ACTIVE PATH
+  // ===================================================
+
+  const isActive = (path) => {
+    if (!path) {
+      return false;
+    }
+
+    if (path === "/admin/dashboard") {
+      return location.pathname === path;
+    }
+
+    return (
+      location.pathname === path ||
+      location.pathname.startsWith(
+        `${path}/`
+      )
+    );
+  };
+
 
   return (
     <div
       style={{
-        width: collapsed ? "64px" : "256px",
+        width: collapsed
+          ? "64px"
+          : "256px",
+
         height: "100vh",
+
         backgroundColor: "#ffffff",
-        borderRight: "1px solid #e2e8f0",
+
+        borderRight:
+          "1px solid #e2e8f0",
+
         display: "flex",
+
         flexDirection: "column",
-        transition: "width 200ms ease",
+
+        transition:
+          "width 200ms ease",
+
         boxSizing: "border-box",
+
         fontFamily: "inherit",
+
         overflow: "hidden",
       }}
     >
-      <style>{`
-        .nav-item {
-          transition: background-color 120ms ease, color 120ms ease;
-        }
-        .nav-item:hover {
-          background-color: #f8fafc;
-          color: #0f172a;
-        }
-        .group-label-btn:hover {
-          color: #1e293b;
-        }
-        .sidebar-scroll::-webkit-scrollbar {
-          width: 6px;
-        }
-        .sidebar-scroll::-webkit-scrollbar-thumb {
-          background-color: #e2e8f0;
-          border-radius: 3px;
-        }
-      `}</style>
 
-      {/* Logo / header row */}
+      {/* =================================================
+          HEADER
+      ================================================== */}
+
       <div
         style={{
           minHeight: "64px",
+
           padding: "16px",
+
           display: "flex",
+
           alignItems: "center",
+
           gap: "10px",
-          borderBottom: "1px solid #f1f5f9",
+
+          borderBottom:
+            "1px solid #f1f5f9",
+
           boxSizing: "border-box",
+
           position: "relative",
         }}
       >
+
+        {/* LOGO */}
+
         <div
           style={{
             width: "32px",
+
             height: "32px",
+
             borderRadius: "8px",
-            backgroundColor: "#2563eb",
+
+            backgroundColor:
+              "#2563eb",
+
             display: "flex",
+
             alignItems: "center",
-            justifyContent: "center",
+
+            justifyContent:
+              "center",
+
             flexShrink: 0,
           }}
         >
-          <Zap style={{ width: "16px", height: "16px", color: "#ffffff" }} />
+
+          <Zap
+            style={{
+              width: "16px",
+              height: "16px",
+              color: "#ffffff",
+            }}
+          />
+
         </div>
+
+
+        {/* TITLE */}
+
         {!collapsed && (
-          <div style={{ overflow: "hidden", whiteSpace: "nowrap" }}>
-            <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a" }}>
+          <div
+            style={{
+              overflow: "hidden",
+              whiteSpace: "nowrap",
+            }}
+          >
+
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: 700,
+                color: "#0f172a",
+              }}
+            >
               Admin Panel
             </div>
-            <div style={{ fontSize: "10px", color: "#94a3b8" }}>Molla IPS & Solar</div>
+
+            <div
+              style={{
+                fontSize: "10px",
+                color: "#94a3b8",
+              }}
+            >
+              Molla IPS & Solar
+            </div>
+
           </div>
         )}
 
+
+        {/* COLLAPSE BUTTON */}
+
         <button
-          onClick={() => setCollapsed((prev) => !prev)}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          type="button"
+          onClick={() =>
+            setCollapsed(
+              (prev) => !prev
+            )
+          }
+          title={
+            collapsed
+              ? "Expand sidebar"
+              : "Collapse sidebar"
+          }
           style={{
             marginLeft: "auto",
+
             width: "22px",
+
             height: "22px",
+
             borderRadius: "6px",
-            border: "1px solid #e2e8f0",
-            backgroundColor: "#ffffff",
+
+            border:
+              "1px solid #e2e8f0",
+
+            backgroundColor:
+              "#ffffff",
+
             display: "flex",
+
             alignItems: "center",
-            justifyContent: "center",
+
+            justifyContent:
+              "center",
+
             cursor: "pointer",
+
             flexShrink: 0,
           }}
         >
+
           {collapsed ? (
-            <ChevronRight style={{ width: "12px", height: "12px", color: "#64748b" }} />
+            <ChevronRight
+              style={{
+                width: "12px",
+                height: "12px",
+                color: "#64748b",
+              }}
+            />
           ) : (
-            <ChevronLeft style={{ width: "12px", height: "12px", color: "#64748b" }} />
+            <ChevronLeft
+              style={{
+                width: "12px",
+                height: "12px",
+                color: "#64748b",
+              }}
+            />
           )}
+
         </button>
+
       </div>
 
-      {/* Navigation */}
+
+      {/* =================================================
+          NAVIGATION
+      ================================================== */}
+
       <div
         className="sidebar-scroll"
         style={{
           flex: 1,
+
           overflowY: "auto",
-          paddingTop: "12px",
-          paddingBottom: "12px",
+
+          overflowX: "hidden",
+
+          padding: "12px 8px",
         }}
       >
+
         {nav.map((group) => {
-          const isOpen = group.collapsible ? openGroups[group.label] : true;
+
+          const groupOpen =
+            group.collapsible
+              ? openGroups[group.label]
+              : true;
+
 
           return (
-            <div key={group.label} style={{ marginBottom: "4px" }}>
+            <div
+              key={group.label}
+              style={{
+                marginBottom: "8px",
+              }}
+            >
+
+              {/* =================================================
+                  GROUP HEADER
+              ================================================== */}
+
               {group.collapsible ? (
+
                 <button
-                  className="group-label-btn"
-                  onClick={() => toggleGroup(group.label)}
+                  type="button"
+                  onClick={() =>
+                    toggleGroup(
+                      group.label
+                    )
+                  }
+                  title={
+                    collapsed
+                      ? group.label
+                      : undefined
+                  }
                   style={{
                     width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: collapsed ? "6px 16px" : "6px 16px",
-                    background: "none",
+
                     border: "none",
+
+                    backgroundColor:
+                      "transparent",
+
                     cursor: "pointer",
-                    fontSize: "10px",
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    color: "#94a3b8",
+
+                    display: "flex",
+
+                    alignItems: "center",
+
+                    justifyContent:
+                      collapsed
+                        ? "center"
+                        : "space-between",
+
+                    padding:
+                      collapsed
+                        ? "8px"
+                        : "8px 10px",
+
+                    color: "#64748b",
+
+                    fontSize: "11px",
+
+                    fontWeight: 800,
+
+                    textTransform:
+                      "uppercase",
+
+                    letterSpacing:
+                      "0.04em",
                   }}
                 >
-                  {!collapsed && <span>{group.label}</span>}
+
                   {!collapsed && (
-                    <ChevronDown
-                      style={{
-                        width: "11px",
-                        height: "11px",
-                        transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)",
-                        transition: "transform 150ms ease",
-                      }}
-                    />
+                    <span>
+                      {group.label}
+                    </span>
                   )}
+
+                  {!collapsed && (
+                    groupOpen ? (
+                      <ChevronDown
+                        size={14}
+                      />
+                    ) : (
+                      <ChevronRight
+                        size={14}
+                      />
+                    )
+                  )}
+
                 </button>
+
               ) : (
+
                 !collapsed && (
                   <div
                     style={{
-                      padding: "6px 16px",
-                      fontSize: "10px",
-                      fontWeight: 600,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em",
-                      color: "#94a3b8",
+                      padding:
+                        "8px 10px",
+
+                      color:
+                        "#94a3b8",
+
+                      fontSize: "11px",
+
+                      fontWeight: 800,
+
+                      textTransform:
+                        "uppercase",
+
+                      letterSpacing:
+                        "0.04em",
                     }}
                   >
                     {group.label}
                   </div>
                 )
+
               )}
 
-              {isOpen &&
-                group.items
-                  .filter((item) => !(collapsed && item.sub))
-                  .map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-  
-  key={item.label}
-  to={item.path || "#"}
-  className="nav-item"
-                        title={collapsed ? item.label : undefined}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: item.sub ? "10px" : "12px",
-                          margin: "0 8px",
-                          marginLeft: item.sub && !collapsed ? `${8 + 20}px` : "8px",
-                          padding: item.sub ? "6px 12px" : "6px 12px",
-                          borderRadius: "8px",
-                          textDecoration: "none",
-                          fontSize: item.sub ? "12px" : "14px",
-                          color: item.active
-                            ? "#2563eb"
-                            : item.sub
-                            ? "#64748b"
-                            : "#334155",
-                          fontWeight: item.active ? 600 : 400,
-                          backgroundColor: item.active
-                            ? "#eff6ff"
-                            : item.hovered
-                            ? "#f8fafc"
-                            : "transparent",
-                          boxSizing: "border-box",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                        }}
-                      >
-                        <Icon
+
+              {/* =================================================
+                  GROUP ITEMS
+              ================================================== */}
+
+              {groupOpen && (
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection:
+                      "column",
+                    gap: "3px",
+                  }}
+                >
+
+                  {group.items.map(
+                    (item) => {
+
+                      const Icon =
+                        item.icon;
+
+                      const active =
+                        isActive(
+                          item.path
+                        );
+
+
+                      {/* =================================================
+                          ITEM WITH ROUTE
+                      ================================================== */}
+
+                      if (item.path) {
+
+                        return (
+                          <Link
+                            key={
+                              item.label
+                            }
+                            to={
+                              item.path
+                            }
+                            title={
+                              collapsed
+                                ? item.label
+                                : undefined
+                            }
+                            className="nav-item"
+                            style={{
+                              display:
+                                "flex",
+
+                              alignItems:
+                                "center",
+
+                              gap:
+                                collapsed
+                                  ? "0"
+                                  : "10px",
+
+                              justifyContent:
+                                collapsed
+                                  ? "center"
+                                  : "flex-start",
+
+                              padding:
+                                collapsed
+                                  ? "10px"
+                                  : item.sub
+                                  ? "8px 10px 8px 30px"
+                                  : "10px",
+
+                              borderRadius:
+                                "8px",
+
+                              textDecoration:
+                                "none",
+
+                              backgroundColor:
+                                active
+                                  ? "#eff6ff"
+                                  : "transparent",
+
+                              color:
+                                active
+                                  ? "#2563eb"
+                                  : "#475569",
+
+                              fontSize:
+                                item.sub
+                                  ? "13px"
+                                  : "14px",
+
+                              fontWeight:
+                                active
+                                  ? 700
+                                  : 600,
+
+                              transition:
+                                "background-color 120ms ease, color 120ms ease",
+
+                              whiteSpace:
+                                "nowrap",
+                            }}
+                          >
+
+                            <Icon
+                              size={
+                                item.sub
+                                  ? 15
+                                  : 18
+                              }
+                              strokeWidth={
+                                active
+                                  ? 2.5
+                                  : 2
+                              }
+                            />
+
+                            {!collapsed && (
+                              <span>
+                                {
+                                  item.label
+                                }
+                              </span>
+                            )}
+
+                          </Link>
+                        );
+                      }
+
+
+                      {/* =================================================
+                          ITEM WITHOUT ROUTE
+                      ================================================== */}
+
+                      return (
+                        <button
+                          key={
+                            item.label
+                          }
+                          type="button"
+                          title={
+                            collapsed
+                              ? item.label
+                              : undefined
+                          }
+                          className="nav-item"
                           style={{
-                            width: item.sub ? "12px" : "16px",
-                            height: item.sub ? "12px" : "16px",
-                            color: item.active
-                              ? "#2563eb"
-                              : item.sub
-                              ? "#cbd5e1"
-                              : "#94a3b8",
-                            flexShrink: 0,
+                            width: "100%",
+
+                            display:
+                              "flex",
+
+                            alignItems:
+                              "center",
+
+                            gap:
+                              collapsed
+                                ? "0"
+                                : "10px",
+
+                            justifyContent:
+                              collapsed
+                                ? "center"
+                                : "flex-start",
+
+                            padding:
+                              collapsed
+                                ? "10px"
+                                : item.sub
+                                ? "8px 10px 8px 30px"
+                                : "10px",
+
+                            borderRadius:
+                              "8px",
+
+                            border: "none",
+
+                            backgroundColor:
+                              "transparent",
+
+                            color:
+                              "#475569",
+
+                            fontSize:
+                              item.sub
+                                ? "13px"
+                                : "14px",
+
+                            fontWeight: 600,
+
+                            cursor:
+                              "pointer",
+
+                            fontFamily:
+                              "inherit",
+
+                            textAlign:
+                              "left",
+
+                            whiteSpace:
+                              "nowrap",
                           }}
-                        />
-                        {!collapsed && <span>{item.label}</span>}
-                     </Link>
-                    );
-                  })}
+                        >
+
+                          <Icon
+                            size={
+                              item.sub
+                                ? 15
+                                : 18
+                            }
+                          />
+
+                          {!collapsed && (
+                            <span>
+                              {
+                                item.label
+                              }
+                            </span>
+                          )}
+
+                        </button>
+                      );
+                    }
+                  )}
+
+                </div>
+              )}
+
             </div>
           );
         })}
+
       </div>
 
-      {/* Bottom section */}
+
+      {/* =================================================
+          LOGOUT
+      ================================================== */}
+
       <div
         style={{
-          borderTop: "1px solid #f1f5f9",
-          padding: "12px",
-          boxSizing: "border-box",
+          padding: "10px 8px",
+
+          borderTop:
+            "1px solid #f1f5f9",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            padding: "8px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              width: "28px",
-              height: "28px",
-              borderRadius: "8px",
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontSize: "12px",
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            A
-          </div>
-          {!collapsed && (
-            <div style={{ overflow: "hidden", whiteSpace: "nowrap" }}>
-              <div style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b" }}>
-                Admin User
-              </div>
-              <div style={{ fontSize: "10px", color: "#94a3b8" }}>admin@molla.com</div>
-            </div>
-          )}
-        </div>
 
-        <a
-          href="#"
+        <button
+          type="button"
+          title={
+            collapsed
+              ? "Logout"
+              : undefined
+          }
           className="nav-item"
           style={{
+            width: "100%",
+
             display: "flex",
+
             alignItems: "center",
-            gap: "10px",
-            padding: "8px 12px",
+
+            justifyContent:
+              collapsed
+                ? "center"
+                : "flex-start",
+
+            gap: collapsed
+              ? "0"
+              : "10px",
+
+            padding: "10px",
+
             borderRadius: "8px",
+
+            border: "none",
+
+            backgroundColor:
+              "transparent",
+
+            color: "#64748b",
+
             fontSize: "14px",
-            color: "#ef4444",
-            textDecoration: "none",
-            marginTop: "4px",
+
+            fontWeight: 600,
+
+            cursor: "pointer",
+
+            fontFamily: "inherit",
           }}
         >
-          <LogOut style={{ width: "15px", height: "15px", flexShrink: 0 }} />
-          {!collapsed && <span>Logout</span>}
-        </a>
+
+          <LogOut size={18} />
+
+          {!collapsed && (
+            <span>
+              Logout
+            </span>
+          )}
+
+        </button>
+
       </div>
+
+
+      {/* =================================================
+          INLINE STYLES
+      ================================================== */}
+
+      <style>
+        {`
+          .nav-item {
+            transition:
+              background-color 120ms ease,
+              color 120ms ease;
+          }
+
+          .nav-item:hover {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+          }
+
+          .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+          }
+
+          .sidebar-scroll::-webkit-scrollbar-thumb {
+            background-color: #e2e8f0;
+            border-radius: 3px;
+          }
+
+          .sidebar-scroll::-webkit-scrollbar-track {
+            background-color: transparent;
+          }
+        `}
+      </style>
+
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
+
 import {
   FiArrowLeft,
   FiSave,
@@ -10,10 +11,16 @@ import {
   FiTool,
   FiMapPin,
   FiToggleLeft,
+  FiCamera,
+  FiX,
 } from "react-icons/fi";
 
 export default function AddTechnician() {
   const navigate = useNavigate();
+
+  // =====================================================
+  // FORM DATA
+  // =====================================================
 
   const [formData, setFormData] = useState({
     name: "",
@@ -25,12 +32,23 @@ export default function AddTechnician() {
     status: "active",
   });
 
+  // =====================================================
+  // PICTURE
+  // =====================================================
+
+  const [picture, setPicture] = useState(null);
+  const [picturePreview, setPicturePreview] = useState("");
+
+  // =====================================================
+  // STATES
+  // =====================================================
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   // =====================================================
-  // HANDLE INPUT
+  // HANDLE TEXT INPUT
   // =====================================================
 
   const handleChange = (e) => {
@@ -48,6 +66,71 @@ export default function AddTechnician() {
   };
 
   // =====================================================
+  // HANDLE PICTURE
+  // =====================================================
+
+  const handlePictureChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    // Check file type
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError(
+        "Please select a JPG, JPEG, PNG, or WEBP image."
+      );
+
+      e.target.value = "";
+      return;
+    }
+
+    // Maximum 2MB
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Picture size must be less than 2MB.");
+
+      e.target.value = "";
+      return;
+    }
+
+    // Clear old error
+    setError("");
+
+    // Store file
+    setPicture(file);
+
+    // Create preview
+    const previewUrl = URL.createObjectURL(file);
+
+    setPicturePreview(previewUrl);
+  };
+
+  // =====================================================
+  // REMOVE PICTURE
+  // =====================================================
+
+  const removePicture = () => {
+    setPicture(null);
+    setPicturePreview("");
+
+    const fileInput = document.getElementById(
+      "technician-picture"
+    );
+
+    if (fileInput) {
+      fileInput.value = "";
+    }
+  };
+
+  // =====================================================
   // SUBMIT FORM
   // =====================================================
 
@@ -57,7 +140,9 @@ export default function AddTechnician() {
     setError("");
     setSuccess("");
 
-    // Basic frontend validation
+    // ===================================================
+    // BASIC VALIDATION
+    // ===================================================
 
     if (!formData.name.trim()) {
       setError("Please enter technician name.");
@@ -82,23 +167,50 @@ export default function AddTechnician() {
     try {
       setLoading(true);
 
+      // =================================================
+      // FORM DATA
+      // =================================================
+
+      const data = new FormData();
+
+      data.append("name", formData.name);
+      data.append("email", formData.email);
+      data.append("phone", formData.phone);
+      data.append("password", formData.password);
+      data.append(
+        "specialization",
+        formData.specialization
+      );
+      data.append("address", formData.address);
+      data.append("status", formData.status);
+
+      // Add picture only if selected
+      if (picture) {
+        data.append("picture", picture);
+      }
+
+      // =================================================
+      // API REQUEST
+      // =================================================
+
       const response = await fetch(
         "http://localhost:8000/api/technicians",
         {
           method: "POST",
 
           headers: {
-            "Content-Type": "application/json",
             Accept: "application/json",
           },
 
-          body: JSON.stringify(formData),
+          body: data,
         }
       );
 
       const result = await response.json();
 
-      // Laravel validation error
+      // =================================================
+      // LARAVEL VALIDATION ERROR
+      // =================================================
 
       if (!response.ok) {
         if (response.status === 422 && result.errors) {
@@ -106,7 +218,8 @@ export default function AddTechnician() {
             Object.values(result.errors)[0]?.[0];
 
           setError(
-            firstError || "Please check the form fields."
+            firstError ||
+              "Please check the form fields."
           );
         } else {
           setError(
@@ -118,20 +231,25 @@ export default function AddTechnician() {
         return;
       }
 
-      // Success
+      // =================================================
+      // SUCCESS
+      // =================================================
 
       setSuccess(
         result.message ||
           "Technician created successfully."
       );
 
-      // Go back to technician list after short delay
-
+      // Go back to technician list
       setTimeout(() => {
         navigate("/admin/technicians");
       }, 800);
+
     } catch (error) {
-      console.error("Create Technician Error:", error);
+      console.error(
+        "Create Technician Error:",
+        error
+      );
 
       setError(
         "Unable to connect to the server. Please make sure the Laravel backend is running."
@@ -140,6 +258,10 @@ export default function AddTechnician() {
       setLoading(false);
     }
   };
+
+  // =====================================================
+  // UI
+  // =====================================================
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
@@ -153,13 +275,16 @@ export default function AddTechnician() {
         <div>
 
           <div className="mb-2">
+
             <NavLink
               to="/admin/technicians"
               className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
             >
               <FiArrowLeft size={16} />
+
               Back to Technicians
             </NavLink>
+
           </div>
 
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">
@@ -177,7 +302,6 @@ export default function AddTechnician() {
         </div>
 
       </div>
-
 
       {/* =====================================================
           FORM CARD
@@ -215,14 +339,13 @@ export default function AddTechnician() {
 
           </div>
 
-
           {/* =====================================================
               FORM BODY
           ====================================================== */}
 
           <div className="px-6 py-7 md:px-8">
 
-            {/* Error */}
+            {/* ERROR */}
 
             {error && (
               <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
@@ -230,8 +353,7 @@ export default function AddTechnician() {
               </div>
             )}
 
-
-            {/* Success */}
+            {/* SUCCESS */}
 
             {success && (
               <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
@@ -239,18 +361,103 @@ export default function AddTechnician() {
               </div>
             )}
 
+            {/* =================================================
+                PICTURE UPLOAD
+            ================================================== */}
+
+            <div className="mb-7">
+
+              <label className="mb-2 block text-sm font-semibold text-slate-700">
+                Technician Picture
+              </label>
+
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+
+                {/* PREVIEW */}
+
+                <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50">
+
+                  {picturePreview ? (
+                    <>
+                      <img
+                        src={picturePreview}
+                        alt="Technician Preview"
+                        className="h-full w-full object-cover"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={removePicture}
+                        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-rose-600 text-white shadow-sm transition hover:bg-rose-700"
+                        title="Remove Picture"
+                      >
+                        <FiX size={14} />
+                      </button>
+                    </>
+                  ) : (
+                    <FiUser
+                      size={38}
+                      className="text-slate-300"
+                    />
+                  )}
+
+                </div>
+
+                {/* UPLOAD */}
+
+                <div>
+
+                  <label
+                    htmlFor="technician-picture"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+                  >
+                    <FiCamera size={17} />
+
+                    Choose Picture
+                  </label>
+
+                  <input
+                    id="technician-picture"
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    onChange={handlePictureChange}
+                    className="hidden"
+                  />
+
+                  <p className="mt-2 text-xs text-slate-400">
+                    JPG, JPEG, PNG or WEBP. Maximum size 2MB.
+                  </p>
+
+                  {picture && (
+                    <p className="mt-1 text-xs font-medium text-emerald-600">
+                      Selected: {picture.name}
+                    </p>
+                  )}
+
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* =================================================
+                FORM GRID
+            ================================================== */}
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 
-              {/* =====================================================
+              {/* =================================================
                   NAME
-              ====================================================== */}
+              ================================================== */}
 
               <div>
 
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Full Name
-                  <span className="ml-1 text-rose-500">*</span>
+
+                  <span className="ml-1 text-rose-500">
+                    *
+                  </span>
                 </label>
 
                 <div className="relative">
@@ -273,16 +480,18 @@ export default function AddTechnician() {
 
               </div>
 
-
-              {/* =====================================================
+              {/* =================================================
                   EMAIL
-              ====================================================== */}
+              ================================================== */}
 
               <div>
 
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Email Address
-                  <span className="ml-1 text-rose-500">*</span>
+
+                  <span className="ml-1 text-rose-500">
+                    *
+                  </span>
                 </label>
 
                 <div className="relative">
@@ -305,10 +514,9 @@ export default function AddTechnician() {
 
               </div>
 
-
-              {/* =====================================================
+              {/* =================================================
                   PHONE
-              ====================================================== */}
+              ================================================== */}
 
               <div>
 
@@ -336,16 +544,18 @@ export default function AddTechnician() {
 
               </div>
 
-
-              {/* =====================================================
+              {/* =================================================
                   PASSWORD
-              ====================================================== */}
+              ================================================== */}
 
               <div>
 
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Password
-                  <span className="ml-1 text-rose-500">*</span>
+
+                  <span className="ml-1 text-rose-500">
+                    *
+                  </span>
                 </label>
 
                 <div className="relative">
@@ -372,10 +582,9 @@ export default function AddTechnician() {
 
               </div>
 
-
-              {/* =====================================================
+              {/* =================================================
                   SPECIALIZATION
-              ====================================================== */}
+              ================================================== */}
 
               <div>
 
@@ -403,10 +612,9 @@ export default function AddTechnician() {
 
               </div>
 
-
-              {/* =====================================================
+              {/* =================================================
                   STATUS
-              ====================================================== */}
+              ================================================== */}
 
               <div>
 
@@ -440,10 +648,9 @@ export default function AddTechnician() {
 
               </div>
 
-
-              {/* =====================================================
+              {/* =================================================
                   ADDRESS
-              ====================================================== */}
+              ================================================== */}
 
               <div className="md:col-span-2">
 
@@ -475,7 +682,6 @@ export default function AddTechnician() {
 
           </div>
 
-
           {/* =====================================================
               FORM FOOTER
           ====================================================== */}
@@ -502,11 +708,13 @@ export default function AddTechnician() {
               {loading ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+
                   Creating...
                 </>
               ) : (
                 <>
                   <FiSave size={17} />
+
                   Create Technician
                 </>
               )}

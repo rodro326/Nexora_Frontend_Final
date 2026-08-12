@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   Zap,
   BatteryCharging,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { getCategories } from "../../services/categoryService";
-
+import Footer from "../../components/home/FooterSection";
 
 const categoryDesign = {
   "IPS / UPS": {
@@ -22,7 +23,7 @@ const categoryDesign = {
     border: "#dbeafe",
   },
 
-  "Batteries": {
+  Batteries: {
     icon: BatteryCharging,
     iconBg: "#e6f9f0",
     iconColor: "#0f9d58",
@@ -36,14 +37,14 @@ const categoryDesign = {
     border: "#fef3c7",
   },
 
-  "Inverters": {
+  Inverters: {
     icon: Zap,
     iconBg: "#f2e9ff",
     iconColor: "#7c3aed",
     border: "#ede9fe",
   },
 
-  "Accessories": {
+  Accessories: {
     icon: Wrench,
     iconBg: "#ffe9ec",
     iconColor: "#e11d48",
@@ -58,7 +59,6 @@ const categoryDesign = {
   },
 };
 
-
 const defaultDesign = {
   icon: Zap,
   iconBg: "#e6f0ff",
@@ -66,248 +66,457 @@ const defaultDesign = {
   border: "#dbeafe",
 };
 
-
-function Categories() {
-
+export default function Categories() {
   const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
-
   useEffect(() => {
-
     const fetchCategories = async () => {
-
       try {
-
         const response = await getCategories();
 
         console.log("All Categories:", response);
 
         setCategories(response.data || []);
-
       } catch (error) {
-
         console.error("Failed to load categories:", error);
-
       } finally {
-
         setLoading(false);
-
       }
-
     };
 
     fetchCategories();
-
   }, []);
 
-
   return (
+    <div
+      style={{
+        width: "100%",
+        minHeight: "100vh",
+        backgroundColor: "#f8fafc",
+      }}
+    >
+      {/* =====================================================
+          CATEGORY PAGE
+      ====================================================== */}
 
-    <section className="relative min-h-screen overflow-hidden bg-slate-50">
-
-      {/* decorative background */}
-      <div className="pointer-events-none absolute -top-40 -right-32 w-[32rem] h-[32rem] rounded-full bg-blue-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute top-96 -left-32 w-[26rem] h-[26rem] rounded-full bg-indigo-200/30 blur-3xl" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
+      <section
         style={{
-          backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
+          width: "100%",
+          minHeight: "620px",
+          position: "relative",
+          overflow: "hidden",
+          backgroundColor: "#f8fafc",
         }}
-      />
+      >
+        {/* Background decoration */}
 
-      <div className="relative max-w-7xl mx-auto px-6 py-12">
+        <div
+          style={{
+            position: "absolute",
+            top: "-180px",
+            right: "-150px",
+            width: "500px",
+            height: "500px",
+            borderRadius: "50%",
+            background:
+              "rgba(191, 219, 254, 0.45)",
+            filter: "blur(80px)",
+            pointerEvents: "none",
+          }}
+        />
 
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-180px",
+            left: "-150px",
+            width: "450px",
+            height: "450px",
+            borderRadius: "50%",
+            background:
+              "rgba(199, 210, 254, 0.35)",
+            filter: "blur(80px)",
+            pointerEvents: "none",
+          }}
+        />
 
-        {/* Back Button */}
+        {/* Dotted background */}
 
-        <button
-          onClick={() => navigate("/")}
-          className="group flex items-center gap-2 text-blue-600 font-semibold mb-10 hover:text-blue-700 transition"
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: 0.35,
+            pointerEvents: "none",
+            backgroundImage:
+              "radial-gradient(#cbd5e1 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+
+        {/* =================================================
+            MAIN CONTENT
+        ================================================== */}
+
+        <div
+          style={{
+            position: "relative",
+            maxWidth: "1440px",
+            margin: "0 auto",
+            padding: "24px 64px 70px",
+            boxSizing: "border-box",
+          }}
         >
+          {/* Back Button */}
 
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-blue-100 shadow-sm transition group-hover:-translate-x-0.5 group-hover:shadow-md cursor-pointer">
-            <ArrowLeft size={16} />
-          </span>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "10px",
+              border: "none",
+              background: "transparent",
+              color: "#2563eb",
+              fontSize: "16px",
+              fontWeight: 700,
+              cursor: "pointer",
+              padding: 0,
+              marginBottom: "22px",
+            }}
+          >
+            <span
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                backgroundColor: "#ffffff",
+                border: "1px solid #dbeafe",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow:
+                  "0 2px 6px rgba(15, 23, 42, 0.08)",
+              }}
+            >
+              <ArrowLeft size={17} />
+            </span>
 
-         <h1 className="cursor-pointer">Back to Home</h1> 
+            Back to Home
+          </button>
 
-        </button>
+          {/* Heading */}
 
+          <div
+            style={{
+              marginBottom: "42px",
+            }}
+          >
+            <h1
+              style={{
+                margin: 0,
+                fontSize: "46px",
+                lineHeight: 1.1,
+                fontWeight: 800,
+                color: "#0f172a",
+                letterSpacing: "-0.03em",
+              }}
+            >
+              All Categories
+            </h1>
 
-        {/* Heading */}
-
-        <div className="mb-12">
-
-        
-
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-
-            All Categories
-
-          </h1>
-
-          <p className="text-slate-500 mt-4 text-lg max-w-xl">
-
-            Browse all product categories
-
-          </p>
-
-        </div>
-
-
-        {/* Loading */}
-
-        {loading && (
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl p-8 border border-slate-100 animate-pulse"
-              >
-                <div className="w-20 h-20 rounded-full bg-slate-100 mx-auto mb-5" />
-                <div className="h-4 w-2/3 bg-slate-100 rounded mx-auto mb-3" />
-                <div className="h-3 w-1/2 bg-slate-100 rounded mx-auto" />
-              </div>
-            ))}
-
-          </div>
-
-        )}
-
-
-        {/* Categories */}
-
-        {!loading && categories.length === 0 && (
-
-          <div className="flex flex-col items-center justify-center text-center py-24 bg-white rounded-3xl border border-dashed border-slate-200">
-
-            <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-5">
-              <LayoutGrid size={28} className="text-slate-400" />
-            </div>
-
-            <p className="text-slate-500 text-lg">
-
-              No categories found.
-
+            <p
+              style={{
+                margin: "10px 0 0",
+                fontSize: "18px",
+                color: "#64748b",
+              }}
+            >
+              Browse all product categories
             </p>
-
           </div>
 
-        )}
+          {/* =================================================
+              LOADING
+          ================================================== */}
 
-
-        {!loading && categories.length > 0 && (
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-
-            {categories.map((category) => {
-
-              const design =
-                categoryDesign[category.name] || defaultDesign;
-
-              const Icon = design.icon;
-
-
-              return (
-
+          {loading && (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit, minmax(260px, 1fr))",
+                gap: "28px",
+              }}
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
                 <div
-                  key={category.id}
-                  onClick={() => navigate(`/category/${category.id}`)}
-                  className="group relative bg-white rounded-2xl p-8 text-center shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
+                  key={index}
                   style={{
-                    border: `1px solid ${design.border}`,
+                    height: "270px",
+                    backgroundColor: "#ffffff",
+                    borderRadius: "20px",
+                    border: "1px solid #e2e8f0",
+                    padding: "32px",
+                    boxSizing: "border-box",
                   }}
                 >
+                  <div
+                    style={{
+                      width: "80px",
+                      height: "80px",
+                      borderRadius: "18px",
+                      backgroundColor: "#f1f5f9",
+                      margin: "0 auto 25px",
+                    }}
+                  />
 
-                 {/* Category Image */}
+                  <div
+                    style={{
+                      width: "55%",
+                      height: "18px",
+                      backgroundColor: "#f1f5f9",
+                      borderRadius: "8px",
+                      margin: "0 auto 15px",
+                    }}
+                  />
 
-<div
-  className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5 overflow-hidden ring-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
-  style={{
-    backgroundColor: design.iconBg,
-    "--tw-ring-color": design.iconBg,
-  }}
->
+                  <div
+                    style={{
+                      width: "40%",
+                      height: "14px",
+                      backgroundColor: "#f1f5f9",
+                      borderRadius: "8px",
+                      margin: "0 auto",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
-  {category.image ? (
+          {/* =================================================
+              EMPTY STATE
+          ================================================== */}
 
-    <img
-      src={`http://127.0.0.1:8000/uploads/categories/${category.image}`}
-      alt={category.name}
-      className="w-full h-full object-cover object-center"
-    />
+          {!loading && categories.length === 0 && (
+            <div
+              style={{
+                minHeight: "300px",
+                backgroundColor: "#ffffff",
+                borderRadius: "24px",
+                border: "1px dashed #cbd5e1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+              }}
+            >
+              <div
+                style={{
+                  width: "70px",
+                  height: "70px",
+                  borderRadius: "18px",
+                  backgroundColor: "#f1f5f9",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: "18px",
+                }}
+              >
+                <LayoutGrid
+                  size={30}
+                  color="#94a3b8"
+                />
+              </div>
 
-  ) : (
+              <h2
+                style={{
+                  margin: 0,
+                  color: "#334155",
+                  fontSize: "20px",
+                }}
+              >
+                No Categories Found
+              </h2>
 
-    <Icon
-      size={30}
-      style={{
-        color: design.iconColor,
-      }}
-    />
+              <p
+                style={{
+                  marginTop: "8px",
+                  color: "#94a3b8",
+                }}
+              >
+                There are currently no categories available.
+              </p>
+            </div>
+          )}
 
-  )}
+          {/* =================================================
+              CATEGORY CARDS
+          ================================================== */}
 
-</div>
+          {!loading && categories.length > 0 && (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: "28px",
+                alignItems: "stretch",
+              }}
+            >
+              {categories.map((category) => {
+                const design =
+                  categoryDesign[category.name] ||
+                  defaultDesign;
 
+                const Icon = design.icon;
 
-                  {/* Category Name */}
+                return (
+                  <div
+                    key={category.id}
+                    onClick={() =>
+                      navigate(
+                        `/category/${category.id}`
+                      )
+                    }
+                    style={{
+                      minHeight: "270px",
+                      backgroundColor: "#ffffff",
+                      border: `1px solid ${design.border}`,
+                      borderRadius: "22px",
+                      padding: "34px 28px 28px",
+                      boxSizing: "border-box",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      textAlign: "center",
+                      cursor: "pointer",
+                      boxShadow:
+                        "0 2px 8px rgba(15, 23, 42, 0.04)",
+                      transition:
+                        "transform 0.25s ease, box-shadow 0.25s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform =
+                        "translateY(-6px)";
 
-                  <h2 className="text-xl font-semibold text-slate-900">
+                      e.currentTarget.style.boxShadow =
+                        "0 18px 35px rgba(15, 23, 42, 0.10)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform =
+                        "translateY(0)";
 
-                    {category.name}
+                      e.currentTarget.style.boxShadow =
+                        "0 2px 8px rgba(15, 23, 42, 0.04)";
+                    }}
+                  >
+                    {/* Category Image / Icon */}
 
-                  </h2>
+                    <div
+                      style={{
+                        width: "84px",
+                        height: "84px",
+                        minWidth: "84px",
+                        minHeight: "84px",
+                        borderRadius: "20px",
+                        backgroundColor:
+                          design.iconBg,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        overflow: "hidden",
+                        marginBottom: "22px",
+                      }}
+                    >
+                      {category.image ? (
+                        <img
+                          src={`http://127.0.0.1:8000/uploads/categories/${category.image}`}
+                          alt={category.name}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            objectPosition: "center",
+                            display: "block",
+                          }}
+                        />
+                      ) : (
+                        <Icon
+                          size={34}
+                          color={design.iconColor}
+                        />
+                      )}
+                    </div>
 
+                    {/* Category Name */}
 
-                  {/* Description */}
+                    <h2
+                      style={{
+                        margin: 0,
+                        fontSize: "22px",
+                        lineHeight: 1.25,
+                        fontWeight: 700,
+                        color: "#0f172a",
+                      }}
+                    >
+                      {category.name}
+                    </h2>
 
-                  {category.description && (
+                    {/* Description */}
 
-                    <p className="text-sm text-slate-500 mt-2 line-clamp-2">
-
-                      {category.description}
-
+                    <p
+                      style={{
+                        margin:
+                          "8px 0 0",
+                        minHeight: "22px",
+                        fontSize: "15px",
+                        lineHeight: 1.5,
+                        color: "#64748b",
+                      }}
+                    >
+                      {category.description ||
+                        "Explore our products"}
                     </p>
 
-                  )}
+                    {/* Browse Products */}
 
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "7px",
+                        marginTop: "20px",
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        color: design.iconColor,
+                      }}
+                    >
+                      Browse Products
 
-                  {/* Status */}
+                      <ArrowRight size={16} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
 
-                  <p
-                    className="text-sm font-medium mt-5 inline-flex items-center gap-1.5 transition group-hover:gap-2.5"
-                    style={{ color: design.iconColor }}
-                  >
+      {/* =====================================================
+          FOOTER
+      ====================================================== */}
 
-                    Browse Products
-                    <ArrowRight size={14} />
-
-                  </p>
-
-                </div>
-
-              );
-
-            })}
-
-          </div>
-
-        )}
-
-      </div>
-
-    </section>
-
+      <Footer />
+    </div>
   );
-
 }
-
-
-export default Categories;

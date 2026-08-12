@@ -1,193 +1,513 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import ProductCard from "./ProductCard";
-import { Star, Shield, ShoppingCart, ArrowRight } from "lucide-react";
-
-const products = [
-  {
-    brand: "Rahimafrooz",
-    title: "Rahimafrooz IPS 800VA Smart Series",
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    discount: 17,
-    rating: 4,
-    reviews: 142,
-    price: "12,500",
-    originalPrice: "15,000",
-    warranty: "2 Year Warranty",
-    inStock: true,
-  },
-  {
-    brand: "Walton",
-    title: "Walton Solar Panel 200W Monocrystalline",
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    discount: 14,
-    rating: 4,
-    reviews: 89,
-    price: "18,000",
-    originalPrice: "21,000",
-    warranty: "2 Year Warranty",
-    inStock: false,
-  },
-  {
-    brand: "Rahimafrooz",
-    title: "Rahimafrooz Tall Tubular Battery 200Ah",
-    image:
-      "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop",
-    discount: 12,
-    rating: 4,
-    reviews: 208,
-    price: "22,000",
-    originalPrice: "25,000",
-    warranty: "18 Month Warranty",
-    inStock: true,
-  },
-  {
-    brand: "Huawei",
-    title: "Huawei SUN2000 Hybrid Inverter 5KW",
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    discount: 13,
-    rating: 4,
-    reviews: 34,
-    price: "65,000",
-    originalPrice: "75,000",
-    warranty: "12 Year Warranty",
-    inStock: true,
-  },
-  {
-    brand: "Luminous",
-    title: "Luminous Eco Volt IPS 1250VA",
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    discount: 15,
-    rating: 4,
-    reviews: 67,
-    price: "9,800",
-    originalPrice: "11,500",
-    warranty: "2 Year Warranty",
-    inStock: true,
-  },
-  {
-    brand: "Vision",
-    title: "Vision Solar Battery 150Ah Deep Cycle",
-    image:
-      "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop",
-    discount: 13,
-    rating: 4,
-    reviews: 53,
-    price: "16,500",
-    originalPrice: "19,000",
-    warranty: "2 Year Warranty",
-    inStock: false,
-  },
-  {
-    brand: "Microtek",
-    title: "Microtek JUMBO 1200VA Pure Sinewave",
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    discount: 14,
-    rating: 4,
-    reviews: 91,
-    price: "11,200",
-    originalPrice: "13,000",
-    warranty: "18 Month Warranty",
-    inStock: true,
-  },
-  {
-    brand: "Huawei",
-    title: "Huawei 400W Bifacial Solar Panel",
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    discount: 14,
-    rating: 4,
-    reviews: 28,
-    price: "32,000",
-    originalPrice: "37,000",
-    warranty: "12 Year Warranty",
-    inStock: true,
-  },
-];
-
-
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function FeaturedProducts() {
- const [apiProducts, setApiProducts] = useState([]);
+  const [apiProducts, setApiProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-useEffect(() => {
-  const fetchProducts = async () => {
-    try {
-      const res = await axios.get("http://127.0.0.1:8003/api/products");
-      setApiProducts(res.data.data);
-    } catch (error) {
-      console.error("Failed to load products:", error);
-    }
-  };
+  // =====================================================
+  // SCREEN WIDTH
+  // =====================================================
 
-  fetchProducts();
-}, []);
-  return (
-    <section style={{ backgroundColor: "#f8fafc", width: "100%" }}>
-      <div
+  const [screenWidth, setScreenWidth] = useState(
+    typeof window !== "undefined"
+      ? window.innerWidth
+      : 1440
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setScreenWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        handleResize
+      );
+    };
+  }, []);
+
+  // =====================================================
+  // RESPONSIVE SETTINGS
+  // =====================================================
+
+  const isMobile = screenWidth < 640;
+
+  const isSmallTablet =
+    screenWidth >= 640 && screenWidth < 768;
+
+  const isTablet =
+    screenWidth >= 768 && screenWidth < 1024;
+
+  // -----------------------------------------------------
+  // SECTION PADDING
+  // -----------------------------------------------------
+
+  const sectionPaddingHorizontal = isMobile
+    ? "12px"
+    : isSmallTablet
+    ? "20px"
+    : isTablet
+    ? "32px"
+    : "64px";
+
+  const sectionPaddingVertical = isMobile
+    ? "32px"
+    : "48px";
+
+  // -----------------------------------------------------
+  // HEADING SIZE
+  // -----------------------------------------------------
+
+  const headingSize = isMobile
+    ? "24px"
+    : isTablet
+    ? "26px"
+    : "28px";
+
+  // -----------------------------------------------------
+  // PRODUCT GRID
+  // -----------------------------------------------------
+  //
+  // Mobile       = 2 cards
+  // Small Tablet = 2 cards
+  // Tablet       = 3 cards
+  // Desktop      = 4 cards
+  //
+
+  const gridColumns = isMobile
+    ? "repeat(2, minmax(0, 1fr))"
+    : isSmallTablet
+    ? "repeat(2, minmax(0, 1fr))"
+    : isTablet
+    ? "repeat(3, minmax(0, 1fr))"
+    : "repeat(4, minmax(0, 1fr))";
+
+  // -----------------------------------------------------
+  // GRID GAP
+  // -----------------------------------------------------
+
+  const gridGap = isMobile
+    ? "10px"
+    : isSmallTablet
+    ? "16px"
+    : isTablet
+    ? "20px"
+    : "24px";
+
+  // =====================================================
+  // FETCH PRODUCTS FROM BACKEND
+  // =====================================================
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const res = await axios.get(
+          "http://127.0.0.1:8003/api/products"
+        );
+
+        const products =
+          res.data?.data || [];
+
+        setApiProducts(products);
+      } catch (err) {
+        console.error(
+          "Failed to load products:",
+          err
+        );
+
+        setError(
+          "Failed to load featured products."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  // =====================================================
+  // LOADING
+  // =====================================================
+
+  if (loading) {
+    return (
+      <section
         style={{
-          maxWidth: "1440px",
-          margin: "0 auto",
-          paddingTop: "48px",
-          paddingBottom: "48px",
-          paddingLeft: "64px",
-          paddingRight: "64px",
-          boxSizing: "border-box",
+          backgroundColor: "#f8fafc",
+          width: "100%",
+          overflow: "hidden",
         }}
       >
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            marginBottom: "28px",
-            flexWrap: "wrap",
-            gap: "12px",
+            width: "100%",
+            maxWidth: "1440px",
+            margin: "0 auto",
+            paddingTop: sectionPaddingVertical,
+            paddingBottom: sectionPaddingVertical,
+            paddingLeft: sectionPaddingHorizontal,
+            paddingRight: sectionPaddingHorizontal,
+            boxSizing: "border-box",
           }}
         >
-          <div>
-            <h2 style={{ fontSize: "28px", fontWeight: 700, color: "#0f172a", margin: 0 }}>
+          {/* Header */}
+
+          <div
+            style={{
+              marginBottom: "24px",
+            }}
+          >
+            <h2
+              style={{
+                fontSize: headingSize,
+                fontWeight: 700,
+                lineHeight: 1.2,
+                color: "#0f172a",
+                margin: 0,
+              }}
+            >
               Featured Products
             </h2>
-            <p style={{ fontSize: "15px", color: "#64748b", margin: "6px 0 0" }}>
+
+            <p
+              style={{
+                fontSize: isMobile
+                  ? "14px"
+                  : "15px",
+                color: "#64748b",
+                margin: "8px 0 0",
+                lineHeight: 1.5,
+              }}
+            >
               Hand-picked for quality and value
             </p>
           </div>
-          <a
-            href="#"
+
+          {/* Loading */}
+
+          <div
             style={{
               display: "flex",
+              justifyContent: "center",
               alignItems: "center",
-              gap: "4px",
-              color: "#2563eb",
-              fontWeight: 600,
+              minHeight: "200px",
+              color: "#64748b",
               fontSize: "15px",
+              textAlign: "center",
+            }}
+          >
+            Loading products...
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // =====================================================
+  // ERROR
+  // =====================================================
+
+  if (error) {
+    return (
+      <section
+        style={{
+          backgroundColor: "#f8fafc",
+          width: "100%",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "1440px",
+            margin: "0 auto",
+            paddingTop: sectionPaddingVertical,
+            paddingBottom: sectionPaddingVertical,
+            paddingLeft: sectionPaddingHorizontal,
+            paddingRight: sectionPaddingHorizontal,
+            boxSizing: "border-box",
+            textAlign: "center",
+          }}
+        >
+          <h2
+            style={{
+              fontSize: headingSize,
+              fontWeight: 700,
+              color: "#0f172a",
+              margin: 0,
+            }}
+          >
+            Featured Products
+          </h2>
+
+          <p
+            style={{
+              marginTop: "12px",
+              marginBottom: 0,
+              color: "#dc2626",
+              fontSize: isMobile
+                ? "14px"
+                : "15px",
+            }}
+          >
+            {error}
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  // =====================================================
+  // NO PRODUCTS
+  // =====================================================
+
+  if (apiProducts.length === 0) {
+    return (
+      <section
+        style={{
+          backgroundColor: "#f8fafc",
+          width: "100%",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "1440px",
+            margin: "0 auto",
+            paddingTop: sectionPaddingVertical,
+            paddingBottom: sectionPaddingVertical,
+            paddingLeft: sectionPaddingHorizontal,
+            paddingRight: sectionPaddingHorizontal,
+            boxSizing: "border-box",
+            textAlign: "center",
+          }}
+        >
+          <h2
+            style={{
+              fontSize: headingSize,
+              fontWeight: 700,
+              color: "#0f172a",
+              margin: 0,
+            }}
+          >
+            Featured Products
+          </h2>
+
+          <p
+            style={{
+              marginTop: "12px",
+              marginBottom: 0,
+              color: "#64748b",
+              fontSize: isMobile
+                ? "14px"
+                : "15px",
+            }}
+          >
+            No products available right now.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  // =====================================================
+  // MAIN FEATURED PRODUCTS
+  // =====================================================
+
+  return (
+    <section
+      style={{
+        backgroundColor: "#f8fafc",
+        width: "100%",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "1440px",
+          margin: "0 auto",
+
+          paddingTop: sectionPaddingVertical,
+          paddingBottom: sectionPaddingVertical,
+
+          paddingLeft: sectionPaddingHorizontal,
+          paddingRight: sectionPaddingHorizontal,
+
+          boxSizing: "border-box",
+        }}
+      >
+        {/* =================================================
+            HEADER
+        ================================================== */}
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+
+            alignItems: isMobile
+              ? "flex-start"
+              : "flex-end",
+
+            flexDirection: isMobile
+              ? "column"
+              : "row",
+
+            marginBottom: isMobile
+              ? "20px"
+              : "28px",
+
+            gap: isMobile
+              ? "10px"
+              : "12px",
+
+            width: "100%",
+          }}
+        >
+          {/* TITLE */}
+
+          <div
+            style={{
+              minWidth: 0,
+              flex: 1,
+            }}
+          >
+            <h2
+              style={{
+                fontSize: headingSize,
+                fontWeight: 700,
+                lineHeight: 1.2,
+                color: "#0f172a",
+                margin: 0,
+                wordBreak: "break-word",
+              }}
+            >
+              Featured Products
+            </h2>
+
+            <p
+              style={{
+                fontSize: isMobile
+                  ? "14px"
+                  : "15px",
+
+                color: "#64748b",
+
+                margin: "8px 0 0",
+
+                lineHeight: 1.5,
+              }}
+            >
+              Hand-picked for quality and value
+            </p>
+          </div>
+
+          {/* =================================================
+              VIEW ALL
+          ================================================== */}
+
+          <Link
+            to="/shop"
+            style={{
+              display: "inline-flex",
+
+              alignItems: "center",
+
+              justifyContent: "center",
+
+              gap: "5px",
+
+              color: "#2563eb",
+
+              fontWeight: 600,
+
+              fontSize: isMobile
+                ? "14px"
+                : "15px",
+
               textDecoration: "none",
+
+              whiteSpace: "nowrap",
+
+              flexShrink: 0,
+
+              cursor: "pointer",
             }}
           >
             View All
-            <ArrowRight style={{ width: "16px", height: "16px" }} />
-          </a>
+
+            <ArrowRight
+              style={{
+                width: isMobile
+                  ? "15px"
+                  : "16px",
+
+                height: isMobile
+                  ? "15px"
+                  : "16px",
+              }}
+            />
+          </Link>
         </div>
+
+        {/* =================================================
+            PRODUCT GRID
+        ================================================== */}
 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: "24px",
+
+            gridTemplateColumns:
+              gridColumns,
+
+            gap: gridGap,
+
+            width: "100%",
+
+            alignItems: "stretch",
+
+            boxSizing: "border-box",
           }}
         >
-          {(apiProducts.length > 0 ? apiProducts : products).map((product, index) => (
-  <ProductCard
-    key={product.id || index}
-    product={product}
-  />
-))}
+          {apiProducts.map(
+            (product, index) => (
+              <div
+                key={
+                  product.id || index
+                }
+                style={{
+                  width: "100%",
+
+                  minWidth: 0,
+
+                  maxWidth: "100%",
+
+                  boxSizing: "border-box",
+
+                  overflow: "hidden",
+                }}
+              >
+                <ProductCard
+                  product={product}
+                />
+              </div>
+            )
+          )}
         </div>
       </div>
     </section>
