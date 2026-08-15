@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 
 import { getCategories } from "../../services/categoryService";
-import Footer from "../../components/home/FooterSection";
 
 const categoryDesign = {
   "IPS / UPS": {
@@ -121,8 +120,7 @@ export default function Categories() {
             width: "500px",
             height: "500px",
             borderRadius: "50%",
-            background:
-              "rgba(191, 219, 254, 0.45)",
+            background: "rgba(191, 219, 254, 0.45)",
             filter: "blur(80px)",
             pointerEvents: "none",
           }}
@@ -136,8 +134,7 @@ export default function Categories() {
             width: "450px",
             height: "450px",
             borderRadius: "50%",
-            background:
-              "rgba(199, 210, 254, 0.35)",
+            background: "rgba(199, 210, 254, 0.35)",
             filter: "blur(80px)",
             pointerEvents: "none",
           }}
@@ -381,9 +378,7 @@ export default function Categories() {
                   <div
                     key={category.id}
                     onClick={() =>
-                      navigate(
-                        `/category/${category.id}`
-                      )
+                      navigate(`/category/${category.id}`)
                     }
                     style={{
                       minHeight: "270px",
@@ -474,8 +469,7 @@ export default function Categories() {
 
                     <p
                       style={{
-                        margin:
-                          "8px 0 0",
+                        margin: "8px 0 0",
                         minHeight: "22px",
                         fontSize: "15px",
                         lineHeight: 1.5,
@@ -511,12 +505,6 @@ export default function Categories() {
           )}
         </div>
       </section>
-
-      {/* =====================================================
-          FOOTER
-      ====================================================== */}
-
-      <Footer />
     </div>
   );
 }

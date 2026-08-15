@@ -192,10 +192,6 @@ export default function Cart() {
   // =====================================================
 
   const handleCheckout = () => {
-    /*
-      Check whether the customer is logged in.
-    */
-
     const token = localStorage.getItem("token");
     const user = localStorage.getItem("user");
     const authToken = localStorage.getItem("authToken");
@@ -205,36 +201,10 @@ export default function Cart() {
       !!user ||
       !!authToken;
 
-    /*
-      LOGGED-IN USER
-      ----------------
-      Cart
-        ↓
-      Checkout
-        ↓
-      Name / Phone / Address
-        ↓
-      Confirm
-        ↓
-      Payment
-    */
-
     if (isLoggedIn) {
       navigate("/checkout");
       return;
     }
-
-    /*
-      GUEST USER
-      ----------------
-      Cart
-        ↓
-      Login
-        ↓
-      Successful Login
-        ↓
-      Checkout
-    */
 
     navigate("/login", {
       state: {
@@ -315,8 +285,10 @@ export default function Cart() {
             you like.
           </p>
 
+          {/* CONTINUE SHOPPING → SHOP PAGE */}
+
           <Link
-            to="/"
+            to="/shop"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -374,8 +346,10 @@ export default function Cart() {
             marginBottom: "26px",
           }}
         >
+          {/* CONTINUE SHOPPING → SHOP PAGE */}
+
           <Link
-            to="/"
+            to="/shop"
             style={{
               display: "inline-flex",
               alignItems: "center",

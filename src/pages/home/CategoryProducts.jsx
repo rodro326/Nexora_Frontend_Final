@@ -3,7 +3,6 @@ import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 
 import ProductCard from "../../components/home/ProductCard";
-import Footer from "../../components/home/FooterSection";
 
 export default function CategoryProducts() {
   const { id } = useParams();
@@ -55,7 +54,6 @@ export default function CategoryProducts() {
         backgroundColor: "#f8fafc",
       }}
     >
-
       {/* =====================================================
           MAIN CONTENT
       ===================================================== */}
@@ -67,7 +65,6 @@ export default function CategoryProducts() {
           backgroundColor: "#f8fafc",
         }}
       >
-
         {/* Page Container */}
 
         <div
@@ -79,12 +76,12 @@ export default function CategoryProducts() {
             boxSizing: "border-box",
           }}
         >
-
           {/* =====================================================
               BACK BUTTON
           ===================================================== */}
 
           <button
+            type="button"
             onClick={() => navigate(-1)}
             style={{
               display: "inline-flex",
@@ -122,7 +119,6 @@ export default function CategoryProducts() {
               paddingBottom: "16px",
             }}
           >
-
             <div
               style={{
                 color: "#2563eb",
@@ -147,7 +143,6 @@ export default function CategoryProducts() {
             >
               Category Products
             </h1>
-
           </div>
 
           {/* =====================================================
@@ -213,47 +208,38 @@ export default function CategoryProducts() {
 
           {/* =====================================================
               PRODUCT GRID
-              IMPORTANT:
-              SAME ProductCard AS FEATURED PRODUCTS
           ===================================================== */}
 
           {!loading &&
             !error &&
             products.length > 0 && (
               <div
+                className="category-products-grid"
                 style={{
                   marginTop: "28px",
-
                   display: "grid",
-
                   gridTemplateColumns:
                     "repeat(4, minmax(0, 1fr))",
-
                   gap: "24px",
-
                   alignItems: "stretch",
                 }}
               >
-
                 {products.map((product, index) => (
                   <ProductCard
                     key={product.id || index}
                     product={product}
                   />
                 ))}
-
               </div>
             )}
-
         </div>
-
       </main>
 
       {/* =====================================================
-          FOOTER
+          NO FOOTER HERE
+          
+          Footer is already provided by MainLayout.
       ===================================================== */}
-
-      <Footer />
 
       {/* =====================================================
           RESPONSIVE STYLE
@@ -261,40 +247,28 @@ export default function CategoryProducts() {
 
       <style>
         {`
-
-          /* Large desktop */
           @media (max-width: 1280px) {
-
             .category-products-grid {
               grid-template-columns:
-                repeat(3, minmax(0, 1fr));
+                repeat(3, minmax(0, 1fr)) !important;
             }
-
           }
 
-          /* Tablet */
           @media (max-width: 1024px) {
-
             .category-products-grid {
               grid-template-columns:
-                repeat(2, minmax(0, 1fr));
+                repeat(2, minmax(0, 1fr)) !important;
             }
-
           }
 
-          /* Mobile */
           @media (max-width: 640px) {
-
             .category-products-grid {
               grid-template-columns:
-                1fr;
+                1fr !important;
             }
-
           }
-
         `}
       </style>
-
     </div>
   );
 }

@@ -103,7 +103,7 @@ export default function FeaturedProducts() {
     : "24px";
 
   // =====================================================
-  // FETCH PRODUCTS FROM BACKEND
+  // FETCH FEATURED PRODUCTS FROM BACKEND
   // =====================================================
 
   useEffect(() => {
@@ -116,13 +116,29 @@ export default function FeaturedProducts() {
           "http://127.0.0.1:8003/api/products"
         );
 
-        const products =
-          res.data?.data || [];
+        const products = res.data?.data || [];
 
-        setApiProducts(products);
+        // =================================================
+        // ONLY SHOW ADMIN-SELECTED FEATURED PRODUCTS
+        // =================================================
+        //
+        // is_featured = 1  -> Featured
+        // status = 1        -> Active product
+        //
+        // Backend যদি boolean হিসেবে পাঠায়, সেটাও
+        // Number() দিয়ে properly handle হবে।
+        //
+
+        const featuredProducts = products.filter(
+          (product) =>
+            Number(product.is_featured) === 1 &&
+            Number(product.status) === 1
+        );
+
+        setApiProducts(featuredProducts);
       } catch (err) {
         console.error(
-          "Failed to load products:",
+          "Failed to load featured products:",
           err
         );
 
@@ -270,7 +286,7 @@ export default function FeaturedProducts() {
   }
 
   // =====================================================
-  // NO PRODUCTS
+  // NO FEATURED PRODUCTS
   // =====================================================
 
   if (apiProducts.length === 0) {
@@ -316,7 +332,7 @@ export default function FeaturedProducts() {
                 : "15px",
             }}
           >
-            No products available right now.
+            No featured products available right now.
           </p>
         </div>
       </section>

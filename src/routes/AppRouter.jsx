@@ -15,8 +15,14 @@ import DashboardLayout from "../layouts/DashboardLayout";
 
 import Home from "../pages/home/Home";
 import Categories from "../pages/home/Categories";
+import Shop from "../pages/shop/Shop";
 import CategoryProducts from "../pages/home/CategoryProducts";
 import ProductDetailsPage from "../components/home/ProductDetailsPage";
+
+import WhyChooseDetail from "../pages/home/WhyChooseDetail";
+
+import AiView from "../components/home/ai_view";
+import AIRecommendationResult from "../components/home/AIRecommendationResult";
 
 import Cart from "../pages/cart/Cart";
 import Checkout from "../pages/checkout/Checkout";
@@ -121,108 +127,68 @@ function getStoredJson(key) {
     return JSON.parse(value);
   } catch (error) {
     console.error(`Unable to read ${key}:`, error);
+
     localStorage.removeItem(key);
+
     return null;
   }
 }
-
 
 // =====================================================
 // PROTECTED ROUTE
 // =====================================================
 
 function ProtectedRoute({ role }) {
-
-  // ---------------------------------------------------
+  // ===================================================
   // ADMIN
-  // ---------------------------------------------------
+  // ===================================================
 
   if (role === "admin") {
-    const adminToken =
-      localStorage.getItem("admin_token");
-
-    const adminUser =
-      getStoredJson("admin_user");
+    const adminToken = localStorage.getItem("admin_token");
+    const adminUser = getStoredJson("admin_user");
 
     if (!adminToken || !adminUser) {
-      return (
-        <Navigate
-          to="/login"
-          replace
-        />
-      );
+      return <Navigate to="/login" replace />;
     }
 
     if (adminUser.role !== "admin") {
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
 
-      return (
-        <Navigate
-          to="/login"
-          replace
-        />
-      );
+      return <Navigate to="/login" replace />;
     }
 
     return <Outlet />;
   }
 
-
-  // ---------------------------------------------------
+  // ===================================================
   // TECHNICIAN
-  // ---------------------------------------------------
+  // ===================================================
 
   if (role === "technician") {
     const technicianToken =
-      localStorage.getItem(
-        "technician_token"
-      );
+      localStorage.getItem("technician_token");
 
     const technicianUser =
-      getStoredJson(
-        "technician_user"
-      );
+      getStoredJson("technician_user");
 
-    if (
-      !technicianToken ||
-      !technicianUser
-    ) {
-      return (
-        <Navigate
-          to="/login"
-          replace
-        />
-      );
+    if (!technicianToken || !technicianUser) {
+      return <Navigate to="/login" replace />;
     }
 
-    if (
-      technicianUser.role !==
-      "technician"
-    ) {
-      localStorage.removeItem(
-        "technician_token"
-      );
+    if (technicianUser.role !== "technician") {
+      localStorage.removeItem("technician_token");
+      localStorage.removeItem("technician_user");
 
-      localStorage.removeItem(
-        "technician_user"
-      );
-
-      return (
-        <Navigate
-          to="/login"
-          replace
-        />
-      );
+      return <Navigate to="/login" replace />;
     }
 
     return <Outlet />;
   }
 
-
-  // ---------------------------------------------------
+  // ===================================================
   // CUSTOMER
-  // ---------------------------------------------------
+  // ===================================================
 
   if (role === "customer") {
     const customerToken =
@@ -231,20 +197,10 @@ function ProtectedRoute({ role }) {
     const customerUser =
       getStoredJson("user");
 
-    if (
-      !customerToken ||
-      !customerUser
-    ) {
-      return (
-        <Navigate
-          to="/login"
-          replace
-        />
-      );
+    if (!customerToken || !customerUser) {
+      return <Navigate to="/login" replace />;
     }
 
-    // Admin/technician must never be
-    // accepted as a customer session.
     if (
       customerUser.role === "admin" ||
       customerUser.role === "technician"
@@ -252,21 +208,14 @@ function ProtectedRoute({ role }) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
 
-      return (
-        <Navigate
-          to="/login"
-          replace
-        />
-      );
+      return <Navigate to="/login" replace />;
     }
 
     return <Outlet />;
   }
 
-
   return <Navigate to="/" replace />;
 }
-
 
 // =====================================================
 // APP ROUTER
@@ -275,14 +224,16 @@ function ProtectedRoute({ role }) {
 function AppRouter() {
   return (
     <BrowserRouter>
-
       <Routes>
 
         {/* =================================================
             PUBLIC WEBSITE
+            MainLayout already handles common Navbar/Footer
         ================================================== */}
 
         <Route element={<MainLayout />}>
+
+          {/* HOME */}
 
           <Route
             path="/"
@@ -294,26 +245,65 @@ function AppRouter() {
             element={<Home />}
           />
 
+          {/* CATEGORIES */}
+
           <Route
             path="/categories"
             element={<Categories />}
           />
+
+          {/* SHOP */}
+
+          <Route
+            path="/shop"
+            element={<Shop />}
+          />
+
+          {/* CATEGORY PRODUCTS */}
 
           <Route
             path="/category/:id"
             element={<CategoryProducts />}
           />
 
+          {/* PRODUCT DETAILS */}
+
           <Route
             path="/products/:id"
             element={<ProductDetailsPage />}
           />
 
+          {/* =================================================
+              AI RECOMMENDATION
+          ================================================== */}
+
+          <Route
+            path="/ai-recommendation"
+            element={<AiView />}
+          />
+
+          <Route
+            path="/ai-recommendation/result"
+            element={<AIRecommendationResult />}
+          />
+
         </Route>
 
+        {/* =================================================
+            WHY CHOOSE DETAIL
+
+            IMPORTANT:
+            This is OUTSIDE MainLayout because
+            WhyChooseDetail has its own Navbar + Footer.
+        ================================================== */}
+
+        <Route
+          path="/why-choose/:slug"
+          element={<WhyChooseDetail />}
+        />
 
         {/* =================================================
-            CUSTOMER
+            CUSTOMER / CHECKOUT
         ================================================== */}
 
         <Route
@@ -351,6 +341,10 @@ function AppRouter() {
           element={<OrderSuccess />}
         />
 
+        {/* =================================================
+            CUSTOMER PROTECTED ROUTES
+        ================================================== */}
+
         <Route
           element={
             <ProtectedRoute role="customer" />
@@ -384,7 +378,6 @@ function AppRouter() {
 
         </Route>
 
-
         {/* =================================================
             AUTH
         ================================================== */}
@@ -404,10 +397,8 @@ function AppRouter() {
           element={<VerifyOtp />}
         />
 
-
         {/* =================================================
             ADMIN PANEL
-            admin_token + admin_user
         ================================================== */}
 
         <Route
@@ -420,15 +411,18 @@ function AppRouter() {
             element={<DashboardLayout />}
           >
 
-            {/* Dashboard */}
+            {/* =================================================
+                DASHBOARD
+            ================================================== */}
 
             <Route
               path="/admin/dashboard"
               element={<Dashboard />}
             />
 
-
-            {/* Orders */}
+            {/* =================================================
+                ORDERS
+            ================================================== */}
 
             <Route
               path="/admin/orders"
@@ -440,8 +434,9 @@ function AppRouter() {
               element={<AdminOrderDetails />}
             />
 
-
-            {/* Category */}
+            {/* =================================================
+                CATEGORY
+            ================================================== */}
 
             <Route
               path="/admin/categories"
@@ -463,8 +458,9 @@ function AppRouter() {
               element={<EditCategory />}
             />
 
-
-            {/* Product */}
+            {/* =================================================
+                PRODUCT
+            ================================================== */}
 
             <Route
               path="/admin/products"
@@ -486,8 +482,9 @@ function AppRouter() {
               element={<EditProduct />}
             />
 
-
-            {/* Brand */}
+            {/* =================================================
+                BRAND
+            ================================================== */}
 
             <Route
               path="/admin/brands"
@@ -509,8 +506,9 @@ function AppRouter() {
               element={<EditBrand />}
             />
 
-
-            {/* Inventory */}
+            {/* =================================================
+                INVENTORY
+            ================================================== */}
 
             <Route
               path="/admin/inventories"
@@ -532,8 +530,9 @@ function AppRouter() {
               element={<EditInventory />}
             />
 
-
-            {/* Customers */}
+            {/* =================================================
+                CUSTOMERS
+            ================================================== */}
 
             <Route
               path="/admin/customers"
@@ -550,8 +549,9 @@ function AppRouter() {
               element={<ViewCustomer />}
             />
 
-
-            {/* Technicians */}
+            {/* =================================================
+                TECHNICIANS
+            ================================================== */}
 
             <Route
               path="/admin/technicians"
@@ -577,10 +577,8 @@ function AppRouter() {
 
         </Route>
 
-
         {/* =================================================
             TECHNICIAN PANEL
-            technician_token + technician_user
         ================================================== */}
 
         <Route
@@ -623,7 +621,6 @@ function AppRouter() {
 
         </Route>
 
-
         {/* =================================================
             FALLBACK
         ================================================== */}
@@ -639,7 +636,6 @@ function AppRouter() {
         />
 
       </Routes>
-
     </BrowserRouter>
   );
 }

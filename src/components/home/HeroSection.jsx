@@ -1,4 +1,12 @@
-import { Sparkles, Zap, BatteryCharging, Sun, Home, ArrowRight } from "lucide-react";
+import {
+  Sparkles,
+  Zap,
+  BatteryCharging,
+  Sun,
+  Home,
+  ArrowRight,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const cards = [
   {
@@ -42,21 +50,153 @@ const stats = [
 ];
 
 export default function HeroSection() {
+  const navigate = useNavigate();
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
-      {/* decorative radial gradients */}
+    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 hero-section">
+      {/* Raw CSS — replaces the old inline style={{}} attributes, with responsive breakpoints */}
+      <style>{`
+        .hero-container {
+          padding-left: 64px;
+          padding-right: 64px;
+        }
+
+        .hero-description {
+          margin-bottom: 40px;
+          font-size: 18px;
+          line-height: 1.6;
+        }
+
+        .hero-buttons {
+          gap: 16px;
+          margin-bottom: 40px;
+        }
+
+        .hero-btn {
+          padding: 16px 32px;
+          font-size: 16px;
+        }
+
+        .hero-stats {
+          gap: 24px;
+          padding-top: 32px;
+        }
+
+        .hero-visual-wrapper {
+          display: flex;
+          justify-content: flex-end;
+        }
+
+        .hero-visual-grid {
+          max-width: 384px;
+          width: 100%;
+          gap: 16px;
+          margin-right: 0px;
+        }
+
+        /* Tablets / small laptops */
+        @media (max-width: 1024px) {
+          .hero-container {
+            padding-left: 40px;
+            padding-right: 40px;
+          }
+
+          .hero-visual-grid {
+            max-width: 340px;
+          }
+        }
+
+        /* Tablets / large phones */
+        @media (max-width: 768px) {
+          .hero-container {
+            padding-left: 24px;
+            padding-right: 24px;
+          }
+
+          .hero-description {
+            font-size: 16px;
+            margin-bottom: 32px;
+          }
+
+          .hero-buttons {
+            gap: 12px;
+            margin-bottom: 32px;
+          }
+
+          .hero-btn {
+            padding: 14px 24px;
+            font-size: 15px;
+          }
+
+          .hero-stats {
+            gap: 16px;
+            padding-top: 24px;
+          }
+
+          .hero-visual-wrapper {
+            justify-content: center;
+          }
+
+          .hero-visual-grid {
+            max-width: 320px;
+            margin-right: auto;
+            margin-left: auto;
+          }
+        }
+
+        /* Mobile phones */
+        @media (max-width: 480px) {
+          .hero-container {
+            padding-left: 16px;
+            padding-right: 16px;
+          }
+
+          .hero-description {
+            font-size: 15px;
+            margin-bottom: 24px;
+          }
+
+          .hero-buttons {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            margin-bottom: 24px;
+          }
+
+          .hero-btn {
+            width: 100%;
+            justify-content: center;
+            padding: 14px 20px;
+            font-size: 14px;
+          }
+
+          .hero-stats {
+            gap: 12px;
+            padding-top: 20px;
+          }
+
+          .hero-visual-grid {
+            max-width: 280px;
+            gap: 12px;
+          }
+        }
+      `}</style>
+
+      {/* Decorative radial gradients */}
       <div className="pointer-events-none absolute -top-40 -left-40 h-[32rem] w-[32rem] rounded-full bg-blue-500/20 blur-3xl" />
+
       <div className="pointer-events-none absolute -bottom-40 -right-20 h-[32rem] w-[32rem] rounded-full bg-emerald-500/20 blur-3xl" />
 
-      <div
-        className="relative mx-auto max-w-[1440px] py-20 lg:py-28"
-        style={{ paddingLeft: "64px", paddingRight: "64px" }}
-      >
+      <div className="relative mx-auto max-w-[1440px] py-20 lg:py-28 hero-container">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-          {/* Left column — text */}
+          {/* =====================================================
+              LEFT COLUMN
+          ===================================================== */}
+
           <div>
             <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-blue-200">
               <Sparkles className="h-4 w-4" />
+
               AI-Powered Energy Solutions
             </span>
 
@@ -68,75 +208,99 @@ export default function HeroSection() {
               For Homes & Businesses
             </h1>
 
-            <p
-              className="max-w-lg text-slate-300"
-              style={{ marginBottom: "40px", fontSize: "18px", lineHeight: 1.6 }}
-            >
+            <p className="max-w-lg text-slate-300 hero-description">
               Bangladesh&apos;s most trusted provider of IPS, battery, and
               solar systems. Official warranty, professional installation,
               AI-powered recommendations.
             </p>
 
-            <div
-              className="flex flex-wrap items-center"
-              style={{ gap: "16px", marginBottom: "40px" }}
-            >
+            {/* =====================================================
+                BUTTONS
+            ===================================================== */}
+
+            <div className="flex flex-wrap items-center hero-buttons">
+              {/* SHOP NOW */}
+
               <button
-                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
-                style={{ padding: "16px 32px", fontSize: "16px" }}
+                type="button"
+                onClick={() => navigate("/shop")}
+                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer hero-btn"
               >
                 Shop Now
+
                 <ArrowRight className="h-5 w-5" />
               </button>
+
+              {/* AI RECOMMENDATION */}
+
               <button
-                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer"
-                style={{ padding: "16px 32px", fontSize: "16px" }}
+                type="button"
+                onClick={() => navigate("/ai-recommendation")}
+                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer hero-btn"
               >
-                <Sparkles className="h-5 w-5 text-amber-400 " />
-                AI Recommendation
+                <Sparkles className="h-5 w-5 text-amber-400" />
+
+                Try AI Recommendation
               </button>
             </div>
 
-            <div
-              className="grid grid-cols-3 border-t border-white/10"
-              style={{ gap: "24px", paddingTop: "32px" }}
-            >
+            {/* =====================================================
+                STATS
+            ===================================================== */}
+
+            <div className="grid grid-cols-3 border-t border-white/10 hero-stats">
               {stats.map((stat) => (
                 <div key={stat.label}>
                   <p className="text-xl font-bold text-white sm:text-2xl lg:text-3xl">
                     {stat.value}
                   </p>
-                  <p className="text-xs text-slate-400 sm:text-sm">{stat.label}</p>
+
+                  <p className="text-xs text-slate-400 sm:text-sm">
+                    {stat.label}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right column — illustration */}
-          <div className="mt-10 lg:mt-0" style={{ display: "flex", justifyContent: "flex-end" }}>
-            <div
-              className="grid grid-cols-2"
-              style={{ maxWidth: "384px", width: "100%", gap: "16px", marginRight: "0px" }}
-            >
-              {cards.map(({ label, icon: Icon, image, from, to }) => (
-                <div
-                  key={label}
-                  className="group relative aspect-square overflow-hidden rounded-2xl"
-                >
-                  <img
-                    src={image}
-                    alt={label}
-                    className="h-full w-full object-cover"
-                  />
+          {/* =====================================================
+              RIGHT COLUMN — ILLUSTRATION
+          ===================================================== */}
+
+          <div className="mt-10 lg:mt-0 hero-visual-wrapper">
+            <div className="grid grid-cols-2 hero-visual-grid">
+              {cards.map(
+                ({
+                  label,
+                  icon: Icon,
+                  image,
+                  from,
+                  to,
+                }) => (
                   <div
-                    className={`absolute inset-0 bg-gradient-to-br ${from} ${to}`}
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
-                    <Icon className="h-7 w-7" />
-                    <span className="text-sm font-semibold">{label}</span>
+                    key={label}
+                    className="group relative aspect-square overflow-hidden rounded-2xl"
+                  >
+                    <img
+                      src={image}
+                      alt={label}
+                      className="h-full w-full object-cover"
+                    />
+
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-br ${from} ${to}`}
+                    />
+
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
+                      <Icon className="h-7 w-7" />
+
+                      <span className="text-sm font-semibold">
+                        {label}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              )}
             </div>
           </div>
         </div>

@@ -7,21 +7,19 @@ import BrandPartnersSection from "../../components/home/BrandPartnersSection";
 import WhyChooseUsSection from "../../components/home/WhyChooseUsSection";
 import TestimonialsSection from "../../components/home/TestimonialsSection";
 import NewsletterSection from "../../components/home/NewsletterSection";
-import FooterSection from "../../components/home/FooterSection";
 
 function Home() {
   return (
     <>
       <HeroSection />
-           <SearchSection />
-            <CategoriesSection />
-            <FeaturedProductsSection />
-            <AIRecommendationSection />
-            <BrandPartnersSection />
-            <WhyChooseUsSection />
-            <TestimonialsSection />
-            <NewsletterSection />
-            <FooterSection />
+      <SearchSection />
+      <CategoriesSection />
+      <FeaturedProductsSection />
+      <AIRecommendationSection />
+      <BrandPartnersSection />
+      <WhyChooseUsSection />
+      <TestimonialsSection />
+      <NewsletterSection />
     </>
   );
 }

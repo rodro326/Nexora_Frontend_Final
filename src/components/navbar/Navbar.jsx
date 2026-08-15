@@ -70,8 +70,7 @@ export default function Navbar() {
   useEffect(() => {
     const updateCartCount = () => {
       try {
-        const storedCart =
-          localStorage.getItem("molla_cart");
+        const storedCart = localStorage.getItem("molla_cart");
 
         if (!storedCart) {
           setCartCount(0);
@@ -86,8 +85,7 @@ export default function Navbar() {
         }
 
         const count = parsedCart.reduce(
-          (total, item) =>
-            total + Number(item.quantity || 0),
+          (total, item) => total + Number(item.quantity || 0),
           0
         );
 
@@ -100,26 +98,12 @@ export default function Navbar() {
 
     updateCartCount();
 
-    window.addEventListener(
-      "cartUpdated",
-      updateCartCount
-    );
-
-    window.addEventListener(
-      "storage",
-      updateCartCount
-    );
+    window.addEventListener("cartUpdated", updateCartCount);
+    window.addEventListener("storage", updateCartCount);
 
     return () => {
-      window.removeEventListener(
-        "cartUpdated",
-        updateCartCount
-      );
-
-      window.removeEventListener(
-        "storage",
-        updateCartCount
-      );
+      window.removeEventListener("cartUpdated", updateCartCount);
+      window.removeEventListener("storage", updateCartCount);
     };
   }, []);
 
@@ -184,383 +168,284 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white shadow-sm">
+      <div className="pw-nav-outer">
+        <header className="pw-nav-header">
+          {/* ================================================= */}
+          {/* MAIN NAVBAR */}
+          {/* ================================================= */}
 
-        {/* =================================================
-            MAIN NAVBAR
-        ================================================== */}
+          <div className="pw-nav-bar">
+            {/* ================================================= */}
+            {/* LOGO */}
+            {/* ================================================= */}
 
-        <div className="mx-auto flex h-[84px] w-full items-center justify-between px-5 sm:px-8 lg:px-12">
-
-          {/* =================================================
-              LOGO
-          ================================================== */}
-
-          <NavLink
-            to="/"
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 shadow-md">
-              <HiLightningBolt className="text-2xl text-white" />
-            </div>
-
-            <div>
-              <h1 className="text-lg font-bold leading-none text-gray-900">
-                Molla IPS
-              </h1>
-
-              <p className="mt-1 text-xs text-gray-500">
-                &amp; Solar House
-              </p>
-            </div>
-          </NavLink>
-
-
-          {/* =================================================
-              DESKTOP NAVIGATION
-          ================================================== */}
-
-          <nav className="hidden items-center gap-10 lg:flex">
-
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                className={({ isActive }) =>
-                  `text-[15px] font-medium transition ${
-                    isActive
-                      ? "text-blue-600"
-                      : "text-gray-700 hover:text-blue-600"
-                  }`
-                }
-              >
-                {item.name}
-              </NavLink>
-            ))}
-
-          </nav>
-
-
-          {/* =================================================
-              DESKTOP RIGHT SIDE
-          ================================================== */}
-
-          <div className="hidden items-center gap-5 lg:flex">
-
-            {/* SEARCH */}
-
-            <div className="flex items-center">
-
-              <div
-                className={`flex items-center overflow-hidden rounded-full border transition-all duration-300 ease-out ${
-                  searchOpen
-                    ? "w-56 border-gray-200 bg-gray-50 px-4"
-                    : "w-0 border-transparent"
-                }`}
-              >
-                <input
-                  type="text"
-                  placeholder="Search products..."
-                  className={`h-10 w-full bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-400 ${
-                    searchOpen
-                      ? "opacity-100"
-                      : "opacity-0"
-                  }`}
-                />
+            <NavLink to="/" className="pw-nav-logo">
+              <div className="pw-nav-logo-icon">
+                <HiLightningBolt size={22} />
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setSearchOpen((prev) => !prev)
-                }
-                className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition ${
-                  searchOpen
-                    ? "bg-blue-600 text-white"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"
-                }`}
-              >
-                {searchOpen ? (
-                  <FiX size={19} />
-                ) : (
-                  <FiSearch size={19} />
-                )}
-              </button>
-
-            </div>
-
-
-            {/* CART */}
-
-            <button
-              type="button"
-              onClick={handleCartClick}
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-600 transition hover:bg-blue-50 hover:text-blue-600"
-              aria-label="Shopping Cart"
-            >
-              <FiShoppingCart size={21} />
-
-              {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-700 px-1 text-[10px] font-bold text-white">
-                  {cartCount > 99
-                    ? "99+"
-                    : cartCount}
-                </span>
-              )}
-            </button>
-
-
-            {/* NOTIFICATION */}
-
-            <button
-              type="button"
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-100 hover:text-blue-600"
-              aria-label="Notifications"
-            >
-              <FiBell size={21} />
-
-              <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
-            </button>
-
-
-            {/* DIVIDER */}
-
-            <div className="h-6 w-px bg-gray-300"></div>
-
-
-            {/* =================================================
-                MY ORDERS
-            ================================================== */}
-
-            <button
-              type="button"
-              onClick={handleMyOrdersClick}
-              className="group flex cursor-pointer items-center gap-2 rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-2.5 text-[14px] font-bold text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:from-blue-100 hover:to-indigo-100 hover:shadow-md"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm transition group-hover:bg-indigo-600">
-                <FiPackage size={16} />
-              </span>
-
-              <span>
-                My Orders
-              </span>
-            </button>
-
-
-            {/* =================================================
-                USER / LOGIN
-            ================================================== */}
-
-            {user ? (
-              <>
-                <span className="text-[15px] font-semibold text-gray-700">
-                  Hi, {user.name}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setShowLogoutModal(true)
-                  }
-                  className="cursor-pointer rounded-xl bg-red-500 px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-red-600"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <NavLink
-                  to="/login"
-                  className="flex items-center gap-2 text-[15px] font-semibold text-gray-700 transition hover:text-blue-600"
-                >
-                  <FiLogIn size={17} />
-                  Login
-                </NavLink>
-
-                <NavLink
-                  to="/register"
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-blue-500/25 transition hover:from-blue-700 hover:to-indigo-700"
-                >
-                  <FiUserPlus size={17} />
-                  Register
-                </NavLink>
-              </>
-            )}
-
-          </div>
-
-
-          {/* =================================================
-              MOBILE MENU BUTTON
-          ================================================== */}
-
-          <button
-            type="button"
-            onClick={() =>
-              setMenuOpen((prev) => !prev)
-            }
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-2xl text-gray-700 hover:bg-gray-100 lg:hidden"
-            aria-label="Open Menu"
-          >
-            {menuOpen ? (
-              <FiX />
-            ) : (
-              <FiMenu />
-            )}
-          </button>
-
-        </div>
-
-
-        {/* =================================================
-            MOBILE MENU
-        ================================================== */}
-
-        {menuOpen && (
-          <div className="border-t border-gray-200 bg-white lg:hidden">
-
-            <div className="flex flex-col px-5 py-5">
-
-              {/* MOBILE SEARCH */}
-
-              <div className="mb-4 flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-
-                <FiSearch
-                  size={18}
-                  className="text-gray-400"
-                />
-
-                <input
-                  type="text"
-                  placeholder="Search products..."
-                  className="w-full bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-400"
-                />
-
+              <div>
+                <h1 className="pw-nav-logo-title">Molla IPS</h1>
+                <p className="pw-nav-logo-subtitle">&amp; Solar House</p>
               </div>
+            </NavLink>
 
+            {/* ================================================= */}
+            {/* DESKTOP NAVIGATION */}
+            {/* ================================================= */}
 
-              {/* NAV LINKS */}
-
+            <nav className="pw-nav-links">
               {navLinks.map((item) => (
                 <NavLink
                   key={item.name}
                   to={item.path}
-                  onClick={() =>
-                    setMenuOpen(false)
-                  }
                   className={({ isActive }) =>
-                    `rounded-lg px-4 py-3 text-[15px] font-medium ${
-                      isActive
-                        ? "bg-blue-50 text-blue-600"
-                        : "text-gray-700 hover:bg-gray-100"
-                    }`
+                    "pw-nav-link" + (isActive ? " pw-nav-link-active" : "")
                   }
                 >
                   {item.name}
                 </NavLink>
               ))}
+            </nav>
 
+            {/* ================================================= */}
+            {/* DESKTOP RIGHT SIDE */}
+            {/* ================================================= */}
 
-              <hr className="my-4" />
+            <div className="pw-nav-right">
+              {/* SEARCH */}
 
+              <div className="pw-search-group">
+                <div
+                  className={
+                    "pw-search-box" + (searchOpen ? " pw-search-box-open" : "")
+                  }
+                >
+                  <input
+                    type="text"
+                    placeholder="Search products..."
+                    className="pw-search-input"
+                  />
+                </div>
 
-              {/* MOBILE CART */}
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen((prev) => !prev)}
+                  className={
+                    "pw-icon-btn" + (searchOpen ? " pw-icon-btn-active" : "")
+                  }
+                >
+                  {searchOpen ? <FiX size={19} /> : <FiSearch size={19} />}
+                </button>
+              </div>
+
+              {/* CART */}
 
               <button
                 type="button"
                 onClick={handleCartClick}
-                className="relative flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-[15px] font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                className="pw-icon-btn pw-icon-btn-relative"
+                aria-label="Shopping Cart"
               >
-                <FiShoppingCart size={18} />
-
-                Shopping Cart
+                <FiShoppingCart size={21} />
 
                 {cartCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-700 px-1 text-[10px] font-bold text-white">
-                    {cartCount > 99
-                      ? "99+"
-                      : cartCount}
+                  <span className="pw-badge">
+                    {cartCount > 99 ? "99+" : cartCount}
                   </span>
                 )}
               </button>
 
+              {/* NOTIFICATION */}
 
-              {/* =================================================
-                  MOBILE MY ORDERS
-              ================================================== */}
+              <button
+                type="button"
+                className="pw-icon-btn pw-icon-btn-relative"
+                aria-label="Notifications"
+              >
+                <FiBell size={21} />
+                <span className="pw-dot"></span>
+              </button>
+
+              {/* DIVIDER */}
+
+              <div className="pw-divider"></div>
+
+              {/* ================================================= */}
+              {/* MY ORDERS */}
+              {/* ================================================= */}
 
               <button
                 type="button"
                 onClick={handleMyOrdersClick}
-                className="group mt-3 flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-3 text-[15px] font-bold text-blue-700 shadow-sm transition-all duration-200 hover:border-blue-300 hover:from-blue-100 hover:to-indigo-100 hover:shadow-md"
+                className="pw-orders-btn"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm transition group-hover:bg-indigo-600">
-                  <FiPackage size={18} />
+                <span className="pw-orders-icon">
+                  <FiPackage size={16} />
                 </span>
-
-                <span>
-                  My Orders
-                </span>
+                <span>My Orders</span>
               </button>
 
+              {/* ================================================= */}
+              {/* USER / LOGIN */}
+              {/* ================================================= */}
 
-              {/* MOBILE LOGIN */}
-
-              {!user && (
+              {user ? (
                 <>
-                  <NavLink
-                    to="/login"
-                    onClick={() =>
-                      setMenuOpen(false)
-                    }
-                    className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-[15px] font-semibold text-gray-700 hover:bg-gray-100"
+                  <span className="pw-user-name">Hi, {user.name}</span>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowLogoutModal(true)}
+                    className="pw-logout-btn"
                   >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login" className="pw-login-link">
                     <FiLogIn size={17} />
                     Login
                   </NavLink>
 
-                  <NavLink
-                    to="/register"
-                    onClick={() =>
-                      setMenuOpen(false)
-                    }
-                    className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-3 text-[15px] font-semibold text-white"
-                  >
+                  <NavLink to="/register" className="pw-register-btn">
                     <FiUserPlus size={17} />
                     Register
                   </NavLink>
                 </>
               )}
-
-
-              {/* MOBILE LOGGED USER */}
-
-              {user && (
-                <>
-                  <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-center text-sm font-semibold text-gray-700">
-                    Hi, {user.name}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setShowLogoutModal(true);
-                    }}
-                    className="mt-3 cursor-pointer rounded-xl bg-red-500 px-4 py-3 text-[15px] font-semibold text-white hover:bg-red-600"
-                  >
-                    Logout
-                  </button>
-                </>
-              )}
-
             </div>
 
+            {/* ================================================= */}
+            {/* MOBILE MENU BUTTON */}
+            {/* ================================================= */}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="pw-mobile-toggle"
+              aria-label="Open Menu"
+            >
+              {menuOpen ? <FiX /> : <FiMenu />}
+            </button>
           </div>
-        )}
 
-      </header>
+          {/* ================================================= */}
+          {/* MOBILE MENU */}
+          {/* ================================================= */}
 
+          {menuOpen && (
+            <div className="pw-mobile-menu">
+              <div className="pw-mobile-menu-inner">
+                {/* MOBILE SEARCH */}
+
+                <div className="pw-mobile-search">
+                  <FiSearch size={18} className="pw-mobile-search-icon" />
+                  <input
+                    type="text"
+                    placeholder="Search products..."
+                    className="pw-mobile-search-input"
+                  />
+                </div>
+
+                {/* NAV LINKS */}
+
+                {navLinks.map((item) => (
+                  <NavLink
+                    key={item.name}
+                    to={item.path}
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      "pw-mobile-link" +
+                      (isActive ? " pw-mobile-link-active" : "")
+                    }
+                  >
+                    {item.name}
+                  </NavLink>
+                ))}
+
+                <hr className="pw-mobile-hr" />
+
+                {/* MOBILE CART */}
+
+                <button
+                  type="button"
+                  onClick={handleCartClick}
+                  className="pw-mobile-cart-btn"
+                >
+                  <FiShoppingCart size={18} />
+                  Shopping Cart
+                  {cartCount > 0 && (
+                    <span className="pw-badge pw-badge-inline">
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  )}
+                </button>
+
+                {/* MOBILE MY ORDERS */}
+
+                <button
+                  type="button"
+                  onClick={handleMyOrdersClick}
+                  className="pw-mobile-orders-btn"
+                >
+                  <span className="pw-orders-icon pw-orders-icon-lg">
+                    <FiPackage size={18} />
+                  </span>
+                  <span>My Orders</span>
+                </button>
+
+                {/* MOBILE LOGIN */}
+
+                {!user && (
+                  <>
+                    <NavLink
+                      to="/login"
+                      onClick={() => setMenuOpen(false)}
+                      className="pw-mobile-login-btn"
+                    >
+                      <FiLogIn size={17} />
+                      Login
+                    </NavLink>
+
+                    <NavLink
+                      to="/register"
+                      onClick={() => setMenuOpen(false)}
+                      className="pw-mobile-register-btn"
+                    >
+                      <FiUserPlus size={17} />
+                      Register
+                    </NavLink>
+                  </>
+                )}
+
+                {/* MOBILE LOGGED USER */}
+
+                {user && (
+                  <>
+                    <div className="pw-mobile-user">Hi, {user.name}</div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setShowLogoutModal(true);
+                      }}
+                      className="pw-mobile-logout-btn"
+                    >
+                      Logout
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </header>
+      </div>
+
+      {/* Spacer so page content doesn't sit under the fixed navbar */}
+      <div className="pw-nav-spacer"></div>
 
       {/* =====================================================
           LOGOUT CONFIRM MODAL
@@ -568,12 +453,492 @@ export default function Navbar() {
 
       <ConfirmModal
         open={showLogoutModal}
-        onClose={() =>
-          setShowLogoutModal(false)
-        }
+        onClose={() => setShowLogoutModal(false)}
         onConfirm={handleLogout}
       />
 
+      {/* =========================================================
+         RAW CSS (scoped with pw- prefix)
+      ========================================================= */}
+      <style>{`
+        .pw-nav-outer {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 50;
+          background: #ffffff;
+          border-bottom: 1px solid #eef1f5;
+          padding: 14px 22px;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          box-sizing: border-box;
+        }
+        .pw-nav-outer *, .pw-nav-outer *::before, .pw-nav-outer *::after {
+          box-sizing: border-box;
+        }
+
+        .pw-nav-header {
+          width: 100%;
+        }
+
+        .pw-nav-spacer {
+          height: 82px;
+        }
+
+        .pw-nav-bar {
+          max-width: 1680px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          background: #ffffff;
+        }
+
+        /* ---------- LOGO ---------- */
+        .pw-nav-logo {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          text-decoration: none;
+          flex-shrink: 0;
+        }
+        .pw-nav-logo-icon {
+          width: 46px;
+          height: 46px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 16px;
+          background: #2563eb;
+          color: #ffffff;
+          box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+        }
+        .pw-nav-logo-title {
+          margin: 0;
+          font-size: 17px;
+          font-weight: 800;
+          line-height: 1;
+          color: #0f172a;
+          white-space: nowrap;
+        }
+        .pw-nav-logo-subtitle {
+          margin: 4px 0 0;
+          font-size: 11px;
+          color: #64748b;
+          white-space: nowrap;
+        }
+
+        /* ---------- NAV LINKS ---------- */
+        .pw-nav-links {
+          display: none;
+          align-items: center;
+          gap: 36px;
+        }
+        .pw-nav-link {
+          font-size: 15px;
+          font-weight: 500;
+          color: #374151;
+          text-decoration: none;
+          padding-bottom: 4px;
+          border-bottom: 2px solid transparent;
+          transition: color 0.2s ease, border-color 0.2s ease;
+          white-space: nowrap;
+        }
+        .pw-nav-link:hover {
+          color: #2563eb;
+        }
+        .pw-nav-link-active {
+          color: #2563eb;
+          border-bottom-color: #2563eb;
+        }
+
+        /* ---------- RIGHT SIDE ---------- */
+        .pw-nav-right {
+          display: none;
+          align-items: center;
+          gap: 18px;
+        }
+
+        .pw-search-group {
+          display: flex;
+          align-items: center;
+        }
+        .pw-search-box {
+          display: flex;
+          align-items: center;
+          overflow: hidden;
+          border-radius: 999px;
+          border: 1px solid transparent;
+          width: 0;
+          transition: width 0.3s ease, border-color 0.3s ease, background 0.3s ease, padding 0.3s ease;
+        }
+        .pw-search-box-open {
+          width: 220px;
+          border-color: #e5e7eb;
+          background: #f9fafb;
+          padding: 0 16px;
+        }
+        .pw-search-input {
+          height: 40px;
+          width: 100%;
+          background: transparent;
+          border: none;
+          outline: none;
+          font-size: 14px;
+          color: #374151;
+          opacity: 0;
+          transition: opacity 0.2s ease;
+        }
+        .pw-search-box-open .pw-search-input {
+          opacity: 1;
+        }
+        .pw-search-input::placeholder {
+          color: #9ca3af;
+        }
+
+        .pw-icon-btn {
+          position: relative;
+          width: 40px;
+          height: 40px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 999px;
+          border: none;
+          background: transparent;
+          color: #4b5563;
+          cursor: pointer;
+          transition: background 0.2s ease, color 0.2s ease;
+        }
+        .pw-icon-btn:hover {
+          background: #f3f4f6;
+          color: #2563eb;
+        }
+        .pw-icon-btn-active {
+          background: #2563eb;
+          color: #ffffff;
+        }
+        .pw-icon-btn-active:hover {
+          background: #2563eb;
+          color: #ffffff;
+        }
+
+        .pw-badge {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          display: flex;
+          height: 20px;
+          min-width: 20px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 999px;
+          background: #1d4ed8;
+          padding: 0 4px;
+          font-size: 10px;
+          font-weight: 700;
+          color: #ffffff;
+        }
+        .pw-dot {
+          position: absolute;
+          top: 6px;
+          right: 6px;
+          width: 10px;
+          height: 10px;
+          border-radius: 999px;
+          background: #ef4444;
+          box-shadow: 0 0 0 2px #ffffff;
+        }
+
+        .pw-divider {
+          width: 1px;
+          height: 24px;
+          background: #d1d5db;
+        }
+
+        .pw-orders-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          cursor: pointer;
+          border-radius: 12px;
+          border: 1px solid #bfdbfe;
+          background: linear-gradient(to right, #eff6ff, #eef2ff);
+          padding: 10px 16px;
+          font-size: 14px;
+          font-weight: 700;
+          color: #1d4ed8;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+          transition: all 0.2s ease;
+        }
+        .pw-orders-btn:hover {
+          border-color: #93c5fd;
+          background: linear-gradient(to right, #dbeafe, #e0e7ff);
+          box-shadow: 0 6px 14px rgba(37, 99, 235, 0.15);
+          transform: translateY(-1px);
+        }
+        .pw-orders-icon {
+          width: 28px;
+          height: 28px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+          background: #2563eb;
+          color: #ffffff;
+          transition: background 0.2s ease;
+        }
+        .pw-orders-btn:hover .pw-orders-icon {
+          background: #4f46e5;
+        }
+
+        .pw-user-name {
+          font-size: 15px;
+          font-weight: 600;
+          color: #374151;
+          white-space: nowrap;
+        }
+        .pw-logout-btn {
+          cursor: pointer;
+          border: none;
+          border-radius: 12px;
+          background: #ef4444;
+          padding: 10px 24px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #ffffff;
+          transition: background 0.2s ease;
+        }
+        .pw-logout-btn:hover {
+          background: #dc2626;
+        }
+
+        .pw-login-link {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #374151;
+          text-decoration: none;
+          white-space: nowrap;
+          transition: color 0.2s ease;
+        }
+        .pw-login-link:hover {
+          color: #2563eb;
+        }
+        .pw-register-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          border-radius: 12px;
+          background: linear-gradient(to right, #2563eb, #4f46e5);
+          padding: 10px 24px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #ffffff;
+          text-decoration: none;
+          white-space: nowrap;
+          box-shadow: 0 8px 18px rgba(59, 130, 246, 0.25);
+          transition: background 0.2s ease;
+        }
+        .pw-register-btn:hover {
+          background: linear-gradient(to right, #1d4ed8, #4338ca);
+        }
+
+        /* ---------- MOBILE TOGGLE ---------- */
+        .pw-mobile-toggle {
+          display: flex;
+          width: 40px;
+          height: 40px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 10px;
+          border: none;
+          background: transparent;
+          color: #374151;
+          font-size: 22px;
+          cursor: pointer;
+        }
+        .pw-mobile-toggle:hover {
+          background: #f3f4f6;
+        }
+
+        /* ---------- MOBILE MENU ---------- */
+        .pw-mobile-menu {
+          margin-top: 10px;
+          max-width: 1680px;
+          margin-left: auto;
+          margin-right: auto;
+          border-radius: 0;
+          background: #ffffff;
+          border-top: 1px solid #eef1f5;
+          overflow: hidden;
+        }
+        .pw-mobile-menu-inner {
+          display: flex;
+          flex-direction: column;
+          padding: 20px;
+        }
+        .pw-mobile-search {
+          margin-bottom: 16px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          border-radius: 12px;
+          border: 1px solid #e5e7eb;
+          background: #f9fafb;
+          padding: 12px 16px;
+        }
+        .pw-mobile-search-icon {
+          color: #9ca3af;
+          flex-shrink: 0;
+        }
+        .pw-mobile-search-input {
+          width: 100%;
+          background: transparent;
+          border: none;
+          outline: none;
+          font-size: 14px;
+          color: #374151;
+        }
+        .pw-mobile-search-input::placeholder {
+          color: #9ca3af;
+        }
+        .pw-mobile-link {
+          border-radius: 10px;
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 500;
+          color: #374151;
+          text-decoration: none;
+        }
+        .pw-mobile-link:hover {
+          background: #f3f4f6;
+        }
+        .pw-mobile-link-active {
+          background: #eff6ff;
+          color: #2563eb;
+        }
+        .pw-mobile-hr {
+          margin: 16px 0;
+          border: none;
+          border-top: 1px solid #e5e7eb;
+        }
+        .pw-mobile-cart-btn {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          cursor: pointer;
+          border-radius: 12px;
+          border: 1px solid #e5e7eb;
+          background: #ffffff;
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #374151;
+        }
+        .pw-mobile-cart-btn:hover {
+          background: #eff6ff;
+          color: #2563eb;
+        }
+        .pw-badge-inline {
+          position: static;
+        }
+        .pw-mobile-orders-btn {
+          margin-top: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          cursor: pointer;
+          border-radius: 12px;
+          border: 1px solid #bfdbfe;
+          background: linear-gradient(to right, #eff6ff, #eef2ff);
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 700;
+          color: #1d4ed8;
+        }
+        .pw-mobile-orders-btn:hover {
+          border-color: #93c5fd;
+          background: linear-gradient(to right, #dbeafe, #e0e7ff);
+        }
+        .pw-orders-icon-lg {
+          width: 32px;
+          height: 32px;
+        }
+        .pw-mobile-login-btn {
+          margin-top: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          border-radius: 12px;
+          border: 1px solid #e5e7eb;
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #374151;
+          text-decoration: none;
+        }
+        .pw-mobile-login-btn:hover {
+          background: #f3f4f6;
+        }
+        .pw-mobile-register-btn {
+          margin-top: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          border-radius: 12px;
+          background: linear-gradient(to right, #2563eb, #4f46e5);
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #ffffff;
+          text-decoration: none;
+        }
+        .pw-mobile-user {
+          margin-top: 16px;
+          border-radius: 12px;
+          background: #f9fafb;
+          padding: 12px 16px;
+          text-align: center;
+          font-size: 14px;
+          font-weight: 600;
+          color: #374151;
+        }
+        .pw-mobile-logout-btn {
+          margin-top: 12px;
+          cursor: pointer;
+          border: none;
+          border-radius: 12px;
+          background: #ef4444;
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #ffffff;
+        }
+        .pw-mobile-logout-btn:hover {
+          background: #dc2626;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (min-width: 1024px) {
+          .pw-nav-links { display: flex; }
+          .pw-nav-right { display: flex; }
+          .pw-mobile-toggle { display: none; }
+          .pw-mobile-menu { display: none; }
+        }
+      `}</style>
     </>
   );
 }
