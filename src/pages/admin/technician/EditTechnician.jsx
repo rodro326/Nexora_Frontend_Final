@@ -45,7 +45,7 @@ export default function EditTechnician() {
   // =====================================================
 
   useEffect(() => {
-    fetch(`http://localhost:8000/api/technicians/${id}`, {
+    fetch(`http://127.0.0.1:8003/api/technicians/${id}`, {
       headers: {
         Accept: "application/json",
       },
@@ -78,7 +78,7 @@ export default function EditTechnician() {
             technicianData.picture.startsWith("http://") ||
             technicianData.picture.startsWith("https://")
               ? technicianData.picture
-              : `http://localhost:8000/storage/${technicianData.picture}`;
+              : `http://127.0.0.1:8003/storage/${technicianData.picture}`;
 
           setPicturePreview(existingPicture);
         }
@@ -159,7 +159,7 @@ export default function EditTechnician() {
         technician.picture.startsWith("http://") ||
         technician.picture.startsWith("https://")
           ? technician.picture
-          : `http://localhost:8000/storage/${technician.picture}`;
+          : `http://127.0.0.1:8003/storage/${technician.picture}`;
 
       setPicturePreview(existingPicture);
     } else {
@@ -233,7 +233,7 @@ export default function EditTechnician() {
       // =================================================
 
       const response = await fetch(
-        `http://localhost:8000/api/technicians/${id}`,
+        `http://127.0.0.1:8003/api/technicians/${id}`,
         {
           method: "POST",
 
@@ -278,7 +278,7 @@ export default function EditTechnician() {
           result.data.picture.startsWith("http://") ||
           result.data.picture.startsWith("https://")
             ? result.data.picture
-            : `http://localhost:8000/storage/${result.data.picture}`;
+            : `http://127.0.0.1:8003/storage/${result.data.picture}`;
 
         setPicturePreview(updatedPicture);
       }

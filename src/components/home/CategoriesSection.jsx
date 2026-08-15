@@ -224,7 +224,7 @@ return (
         >
          {category.image ? (
   <img
-    src={`http://127.0.0.1:8000/uploads/categories/${category.image}`}
+    src={`http://127.0.0.1:8003/uploads/categories/${category.image}`}
     alt={category.name}
     style={{
       width: "100%",

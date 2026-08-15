@@ -22,7 +22,7 @@ export default function TechnicianList() {
   // BACKEND URL
   // =====================================================
 
-  const API_URL = "http://localhost:8000";
+  const API_URL = "http://127.0.0.1:8003";
 
   // =====================================================
   // GET ALL TECHNICIANS
@@ -62,7 +62,7 @@ export default function TechnicianList() {
     return null;
   }
 
-  return `http://localhost:8000/storage/${picture}`;
+  return `http://127.0.0.1:8003/storage/${picture}`;
 };
 
   // =====================================================

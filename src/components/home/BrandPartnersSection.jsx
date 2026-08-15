@@ -61,7 +61,7 @@ export default function BrandPartners() {
     }
 
     // Backend brand image location
-    return `http://127.0.0.1:8000/uploads/brands/${brand.image}`;
+    return `http://127.0.0.1:8003/uploads/brands/${brand.image}`;
   };
 
   // =====================================================

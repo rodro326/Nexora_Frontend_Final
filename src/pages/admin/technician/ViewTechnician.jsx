@@ -26,7 +26,7 @@ export default function ViewTechnician() {
   // =====================================================
 
   useEffect(() => {
-    fetch(`http://localhost:8000/api/technicians/${id}`, {
+    fetch(`http://127.0.0.1:8003/api/technicians/${id}`, {
       headers: {
         Accept: "application/json",
       },
@@ -134,7 +134,7 @@ export default function ViewTechnician() {
     ? technician.picture.startsWith("http://") ||
       technician.picture.startsWith("https://")
       ? technician.picture
-      : `http://localhost:8000/storage/${technician.picture}`
+      : `http://127.0.0.1:8003/storage/${technician.picture}`
     : null;
 
   // =====================================================

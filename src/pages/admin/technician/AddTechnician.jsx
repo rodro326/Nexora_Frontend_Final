@@ -194,7 +194,7 @@ export default function AddTechnician() {
       // =================================================
 
       const response = await fetch(
-        "http://localhost:8000/api/technicians",
+        "http://127.0.0.1:8003/api/technicians",
         {
           method: "POST",
 
