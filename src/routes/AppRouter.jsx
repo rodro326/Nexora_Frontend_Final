@@ -4,6 +4,7 @@ import {
   Route,
   Navigate,
   Outlet,
+  useLocation,
 } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
@@ -18,6 +19,10 @@ import Categories from "../pages/home/Categories";
 import Shop from "../pages/shop/Shop";
 import CategoryProducts from "../pages/home/CategoryProducts";
 import ProductDetailsPage from "../components/home/ProductDetailsPage";
+
+import Services from "../pages/services/Services";
+import ServiceRequest from "../pages/services/ServiceRequest";
+import MyBookings from "../pages/services/MyBookings";
 
 import WhyChooseDetail from "../pages/home/WhyChooseDetail";
 
@@ -109,6 +114,16 @@ import AddTechnician from "../pages/admin/technician/AddTechnician";
 import ViewTechnician from "../pages/admin/technician/ViewTechnician";
 import EditTechnician from "../pages/admin/technician/EditTechnician";
 
+// =====================================================
+// SERVICE REQUESTS
+// =====================================================
+
+import ServiceRequestList from "../pages/admin/service/ServiceRequestList";
+
+// =====================================================
+// TECHNICIAN PANEL
+// =====================================================
+
 import TechnicianDashboard from "../pages/technician/TechnicianDashboard";
 import MyAssignments from "../pages/technician/assignments/MyAssignments";
 
@@ -139,23 +154,44 @@ function getStoredJson(key) {
 // =====================================================
 
 function ProtectedRoute({ role }) {
+  const location = useLocation();
+
   // ===================================================
   // ADMIN
   // ===================================================
 
   if (role === "admin") {
-    const adminToken = localStorage.getItem("admin_token");
-    const adminUser = getStoredJson("admin_user");
+    const adminToken =
+      localStorage.getItem("admin_token");
+
+    const adminUser =
+      getStoredJson("admin_user");
 
     if (!adminToken || !adminUser) {
-      return <Navigate to="/login" replace />;
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+          }}
+        />
+      );
     }
 
     if (adminUser.role !== "admin") {
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
 
-      return <Navigate to="/login" replace />;
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+          }}
+        />
+      );
     }
 
     return <Outlet />;
@@ -172,15 +208,41 @@ function ProtectedRoute({ role }) {
     const technicianUser =
       getStoredJson("technician_user");
 
-    if (!technicianToken || !technicianUser) {
-      return <Navigate to="/login" replace />;
+    if (
+      !technicianToken ||
+      !technicianUser
+    ) {
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+          }}
+        />
+      );
     }
 
-    if (technicianUser.role !== "technician") {
-      localStorage.removeItem("technician_token");
-      localStorage.removeItem("technician_user");
+    if (
+      technicianUser.role !== "technician"
+    ) {
+      localStorage.removeItem(
+        "technician_token"
+      );
 
-      return <Navigate to="/login" replace />;
+      localStorage.removeItem(
+        "technician_user"
+      );
+
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+          }}
+        />
+      );
     }
 
     return <Outlet />;
@@ -197,9 +259,28 @@ function ProtectedRoute({ role }) {
     const customerUser =
       getStoredJson("user");
 
-    if (!customerToken || !customerUser) {
-      return <Navigate to="/login" replace />;
+    // -------------------------------------------------
+    // NOT LOGGED IN
+    // -------------------------------------------------
+
+    if (
+      !customerToken ||
+      !customerUser
+    ) {
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+          }}
+        />
+      );
     }
+
+    // -------------------------------------------------
+    // ADMIN / TECHNICIAN CANNOT USE CUSTOMER ROUTES
+    // -------------------------------------------------
 
     if (
       customerUser.role === "admin" ||
@@ -208,13 +289,26 @@ function ProtectedRoute({ role }) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
 
-      return <Navigate to="/login" replace />;
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: location.pathname,
+          }}
+        />
+      );
     }
 
     return <Outlet />;
   }
 
-  return <Navigate to="/" replace />;
+  return (
+    <Navigate
+      to="/"
+      replace
+    />
+  );
 }
 
 // =====================================================
@@ -224,16 +318,18 @@ function ProtectedRoute({ role }) {
 function AppRouter() {
   return (
     <BrowserRouter>
+
       <Routes>
 
         {/* =================================================
             PUBLIC WEBSITE
-            MainLayout already handles common Navbar/Footer
         ================================================== */}
 
         <Route element={<MainLayout />}>
 
-          {/* HOME */}
+          {/* =================================================
+              HOME
+          ================================================== */}
 
           <Route
             path="/"
@@ -245,28 +341,58 @@ function AppRouter() {
             element={<Home />}
           />
 
-          {/* CATEGORIES */}
+          {/* =================================================
+              CATEGORIES
+          ================================================== */}
 
           <Route
             path="/categories"
             element={<Categories />}
           />
 
-          {/* SHOP */}
+          {/* =================================================
+              SHOP
+          ================================================== */}
 
           <Route
             path="/shop"
             element={<Shop />}
           />
 
-          {/* CATEGORY PRODUCTS */}
+          {/* =================================================
+              SERVICES
+          ================================================== */}
+
+          <Route
+            path="/services"
+            element={<Services />}
+          />
+
+          {/* -------------------------------------------------
+              SERVICE REQUEST
+
+              Public page
+              Customer login requirement can be handled
+              inside ServiceRequest if needed.
+          ------------------------------------------------- */}
+
+          <Route
+            path="/services/request"
+            element={<ServiceRequest />}
+          />
+
+          {/* =================================================
+              CATEGORY PRODUCTS
+          ================================================== */}
 
           <Route
             path="/category/:id"
             element={<CategoryProducts />}
           />
 
-          {/* PRODUCT DETAILS */}
+          {/* =================================================
+              PRODUCT DETAILS
+          ================================================== */}
 
           <Route
             path="/products/:id"
@@ -284,17 +410,15 @@ function AppRouter() {
 
           <Route
             path="/ai-recommendation/result"
-            element={<AIRecommendationResult />}
+            element={
+              <AIRecommendationResult />
+            }
           />
 
         </Route>
 
         {/* =================================================
             WHY CHOOSE DETAIL
-
-            IMPORTANT:
-            This is OUTSIDE MainLayout because
-            WhyChooseDetail has its own Navbar + Footer.
         ================================================== */}
 
         <Route
@@ -347,33 +471,75 @@ function AppRouter() {
 
         <Route
           element={
-            <ProtectedRoute role="customer" />
+            <ProtectedRoute
+              role="customer"
+            />
           }
         >
+
+          {/* =================================================
+              MY ORDERS
+          ================================================== */}
 
           <Route
             path="/my-orders"
             element={<MyOrders />}
           />
 
+          {/* =================================================
+              ORDER DETAILS
+          ================================================== */}
+
           <Route
             path="/orders/:id"
             element={<OrderDetails />}
           />
+
+          {/* =================================================
+              ONLINE REFUND
+          ================================================== */}
 
           <Route
             path="/orders/:id/refund"
             element={<OnlineRefund />}
           />
 
+          {/* =================================================
+              CANCEL ORDER
+          ================================================== */}
+
           <Route
             path="/orders/:id/cancel"
             element={<CancelOrder />}
           />
 
+          {/* =================================================
+              INVOICE
+          ================================================== */}
+
           <Route
             path="/invoice"
             element={<Invoice />}
+          />
+
+          {/* =================================================
+              MY BOOKINGS
+              
+              IMPORTANT:
+              This is now CUSTOMER PROTECTED.
+              
+              Without login:
+              /services/bookings
+                  ↓
+              /login
+              
+              After login:
+              /services/bookings
+          ================================================== */}
+
+          <Route
+            path="/services/bookings"
+            element={<MyBookings />}
           />
 
         </Route>
@@ -403,7 +569,9 @@ function AppRouter() {
 
         <Route
           element={
-            <ProtectedRoute role="admin" />
+            <ProtectedRoute
+              role="admin"
+            />
           }
         >
 
@@ -431,7 +599,9 @@ function AppRouter() {
 
             <Route
               path="/admin/orders/view/:id"
-              element={<AdminOrderDetails />}
+              element={
+                <AdminOrderDetails />
+              }
             />
 
             {/* =================================================
@@ -550,6 +720,17 @@ function AppRouter() {
             />
 
             {/* =================================================
+                SERVICE REQUESTS
+            ================================================== */}
+
+            <Route
+              path="/admin/service-requests"
+              element={
+                <ServiceRequestList />
+              }
+            />
+
+            {/* =================================================
                 TECHNICIANS
             ================================================== */}
 
@@ -589,34 +770,70 @@ function AppRouter() {
           }
         >
 
+          {/* =================================================
+              TECHNICIAN DASHBOARD
+          ================================================== */}
+
           <Route
             path="/technician/dashboard"
-            element={<TechnicianDashboard />}
+            element={
+              <TechnicianDashboard />
+            }
           />
+
+          {/* =================================================
+              ASSIGNMENTS
+          ================================================== */}
 
           <Route
             path="/technician/assignments"
-            element={<MyAssignments />}
+            element={
+              <MyAssignments />
+            }
           />
+
+          {/* =================================================
+              SCHEDULE
+          ================================================== */}
 
           <Route
             path="/technician/schedule"
-            element={<TechnicianDashboard />}
+            element={
+              <TechnicianDashboard />
+            }
           />
+
+          {/* =================================================
+              SERVICE HISTORY
+          ================================================== */}
 
           <Route
             path="/technician/service-history"
-            element={<TechnicianDashboard />}
+            element={
+              <TechnicianDashboard />
+            }
           />
+
+          {/* =================================================
+              NOTIFICATIONS
+          ================================================== */}
 
           <Route
             path="/technician/notifications"
-            element={<TechnicianDashboard />}
+            element={
+              <TechnicianDashboard />
+            }
           />
+
+          {/* =================================================
+              PROFILE
+          ================================================== */}
 
           <Route
             path="/technician/profile"
-            element={<TechnicianDashboard />}
+            element={
+              <TechnicianDashboard />
+            }
           />
 
         </Route>
@@ -636,6 +853,7 @@ function AppRouter() {
         />
 
       </Routes>
+
     </BrowserRouter>
   );
 }

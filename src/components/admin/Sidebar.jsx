@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import {
@@ -13,10 +13,8 @@ import {
   CreditCard,
   RotateCcw,
   Wrench,
-  ShieldCheck,
   Users,
   BarChart3,
-  PieChart,
   Settings,
   LogOut,
   ChevronDown,
@@ -33,6 +31,7 @@ const nav = [
   {
     label: "Overview",
     collapsible: false,
+
     items: [
       {
         label: "Dashboard",
@@ -42,60 +41,67 @@ const nav = [
     ],
   },
 
+  // ===================================================
+  // CATALOG
+  // ===================================================
+
   {
     label: "Catalog",
     collapsible: true,
     defaultOpen: true,
+
     items: [
       {
         label: "All Products",
         icon: Package,
         path: "/admin/products",
       },
+
       {
         label: "Add Product",
         icon: Plus,
         sub: true,
         path: "/admin/products/create",
       },
+
       {
         label: "All Categories",
         icon: Tag,
         path: "/admin/categories",
       },
+
       {
         label: "Add Category",
         icon: Plus,
         sub: true,
         path: "/admin/categories/create",
       },
+
       {
         label: "All Brands",
         icon: Award,
         path: "/admin/brands",
       },
+
       {
         label: "Add Brand",
         icon: Plus,
         sub: true,
         path: "/admin/brands/create",
       },
+
       {
         label: "Inventory",
         icon: Boxes,
         path: "/admin/inventories",
       },
+
       {
         label: "Customers",
         icon: Users,
         path: "/admin/customers",
       },
-      {
-        label: "Add Customer",
-        icon: Plus,
-        sub: true,
-        path: "/admin/customers/create",
-      },
+
     ],
   },
 
@@ -140,11 +146,7 @@ const nav = [
       {
         label: "Service Requests",
         icon: Wrench,
-      },
-
-      {
-        label: "Warranty",
-        icon: ShieldCheck,
+        path: "/admin/service-requests",
       },
 
       {
@@ -167,11 +169,6 @@ const nav = [
       {
         label: "Reports",
         icon: BarChart3,
-      },
-
-      {
-        label: "Analytics",
-        icon: PieChart,
       },
     ],
   },
@@ -200,6 +197,7 @@ const nav = [
 
 export default function AdminSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [collapsed, setCollapsed] =
     useState(false);
@@ -250,6 +248,45 @@ export default function AdminSidebar() {
         `${path}/`
       )
     );
+  };
+
+
+  // ===================================================
+  // LOGOUT
+  // ===================================================
+
+  const handleLogout = () => {
+    // Admin authentication
+    localStorage.removeItem(
+      "admin_token"
+    );
+
+    localStorage.removeItem(
+      "admin_user"
+    );
+
+    // Also remove normal customer auth
+    // if it exists from previous login.
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "user"
+    );
+
+    // Technician authentication
+    localStorage.removeItem(
+      "technician_token"
+    );
+
+    localStorage.removeItem(
+      "technician_user"
+    );
+
+    navigate("/login", {
+      replace: true,
+    });
   };
 
 
@@ -587,8 +624,10 @@ export default function AdminSidebar() {
                 <div
                   style={{
                     display: "flex",
+
                     flexDirection:
                       "column",
+
                     gap: "3px",
                   }}
                 >
@@ -829,6 +868,9 @@ export default function AdminSidebar() {
 
         <button
           type="button"
+          onClick={
+            handleLogout
+          }
           title={
             collapsed
               ? "Logout"
@@ -847,9 +889,10 @@ export default function AdminSidebar() {
                 ? "center"
                 : "flex-start",
 
-            gap: collapsed
-              ? "0"
-              : "10px",
+            gap:
+              collapsed
+                ? "0"
+                : "10px",
 
             padding: "10px",
 
