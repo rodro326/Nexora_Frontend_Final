@@ -1,4 +1,9 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+
 import { useState } from "react";
 
 import {
@@ -28,6 +33,10 @@ import {
 // =====================================================
 
 const nav = [
+  // ===================================================
+  // OVERVIEW
+  // ===================================================
+
   {
     label: "Overview",
     collapsible: false,
@@ -40,6 +49,7 @@ const nav = [
       },
     ],
   },
+
 
   // ===================================================
   // CATALOG
@@ -101,9 +111,9 @@ const nav = [
         icon: Users,
         path: "/admin/customers",
       },
-
     ],
   },
+
 
   // ===================================================
   // SALES
@@ -115,23 +125,38 @@ const nav = [
     defaultOpen: true,
 
     items: [
+      // -------------------------------------------------
+      // ORDERS
+      // -------------------------------------------------
+
       {
         label: "Orders",
         icon: ShoppingBag,
         path: "/admin/orders",
       },
 
+      // -------------------------------------------------
+      // PAYMENTS
+      // -------------------------------------------------
+
       {
         label: "Payments",
         icon: CreditCard,
+        path: "/admin/payments-refunds?tab=payments",
       },
+
+      // -------------------------------------------------
+      // REFUNDS
+      // -------------------------------------------------
 
       {
         label: "Refunds",
         icon: RotateCcw,
+        path: "/admin/payments-refunds?tab=refunds",
       },
     ],
   },
+
 
   // ===================================================
   // SERVICES
@@ -157,6 +182,7 @@ const nav = [
     ],
   },
 
+
   // ===================================================
   // INSIGHTS
   // ===================================================
@@ -169,9 +195,11 @@ const nav = [
       {
         label: "Reports",
         icon: BarChart3,
+        path: "/admin/reports",
       },
     ],
   },
+
 
   // ===================================================
   // SYSTEM
@@ -185,6 +213,7 @@ const nav = [
       {
         label: "Settings",
         icon: Settings,
+        path: "/admin/settings",
       },
     ],
   },
@@ -197,10 +226,16 @@ const nav = [
 
 export default function AdminSidebar() {
   const location = useLocation();
+
   const navigate = useNavigate();
 
   const [collapsed, setCollapsed] =
     useState(false);
+
+
+  // ===================================================
+  // OPEN GROUPS
+  // ===================================================
 
   const [openGroups, setOpenGroups] =
     useState(() => {
@@ -238,14 +273,50 @@ export default function AdminSidebar() {
       return false;
     }
 
-    if (path === "/admin/dashboard") {
-      return location.pathname === path;
+    // -------------------------------------------------
+    // Separate pathname and query string
+    // -------------------------------------------------
+
+    const [pathname, search] =
+      path.split("?");
+
+    // -------------------------------------------------
+    // Dashboard
+    // -------------------------------------------------
+
+    if (
+      pathname === "/admin/dashboard"
+    ) {
+      return (
+        location.pathname === pathname
+      );
     }
 
+    // -------------------------------------------------
+    // Payments / Refunds
+    // -------------------------------------------------
+
+    if (
+      pathname ===
+      "/admin/payments-refunds"
+    ) {
+      return (
+        location.pathname === pathname &&
+        location.search ===
+          (search
+            ? `?${search}`
+            : "")
+      );
+    }
+
+    // -------------------------------------------------
+    // Normal routes
+    // -------------------------------------------------
+
     return (
-      location.pathname === path ||
+      location.pathname === pathname ||
       location.pathname.startsWith(
-        `${path}/`
+        `${pathname}/`
       )
     );
   };
@@ -256,7 +327,10 @@ export default function AdminSidebar() {
   // ===================================================
 
   const handleLogout = () => {
+    // -------------------------------------------------
     // Admin authentication
+    // -------------------------------------------------
+
     localStorage.removeItem(
       "admin_token"
     );
@@ -265,8 +339,11 @@ export default function AdminSidebar() {
       "admin_user"
     );
 
-    // Also remove normal customer auth
-    // if it exists from previous login.
+
+    // -------------------------------------------------
+    // Customer authentication
+    // -------------------------------------------------
+
     localStorage.removeItem(
       "token"
     );
@@ -275,7 +352,11 @@ export default function AdminSidebar() {
       "user"
     );
 
+
+    // -------------------------------------------------
     // Technician authentication
+    // -------------------------------------------------
+
     localStorage.removeItem(
       "technician_token"
     );
@@ -284,11 +365,20 @@ export default function AdminSidebar() {
       "technician_user"
     );
 
+
+    // -------------------------------------------------
+    // Go to login
+    // -------------------------------------------------
+
     navigate("/login", {
       replace: true,
     });
   };
 
+
+  // ===================================================
+  // RENDER
+  // ===================================================
 
   return (
     <div
@@ -299,23 +389,28 @@ export default function AdminSidebar() {
 
         height: "100vh",
 
-        backgroundColor: "#ffffff",
+        backgroundColor:
+          "#ffffff",
 
         borderRight:
           "1px solid #e2e8f0",
 
         display: "flex",
 
-        flexDirection: "column",
+        flexDirection:
+          "column",
 
         transition:
           "width 200ms ease",
 
-        boxSizing: "border-box",
+        boxSizing:
+          "border-box",
 
-        fontFamily: "inherit",
+        fontFamily:
+          "inherit",
 
-        overflow: "hidden",
+        overflow:
+          "hidden",
       }}
     >
 
@@ -325,84 +420,118 @@ export default function AdminSidebar() {
 
       <div
         style={{
-          minHeight: "64px",
+          minHeight:
+            "64px",
 
-          padding: "16px",
+          padding:
+            "16px",
 
-          display: "flex",
+          display:
+            "flex",
 
-          alignItems: "center",
+          alignItems:
+            "center",
 
-          gap: "10px",
+          gap:
+            "10px",
 
           borderBottom:
             "1px solid #f1f5f9",
 
-          boxSizing: "border-box",
+          boxSizing:
+            "border-box",
 
-          position: "relative",
+          position:
+            "relative",
         }}
       >
 
-        {/* LOGO */}
+        {/* =================================================
+            LOGO
+        ================================================== */}
 
         <div
           style={{
-            width: "32px",
+            width:
+              "32px",
 
-            height: "32px",
+            height:
+              "32px",
 
-            borderRadius: "8px",
+            borderRadius:
+              "8px",
 
             backgroundColor:
               "#2563eb",
 
-            display: "flex",
+            display:
+              "flex",
 
-            alignItems: "center",
+            alignItems:
+              "center",
 
             justifyContent:
               "center",
 
-            flexShrink: 0,
+            flexShrink:
+              0,
           }}
         >
 
           <Zap
             style={{
-              width: "16px",
-              height: "16px",
-              color: "#ffffff",
+              width:
+                "16px",
+
+              height:
+                "16px",
+
+              color:
+                "#ffffff",
             }}
           />
 
         </div>
 
 
-        {/* TITLE */}
+        {/* =================================================
+            TITLE
+        ================================================== */}
 
         {!collapsed && (
           <div
             style={{
-              overflow: "hidden",
-              whiteSpace: "nowrap",
+              overflow:
+                "hidden",
+
+              whiteSpace:
+                "nowrap",
             }}
           >
 
             <div
               style={{
-                fontSize: "14px",
-                fontWeight: 700,
-                color: "#0f172a",
+                fontSize:
+                  "14px",
+
+                fontWeight:
+                  700,
+
+                color:
+                  "#0f172a",
               }}
             >
               Admin Panel
             </div>
 
+
             <div
               style={{
-                fontSize: "10px",
-                color: "#94a3b8",
+                fontSize:
+                  "10px",
+
+                color:
+                  "#94a3b8",
               }}
             >
               Molla IPS & Solar
@@ -412,13 +541,16 @@ export default function AdminSidebar() {
         )}
 
 
-        {/* COLLAPSE BUTTON */}
+        {/* =================================================
+            COLLAPSE BUTTON
+        ================================================== */}
 
         <button
           type="button"
           onClick={() =>
             setCollapsed(
-              (prev) => !prev
+              (prev) =>
+                !prev
             )
           }
           title={
@@ -427,13 +559,17 @@ export default function AdminSidebar() {
               : "Collapse sidebar"
           }
           style={{
-            marginLeft: "auto",
+            marginLeft:
+              "auto",
 
-            width: "22px",
+            width:
+              "22px",
 
-            height: "22px",
+            height:
+              "22px",
 
-            borderRadius: "6px",
+            borderRadius:
+              "6px",
 
             border:
               "1px solid #e2e8f0",
@@ -441,33 +577,47 @@ export default function AdminSidebar() {
             backgroundColor:
               "#ffffff",
 
-            display: "flex",
+            display:
+              "flex",
 
-            alignItems: "center",
+            alignItems:
+              "center",
 
             justifyContent:
               "center",
 
-            cursor: "pointer",
+            cursor:
+              "pointer",
 
-            flexShrink: 0,
+            flexShrink:
+              0,
           }}
         >
 
           {collapsed ? (
             <ChevronRight
               style={{
-                width: "12px",
-                height: "12px",
-                color: "#64748b",
+                width:
+                  "12px",
+
+                height:
+                  "12px",
+
+                color:
+                  "#64748b",
               }}
             />
           ) : (
             <ChevronLeft
               style={{
-                width: "12px",
-                height: "12px",
-                color: "#64748b",
+                width:
+                  "12px",
+
+                height:
+                  "12px",
+
+                color:
+                  "#64748b",
               }}
             />
           )}
@@ -484,13 +634,17 @@ export default function AdminSidebar() {
       <div
         className="sidebar-scroll"
         style={{
-          flex: 1,
+          flex:
+            1,
 
-          overflowY: "auto",
+          overflowY:
+            "auto",
 
-          overflowX: "hidden",
+          overflowX:
+            "hidden",
 
-          padding: "12px 8px",
+          padding:
+            "12px 8px",
         }}
       >
 
@@ -498,15 +652,20 @@ export default function AdminSidebar() {
 
           const groupOpen =
             group.collapsible
-              ? openGroups[group.label]
+              ? openGroups[
+                  group.label
+                ]
               : true;
 
 
           return (
             <div
-              key={group.label}
+              key={
+                group.label
+              }
               style={{
-                marginBottom: "8px",
+                marginBottom:
+                  "8px",
               }}
             >
 
@@ -529,18 +688,23 @@ export default function AdminSidebar() {
                       : undefined
                   }
                   style={{
-                    width: "100%",
+                    width:
+                      "100%",
 
-                    border: "none",
+                    border:
+                      "none",
 
                     backgroundColor:
                       "transparent",
 
-                    cursor: "pointer",
+                    cursor:
+                      "pointer",
 
-                    display: "flex",
+                    display:
+                      "flex",
 
-                    alignItems: "center",
+                    alignItems:
+                      "center",
 
                     justifyContent:
                       collapsed
@@ -552,11 +716,14 @@ export default function AdminSidebar() {
                         ? "8px"
                         : "8px 10px",
 
-                    color: "#64748b",
+                    color:
+                      "#64748b",
 
-                    fontSize: "11px",
+                    fontSize:
+                      "11px",
 
-                    fontWeight: 800,
+                    fontWeight:
+                      800,
 
                     textTransform:
                       "uppercase",
@@ -568,18 +735,25 @@ export default function AdminSidebar() {
 
                   {!collapsed && (
                     <span>
-                      {group.label}
+                      {
+                        group.label
+                      }
                     </span>
                   )}
+
 
                   {!collapsed && (
                     groupOpen ? (
                       <ChevronDown
-                        size={14}
+                        size={
+                          14
+                        }
                       />
                     ) : (
                       <ChevronRight
-                        size={14}
+                        size={
+                          14
+                        }
                       />
                     )
                   )}
@@ -597,9 +771,11 @@ export default function AdminSidebar() {
                       color:
                         "#94a3b8",
 
-                      fontSize: "11px",
+                      fontSize:
+                        "11px",
 
-                      fontWeight: 800,
+                      fontWeight:
+                        800,
 
                       textTransform:
                         "uppercase",
@@ -608,7 +784,9 @@ export default function AdminSidebar() {
                         "0.04em",
                     }}
                   >
-                    {group.label}
+                    {
+                      group.label
+                    }
                   </div>
                 )
 
@@ -623,12 +801,14 @@ export default function AdminSidebar() {
 
                 <div
                   style={{
-                    display: "flex",
+                    display:
+                      "flex",
 
                     flexDirection:
                       "column",
 
-                    gap: "3px",
+                    gap:
+                      "3px",
                   }}
                 >
 
@@ -644,11 +824,13 @@ export default function AdminSidebar() {
                         );
 
 
-                      {/* =================================================
-                          ITEM WITH ROUTE
-                      ================================================== */}
+                      // =================================================
+                      // ROUTED ITEM
+                      // =================================================
 
-                      if (item.path) {
+                      if (
+                        item.path
+                      ) {
 
                         return (
                           <Link
@@ -735,6 +917,7 @@ export default function AdminSidebar() {
                               }
                             />
 
+
                             {!collapsed && (
                               <span>
                                 {
@@ -748,9 +931,9 @@ export default function AdminSidebar() {
                       }
 
 
-                      {/* =================================================
-                          ITEM WITHOUT ROUTE
-                      ================================================== */}
+                      // =================================================
+                      // NON-ROUTED ITEM
+                      // =================================================
 
                       return (
                         <button
@@ -765,7 +948,8 @@ export default function AdminSidebar() {
                           }
                           className="nav-item"
                           style={{
-                            width: "100%",
+                            width:
+                              "100%",
 
                             display:
                               "flex",
@@ -793,7 +977,8 @@ export default function AdminSidebar() {
                             borderRadius:
                               "8px",
 
-                            border: "none",
+                            border:
+                              "none",
 
                             backgroundColor:
                               "transparent",
@@ -806,7 +991,8 @@ export default function AdminSidebar() {
                                 ? "13px"
                                 : "14px",
 
-                            fontWeight: 600,
+                            fontWeight:
+                              600,
 
                             cursor:
                               "pointer",
@@ -829,6 +1015,7 @@ export default function AdminSidebar() {
                                 : 18
                             }
                           />
+
 
                           {!collapsed && (
                             <span>
@@ -859,7 +1046,8 @@ export default function AdminSidebar() {
 
       <div
         style={{
-          padding: "10px 8px",
+          padding:
+            "10px 8px",
 
           borderTop:
             "1px solid #f1f5f9",
@@ -878,11 +1066,14 @@ export default function AdminSidebar() {
           }
           className="nav-item"
           style={{
-            width: "100%",
+            width:
+              "100%",
 
-            display: "flex",
+            display:
+              "flex",
 
-            alignItems: "center",
+            alignItems:
+              "center",
 
             justifyContent:
               collapsed
@@ -894,28 +1085,38 @@ export default function AdminSidebar() {
                 ? "0"
                 : "10px",
 
-            padding: "10px",
+            padding:
+              "10px",
 
-            borderRadius: "8px",
+            borderRadius:
+              "8px",
 
-            border: "none",
+            border:
+              "none",
 
             backgroundColor:
               "transparent",
 
-            color: "#64748b",
+            color:
+              "#64748b",
 
-            fontSize: "14px",
+            fontSize:
+              "14px",
 
-            fontWeight: 600,
+            fontWeight:
+              600,
 
-            cursor: "pointer",
+            cursor:
+              "pointer",
 
-            fontFamily: "inherit",
+            fontFamily:
+              "inherit",
           }}
         >
 
-          <LogOut size={18} />
+          <LogOut
+            size={18}
+          />
 
           {!collapsed && (
             <span>
@@ -941,21 +1142,29 @@ export default function AdminSidebar() {
           }
 
           .nav-item:hover {
-            background-color: #f8fafc !important;
-            color: #0f172a !important;
+            background-color:
+              #f8fafc !important;
+
+            color:
+              #0f172a !important;
           }
 
           .sidebar-scroll::-webkit-scrollbar {
-            width: 6px;
+            width:
+              6px;
           }
 
           .sidebar-scroll::-webkit-scrollbar-thumb {
-            background-color: #e2e8f0;
-            border-radius: 3px;
+            background-color:
+              #e2e8f0;
+
+            border-radius:
+              3px;
           }
 
           .sidebar-scroll::-webkit-scrollbar-track {
-            background-color: transparent;
+            background-color:
+              transparent;
           }
         `}
       </style>

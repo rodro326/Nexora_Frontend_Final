@@ -26,15 +26,19 @@ import MyBookings from "../pages/services/MyBookings";
 
 import WhyChooseDetail from "../pages/home/WhyChooseDetail";
 
+import About from "../pages/home/About";
+import Contact from "../pages/home/Contact";
+
 import AiView from "../components/home/ai_view";
 import AIRecommendationResult from "../components/home/AIRecommendationResult";
 
 import Cart from "../pages/cart/Cart";
 import Checkout from "../pages/checkout/Checkout";
-import Payment from "../pages/payment/Payment";
 
+import Payment from "../pages/payment/Payment";
 import CardPayment from "../pages/payment/CardPayment";
 import CODPayment from "../pages/payment/CODPayment";
+
 import RefundPolicy from "../pages/refund/RefundPolicy";
 
 import OrderSuccess from "../pages/order/OrderSuccess";
@@ -60,6 +64,12 @@ import VerifyOtp from "../pages/auth/VerifyOtp";
 import Dashboard from "../pages/admin/Dashboard";
 import Orders from "../pages/admin/Orders";
 import AdminOrderDetails from "../pages/admin/OrderDetails";
+
+// =====================================================
+// ADMIN PAYMENT & REFUND
+// =====================================================
+
+import PaymentsRefunds from "../pages/admin/PaymentsRefunds";
 
 // =====================================================
 // CATEGORY
@@ -128,7 +138,7 @@ import TechnicianDashboard from "../pages/technician/TechnicianDashboard";
 import MyAssignments from "../pages/technician/assignments/MyAssignments";
 
 // =====================================================
-// STORAGE HELPERS
+// STORAGE HELPER
 // =====================================================
 
 function getStoredJson(key) {
@@ -259,10 +269,6 @@ function ProtectedRoute({ role }) {
     const customerUser =
       getStoredJson("user");
 
-    // -------------------------------------------------
-    // NOT LOGGED IN
-    // -------------------------------------------------
-
     if (
       !customerToken ||
       !customerUser
@@ -277,10 +283,6 @@ function ProtectedRoute({ role }) {
         />
       );
     }
-
-    // -------------------------------------------------
-    // ADMIN / TECHNICIAN CANNOT USE CUSTOMER ROUTES
-    // -------------------------------------------------
 
     if (
       customerUser.role === "admin" ||
@@ -318,7 +320,6 @@ function ProtectedRoute({ role }) {
 function AppRouter() {
   return (
     <BrowserRouter>
-
       <Routes>
 
         {/* =================================================
@@ -327,9 +328,7 @@ function AppRouter() {
 
         <Route element={<MainLayout />}>
 
-          {/* =================================================
-              HOME
-          ================================================== */}
+          {/* HOME */}
 
           <Route
             path="/"
@@ -341,67 +340,61 @@ function AppRouter() {
             element={<Home />}
           />
 
-          {/* =================================================
-              CATEGORIES
-          ================================================== */}
+          {/* CATEGORIES */}
 
           <Route
             path="/categories"
             element={<Categories />}
           />
 
-          {/* =================================================
-              SHOP
-          ================================================== */}
+          {/* SHOP */}
 
           <Route
             path="/shop"
             element={<Shop />}
           />
 
-          {/* =================================================
-              SERVICES
-          ================================================== */}
+          {/* SERVICES */}
 
           <Route
             path="/services"
             element={<Services />}
           />
 
-          {/* -------------------------------------------------
-              SERVICE REQUEST
-
-              Public page
-              Customer login requirement can be handled
-              inside ServiceRequest if needed.
-          ------------------------------------------------- */}
-
           <Route
             path="/services/request"
             element={<ServiceRequest />}
           />
 
-          {/* =================================================
-              CATEGORY PRODUCTS
-          ================================================== */}
+          {/* ABOUT */}
+
+          <Route
+            path="/about"
+            element={<About />}
+          />
+
+          {/* CONTACT */}
+
+          <Route
+            path="/contact"
+            element={<Contact />}
+          />
+
+          {/* CATEGORY PRODUCTS */}
 
           <Route
             path="/category/:id"
             element={<CategoryProducts />}
           />
 
-          {/* =================================================
-              PRODUCT DETAILS
-          ================================================== */}
+          {/* PRODUCT DETAILS */}
 
           <Route
             path="/products/:id"
             element={<ProductDetailsPage />}
           />
 
-          {/* =================================================
-              AI RECOMMENDATION
-          ================================================== */}
+          {/* AI RECOMMENDATION */}
 
           <Route
             path="/ai-recommendation"
@@ -418,7 +411,7 @@ function AppRouter() {
         </Route>
 
         {/* =================================================
-            WHY CHOOSE DETAIL
+            WHY CHOOSE
         ================================================== */}
 
         <Route
@@ -427,7 +420,7 @@ function AppRouter() {
         />
 
         {/* =================================================
-            CUSTOMER / CHECKOUT
+            CART / CHECKOUT / PAYMENT
         ================================================== */}
 
         <Route
@@ -477,65 +470,30 @@ function AppRouter() {
           }
         >
 
-          {/* =================================================
-              MY ORDERS
-          ================================================== */}
-
           <Route
             path="/my-orders"
             element={<MyOrders />}
           />
-
-          {/* =================================================
-              ORDER DETAILS
-          ================================================== */}
 
           <Route
             path="/orders/:id"
             element={<OrderDetails />}
           />
 
-          {/* =================================================
-              ONLINE REFUND
-          ================================================== */}
-
           <Route
             path="/orders/:id/refund"
             element={<OnlineRefund />}
           />
-
-          {/* =================================================
-              CANCEL ORDER
-          ================================================== */}
 
           <Route
             path="/orders/:id/cancel"
             element={<CancelOrder />}
           />
 
-          {/* =================================================
-              INVOICE
-          ================================================== */}
-
           <Route
             path="/invoice"
             element={<Invoice />}
           />
-
-          {/* =================================================
-              MY BOOKINGS
-              
-              IMPORTANT:
-              This is now CUSTOMER PROTECTED.
-              
-              Without login:
-              /services/bookings
-                  ↓
-              /login
-              
-              After login:
-              /services/bookings
-          ================================================== */}
 
           <Route
             path="/services/bookings"
@@ -580,7 +538,7 @@ function AppRouter() {
           >
 
             {/* =================================================
-                DASHBOARD
+                ADMIN DASHBOARD
             ================================================== */}
 
             <Route
@@ -605,7 +563,40 @@ function AppRouter() {
             />
 
             {/* =================================================
-                CATEGORY
+                PAYMENTS
+            ================================================== */}
+
+            <Route
+              path="/admin/payments"
+              element={
+                <PaymentsRefunds />
+              }
+            />
+
+            {/* =================================================
+                REFUNDS
+            ================================================== */}
+
+            <Route
+              path="/admin/refunds"
+              element={
+                <PaymentsRefunds />
+              }
+            />
+
+            {/* =================================================
+                OPTIONAL COMBINED ROUTE
+            ================================================== */}
+
+            <Route
+              path="/admin/payments-refunds"
+              element={
+                <PaymentsRefunds />
+              }
+            />
+
+            {/* =================================================
+                CATEGORIES
             ================================================== */}
 
             <Route
@@ -629,7 +620,7 @@ function AppRouter() {
             />
 
             {/* =================================================
-                PRODUCT
+                PRODUCTS
             ================================================== */}
 
             <Route
@@ -653,7 +644,7 @@ function AppRouter() {
             />
 
             {/* =================================================
-                BRAND
+                BRANDS
             ================================================== */}
 
             <Route
@@ -770,20 +761,12 @@ function AppRouter() {
           }
         >
 
-          {/* =================================================
-              TECHNICIAN DASHBOARD
-          ================================================== */}
-
           <Route
             path="/technician/dashboard"
             element={
               <TechnicianDashboard />
             }
           />
-
-          {/* =================================================
-              ASSIGNMENTS
-          ================================================== */}
 
           <Route
             path="/technician/assignments"
@@ -792,20 +775,12 @@ function AppRouter() {
             }
           />
 
-          {/* =================================================
-              SCHEDULE
-          ================================================== */}
-
           <Route
             path="/technician/schedule"
             element={
               <TechnicianDashboard />
             }
           />
-
-          {/* =================================================
-              SERVICE HISTORY
-          ================================================== */}
 
           <Route
             path="/technician/service-history"
@@ -814,20 +789,12 @@ function AppRouter() {
             }
           />
 
-          {/* =================================================
-              NOTIFICATIONS
-          ================================================== */}
-
           <Route
             path="/technician/notifications"
             element={
               <TechnicianDashboard />
             }
           />
-
-          {/* =================================================
-              PROFILE
-          ================================================== */}
 
           <Route
             path="/technician/profile"
@@ -853,7 +820,6 @@ function AppRouter() {
         />
 
       </Routes>
-
     </BrowserRouter>
   );
 }

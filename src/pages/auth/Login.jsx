@@ -48,6 +48,10 @@ export default function LoginPage() {
     message: "",
   });
 
+  // =====================================================
+  // NOTIFICATION
+  // =====================================================
+
   const showNotification = (type, title, message) => {
     setNotification({
       show: true,
@@ -66,11 +70,15 @@ export default function LoginPage() {
     }, 3000);
   };
 
+  // =====================================================
+  // INPUT CHANGE
+  // =====================================================
+
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   // =====================================================
@@ -99,13 +107,79 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const response = await api.post("/login", formData);
+      // =================================================
+      // LOGIN API
+      // =================================================
 
-      const loggedInUser = response.data.user;
-      const loggedInToken = response.data.token;
+      const response = await api.post("/login", {
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      console.log("=================================");
+      console.log("LOGIN RESPONSE:", response.data);
+      console.log("LOGIN USER:", response.data?.user);
+      console.log("LOGIN TOKEN:", response.data?.token);
+      console.log("=================================");
 
       // =================================================
-      // CLEAR OLD / OTHER ROLE SESSIONS
+      // GET RESPONSE DATA
+      // =================================================
+
+      const responseData = response.data || {};
+
+      const loggedInUser =
+        responseData.user ||
+        responseData.data?.user ||
+        null;
+
+      const loggedInToken =
+        responseData.token ||
+        responseData.access_token ||
+        responseData.data?.token ||
+        responseData.data?.access_token ||
+        null;
+
+      // =================================================
+      // TOKEN CHECK
+      // =================================================
+
+      if (!loggedInToken) {
+        console.error(
+          "LOGIN SUCCESS BUT TOKEN NOT FOUND:",
+          responseData
+        );
+
+        showNotification(
+          "error",
+          "Login Error",
+          "Login response did not contain an authentication token."
+        );
+
+        return;
+      }
+
+      // =================================================
+      // USER CHECK
+      // =================================================
+
+      if (!loggedInUser) {
+        console.error(
+          "LOGIN SUCCESS BUT USER NOT FOUND:",
+          responseData
+        );
+
+        showNotification(
+          "error",
+          "Login Error",
+          "Login response did not contain user information."
+        );
+
+        return;
+      }
+
+      // =================================================
+      // CLEAR ALL OLD SESSIONS
       // =================================================
 
       localStorage.removeItem("token");
@@ -122,7 +196,6 @@ export default function LoginPage() {
       // =================================================
 
       if (loggedInUser?.role === "admin") {
-        // Admin gets a separate session.
         localStorage.setItem(
           "admin_token",
           loggedInToken
@@ -133,11 +206,10 @@ export default function LoginPage() {
           JSON.stringify(loggedInUser)
         );
 
-        // Make sure customer website is NOT logged in.
+        // Make sure customer session is removed.
         localStorage.removeItem("token");
         localStorage.removeItem("user");
 
-        // Notify admin-related components if needed.
         window.dispatchEvent(
           new Event("admin-login")
         );
@@ -164,7 +236,6 @@ export default function LoginPage() {
       // =================================================
 
       if (loggedInUser?.role === "technician") {
-        // Technician gets a separate session.
         localStorage.setItem(
           "technician_token",
           loggedInToken
@@ -175,8 +246,7 @@ export default function LoginPage() {
           JSON.stringify(loggedInUser)
         );
 
-        // Technician must not become a customer
-        // on the public website.
+        // Make sure customer session is removed.
         localStorage.removeItem("token");
         localStorage.removeItem("user");
 
@@ -207,7 +277,7 @@ export default function LoginPage() {
 
       localStorage.setItem(
         "token",
-        loggedInToken
+        String(loggedInToken)
       );
 
       localStorage.setItem(
@@ -215,17 +285,44 @@ export default function LoginPage() {
         JSON.stringify(loggedInUser)
       );
 
-      // Customer must not keep admin/technician session.
+      // Remove other role sessions.
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
 
       localStorage.removeItem("technician_token");
       localStorage.removeItem("technician_user");
 
-      // Update customer navbar/login state.
+      // =================================================
+      // VERIFY CUSTOMER SESSION WAS SAVED
+      // =================================================
+
+      const savedToken =
+        localStorage.getItem("token");
+
+      const savedUser =
+        localStorage.getItem("user");
+
+      console.log(
+        "CUSTOMER TOKEN SAVED:",
+        savedToken
+      );
+
+      console.log(
+        "CUSTOMER USER SAVED:",
+        savedUser
+      );
+
+      // =================================================
+      // LOGIN EVENT
+      // =================================================
+
       window.dispatchEvent(
         new Event("login")
       );
+
+      // =================================================
+      // SUCCESS NOTIFICATION
+      // =================================================
 
       showNotification(
         "success",
@@ -254,6 +351,11 @@ export default function LoginPage() {
         error
       );
 
+      console.error(
+        "Login Error Response:",
+        error.response?.data
+      );
+
       showNotification(
         "error",
         "Login Failed",
@@ -265,11 +367,22 @@ export default function LoginPage() {
     }
   };
 
+  // =====================================================
+  // ENTER KEY
+  // =====================================================
+
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !loading) {
+    if (
+      e.key === "Enter" &&
+      !loading
+    ) {
       handleLogin();
     }
   };
+
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
     <>

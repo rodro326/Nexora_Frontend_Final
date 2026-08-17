@@ -3,7 +3,7 @@ import React, { useState } from "react";
 /**
  * Refund & Cancellation Policy Page
  * Molla IPS & Solar
- * Built with Tailwind CSS
+ * Built with raw CSS
  */
 
 /* =========================================================
@@ -243,193 +243,25 @@ const LockIcon = ({ className = "" }) => (
   </svg>
 );
 
-const PhoneIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <path
-      d="M22 16.9v2a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6A19.8 19.8 0 013.1 4.2 2 2 0 015.1 2h2a2 2 0 012 1.7c.1.9.3 1.8.6 2.6a2 2 0 01-.5 2.1L8 9.6a16 16 0 006.4 6.4l1.2-1.2a2 2 0 012.1-.5c.8.3 1.7.5 2.6.6a2 2 0 011.7 2.2z"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const MailIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <rect
-      x="2"
-      y="4"
-      width="20"
-      height="16"
-      rx="2"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
-    <path
-      d="M2 6l10 7 10-7"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const PinIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <path
-      d="M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11z"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    />
-    <circle
-      cx="12"
-      cy="10"
-      r="2.3"
-      stroke="currentColor"
-      strokeWidth="2"
-    />
-  </svg>
-);
-
-const ArrowLeftIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <path
-      d="M19 12H5M12 19l-7-7 7-7"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const MenuIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <path
-      d="M4 6h16M4 12h16M4 18h16"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-const CloseIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-    aria-hidden="true"
-  >
-    <path
-      d="M6 6l12 12M18 6L6 18"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-/* =========================================================
-   BRAND
-========================================================= */
-
-const BrandMark = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 32 32"
-    className={className}
-    aria-hidden="true"
-  >
-    <circle
-      cx="16"
-      cy="10"
-      r="5"
-      fill="#F5A623"
-    />
-
-    <path
-      d="M16 15c-4 0-7 3.2-7 8h14c0-4.8-3-8-7-8z"
-      fill="#2F855A"
-    />
-
-    <path
-      d="M5 25c4-2.5 7.2-3.2 11-2.5 3.8-.7 7-.1 11 2.5"
-      fill="none"
-      stroke="#F5A623"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
 /* =========================================================
    DATA
 ========================================================= */
-
-const navLinks = [
-  { label: "Home", href: "#" },
-  { label: "Products", href: "#" },
-  { label: "Services", href: "#" },
-  { label: "About Us", href: "#" },
-  { label: "Support", href: "#" },
-  { label: "Contact Us", href: "#" },
-];
-
-const quickLinks = [
-  "Home",
-  "Products",
-  "Services",
-  "Support",
-];
-
-const helpLinks = [
-  "Refund Policy",
-  "Terms & Conditions",
-  "Privacy Policy",
-  "Contact Us",
-];
 
 const refundWindow = [
   {
     time: "0 – 30 minutes",
     fee: "0%",
-    tone: "text-emerald-600",
+    tone: "tone-green",
   },
   {
     time: "30 minutes – 3 hours",
     fee: "10%",
-    tone: "text-amber-500",
+    tone: "tone-amber",
   },
   {
     time: "After 3 hours",
     fee: "Not eligible",
-    tone: "text-rose-500",
+    tone: "tone-red",
   },
 ];
 
@@ -437,12 +269,12 @@ const codCancellation = [
   {
     time: "Within 30 minutes",
     status: "Allowed",
-    tone: "text-emerald-600",
+    tone: "tone-green",
   },
   {
     time: "After 30 minutes",
     status: "Not allowed",
-    tone: "text-rose-500",
+    tone: "tone-red",
   },
 ];
 
@@ -472,214 +304,78 @@ const trustBar = [
 ];
 
 /* =========================================================
-   LOGO
-========================================================= */
-
-function Logo({ light = false }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <BrandMark className="h-9 w-9 flex-none" />
-
-      <span
-        className={`text-lg font-bold leading-none tracking-tight sm:text-xl ${
-          light
-            ? "text-white"
-            : "text-emerald-950"
-        }`}
-      >
-        Molla IPS &amp; Solar
-      </span>
-    </div>
-  );
-}
-
-/* =========================================================
-   HEADER
-========================================================= */
-
-function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleBack = () => {
-    if (window.history.length > 1) {
-      window.history.back();
-    }
-  };
-
-  return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-
-        {/* Logo */}
-        <a
-          href="#"
-          className="flex-shrink-0"
-          aria-label="Molla IPS & Solar home"
-        >
-          <Logo />
-        </a>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-6 lg:flex">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="relative py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:text-emerald-700"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 sm:gap-4">
-
-          <div className="hidden items-center gap-2 text-sm font-semibold text-emerald-700 md:flex">
-            <LockIcon className="h-4 w-4" />
-            <span>Secure Checkout</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleBack}
-            className="flex items-center gap-2 rounded-xl bg-emerald-800 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-emerald-900 hover:shadow-md active:scale-[0.98] sm:px-4"
-          >
-            <ArrowLeftIcon className="h-4 w-4" />
-
-            <span className="hidden sm:inline">
-              Back to Payment
-            </span>
-
-            <span className="sm:hidden">
-              Back
-            </span>
-          </button>
-
-          {/* Mobile menu */}
-          <button
-            type="button"
-            onClick={() =>
-              setMobileMenuOpen((prev) => !prev)
-            }
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 lg:hidden"
-            aria-label={
-              mobileMenuOpen
-                ? "Close navigation menu"
-                : "Open navigation menu"
-            }
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? (
-              <CloseIcon className="h-5 w-5" />
-            ) : (
-              <MenuIcon className="h-5 w-5" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Navigation */}
-      {mobileMenuOpen && (
-        <div className="border-t border-slate-100 bg-white lg:hidden">
-          <nav className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-            <div className="flex flex-col">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() =>
-                    setMobileMenuOpen(false)
-                  }
-                  className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          </nav>
-        </div>
-      )}
-    </header>
-  );
-}
-
-/* =========================================================
    HERO
 ========================================================= */
 
 function Hero() {
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-white">
+    <section className="hero-section">
 
       {/* Decorative background */}
-      <div
-        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-100/70 blur-3xl"
-        aria-hidden="true"
-      />
+      <div className="hero-blob-1" aria-hidden="true" />
 
-      <div className="pointer-events-none absolute -left-32 bottom-0 h-64 w-64 rounded-full bg-emerald-50 blur-3xl" />
+      <div className="hero-blob-2" aria-hidden="true" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.15fr_0.85fr] md:py-14 lg:px-8 lg:py-16">
+      <div className="hero-inner">
 
         {/* Hero text */}
-        <div className="max-w-2xl">
+        <div className="hero-text">
 
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/80 px-3 py-1.5 shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span className="text-xs font-semibold text-emerald-700 sm:text-sm">
+          <div className="hero-badge">
+            <span className="hero-badge-dot" />
+            <span className="hero-badge-label">
               Molla IPS &amp; Solar
             </span>
           </div>
 
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+          <h1 className="hero-title">
             Refund &amp;
-            <span className="block text-emerald-800">
+            <span className="hero-title-accent">
               Cancellation Policy
             </span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+          <p className="hero-desc">
             Please review the following guidelines before
             completing your payment or placing your order.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm">
-              <ShieldIcon className="h-4 w-4 text-emerald-600" />
+          <div className="hero-chips">
+            <div className="hero-chip">
+              <ShieldIcon className="icon-16 icon-emerald" />
               Secure Policy
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm">
-              <ClockIcon className="h-4 w-4 text-emerald-600" />
+            <div className="hero-chip">
+              <ClockIcon className="icon-16 icon-emerald" />
               Clear Time Windows
             </div>
           </div>
         </div>
 
         {/* Hero Illustration */}
-        <div className="hidden md:flex md:justify-center lg:justify-end">
-          <div className="relative h-64 w-64 lg:h-72 lg:w-72">
+        <div className="hero-illustration-wrap">
+          <div className="hero-illustration">
 
-            <div className="absolute inset-0 rounded-full bg-emerald-100/90" />
+            <div className="hero-illus-circle" />
 
-            <div className="absolute left-8 top-12 flex h-36 w-36 items-center justify-center rounded-3xl bg-emerald-700 shadow-[0_20px_45px_rgba(4,120,87,0.25)]">
-              <ShieldIcon className="h-20 w-20 text-white" />
+            <div className="hero-illus-shield">
+              <ShieldIcon className="icon-80" />
             </div>
 
-            <div className="absolute left-7 top-[6.7rem] flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-lg">
-              <CheckIcon className="h-5 w-5 text-emerald-600" />
+            <div className="hero-illus-check">
+              <CheckIcon className="icon-20 icon-emerald-dark" />
             </div>
 
-            <div className="absolute right-0 top-5 w-32 rotate-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
-              <div className="mb-3 h-2 w-9 rounded-full bg-emerald-200" />
+            <div className="hero-illus-card">
+              <div className="hero-illus-card-bar" />
 
-              <div className="space-y-2">
+              <div className="hero-illus-card-lines">
                 {[100, 88, 100, 72, 84].map(
                   (width, index) => (
                     <div
                       key={index}
-                      className="h-1.5 rounded-full bg-slate-200"
+                      className="hero-illus-card-line"
                       style={{ width: `${width}%` }}
                     />
                   )
@@ -687,8 +383,8 @@ function Hero() {
               </div>
             </div>
 
-            <div className="absolute bottom-7 right-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-lg">
-              <LockIcon className="h-6 w-6 text-emerald-700" />
+            <div className="hero-illus-lock">
+              <LockIcon className="icon-24 icon-emerald-dark" />
             </div>
           </div>
         </div>
@@ -708,27 +404,27 @@ function SectionCard({
   children,
 }) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.05)] transition-shadow duration-200 hover:shadow-[0_8px_30px_rgba(15,23,42,0.08)]">
+    <article className="section-card">
 
-      <div className="p-5 sm:p-6">
+      <div className="section-card-inner">
 
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-emerald-800 text-white shadow-sm">
-            <Icon className="h-5 w-5" />
+        <div className="section-card-head">
+          <div className="section-card-icon">
+            <Icon className="icon-20" />
           </div>
 
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold text-slate-950 sm:text-xl">
+          <div className="section-card-head-text">
+            <h2 className="section-card-title">
               {title}
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="section-card-subtitle">
               {subtitle}
             </p>
           </div>
         </div>
 
-        <div className="mt-5 space-y-5">
+        <div className="section-card-body">
           {children}
         </div>
       </div>
@@ -746,30 +442,30 @@ function ResponsiveTable({
   columns,
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200">
+    <div className="policy-table">
 
       {/* Table Header */}
-      <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">
+      <div className="policy-table-head">
         <span>{headers[0]}</span>
 
-        <span className="text-right">
+        <span className="align-right">
           {headers[1]}
         </span>
       </div>
 
       {/* Table Body */}
-      <div className="divide-y divide-slate-100 bg-white">
+      <div className="policy-table-body">
         {rows.map((row, index) => (
           <div
             key={index}
-            className="grid grid-cols-2 items-center px-4 py-3 text-sm sm:py-3.5"
+            className="policy-table-row"
           >
-            <span className="font-medium text-slate-700">
+            <span className="policy-table-cell">
               {row[columns[0]]}
             </span>
 
             <span
-              className={`text-right font-bold ${row.tone}`}
+              className={`policy-table-cell align-right cell-strong ${row.tone}`}
             >
               {row[columns[1]]}
             </span>
@@ -786,15 +482,15 @@ function ResponsiveTable({
 
 function MainContent() {
   return (
-    <main className="w-full bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+    <main className="main-content">
+      <div className="main-content-inner">
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+        <div className="main-grid">
 
           {/* =================================================
               LEFT COLUMN
           ================================================= */}
-          <div className="space-y-6 lg:col-span-2">
+          <div className="main-col-left">
 
             {/* Online Payment Refund */}
             <SectionCard
@@ -803,8 +499,8 @@ function MainContent() {
               subtitle="Refund policy for orders paid online."
             >
 
-              <div className="flex items-start gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3.5 text-sm leading-6 text-emerald-800">
-                <CheckIcon className="mt-1 h-4 w-4 flex-none text-emerald-600" />
+              <div className="notice-green">
+                <CheckIcon className="icon-16 icon-emerald notice-icon" />
 
                 <p>
                   Refund requests are available only for
@@ -813,22 +509,22 @@ function MainContent() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 sm:p-5">
+              <div className="subcard">
 
-                <div className="flex items-center gap-2 text-slate-900">
-                  <ClockIcon className="h-5 w-5 text-slate-500" />
+                <div className="subcard-head">
+                  <ClockIcon className="icon-20 icon-slate" />
 
-                  <h3 className="font-bold">
+                  <h3>
                     Refund Time Window
                   </h3>
                 </div>
 
-                <p className="mt-2 text-sm leading-6 text-slate-500">
+                <p className="subcard-desc">
                   Refund requests are accepted only within
                   the first 3 hours after the order is created.
                 </p>
 
-                <div className="mt-4">
+                <div className="subcard-table">
                   <ResponsiveTable
                     headers={[
                       "Time",
@@ -851,7 +547,7 @@ function MainContent() {
               title="Cash on Delivery Cancellation"
               subtitle="Cancellation policy for COD orders."
             >
-              <p className="text-sm leading-6 text-slate-600 sm:text-[15px]">
+              <p className="body-text">
                 Cash on Delivery orders are not eligible
                 for refund requests because payment is
                 collected when the order is delivered.
@@ -877,28 +573,28 @@ function MainContent() {
           {/* =================================================
               RIGHT COLUMN
           ================================================= */}
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <aside className="main-col-right">
 
             {/* Important Information */}
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 shadow-sm sm:p-6">
+            <div className="info-box">
 
-              <div className="flex items-center gap-2.5 text-emerald-900">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white shadow-sm">
-                  <InfoIcon className="h-5 w-5 text-emerald-700" />
+              <div className="info-box-head">
+                <div className="info-box-icon">
+                  <InfoIcon className="icon-20 icon-emerald-dark" />
                 </div>
 
-                <h2 className="text-base font-bold sm:text-lg">
+                <h2>
                   Important Information
                 </h2>
               </div>
 
-              <ul className="mt-5 space-y-4">
+              <ul className="info-list">
                 {importantInfo.map((item, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-2.5 text-sm leading-6 text-slate-700"
+                    className="info-list-item"
                   >
-                    <CheckIcon className="mt-1 h-4 w-4 flex-none text-emerald-600" />
+                    <CheckIcon className="icon-16 icon-emerald notice-icon" />
 
                     <span>{item}</span>
                   </li>
@@ -907,14 +603,14 @@ function MainContent() {
             </div>
 
             {/* Warning */}
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-6">
+            <div className="warning-box">
 
-              <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-white/80">
-                  <WarningIcon className="h-5 w-5 text-amber-500" />
+              <div className="warning-box-inner">
+                <div className="warning-box-icon">
+                  <WarningIcon className="icon-20 icon-amber" />
                 </div>
 
-                <p className="text-sm leading-6 text-amber-900">
+                <p>
                   Please make sure that the information
                   provided in your refund request is accurate.
                   Refund eligibility and applicable fees are
@@ -936,26 +632,26 @@ function MainContent() {
 
 function TrustBar() {
   return (
-    <section className="w-full border-y border-emerald-100 bg-emerald-50/70">
+    <section className="trust-bar">
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-6 sm:grid-cols-3 sm:px-6 lg:px-8">
+      <div className="trust-bar-inner">
 
         {trustBar.map(
           ({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="flex items-center gap-3 rounded-xl bg-white/70 px-4 py-3 shadow-sm"
+              className="trust-item"
             >
-              <div className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-100">
-                <Icon className="h-5 w-5 text-emerald-700" />
+              <div className="trust-item-icon">
+                <Icon className="icon-20 icon-emerald-dark" />
               </div>
 
-              <div className="min-w-0">
-                <p className="font-bold text-slate-900">
+              <div className="trust-item-text">
+                <p className="trust-item-title">
                   {title}
                 </p>
 
-                <p className="mt-0.5 text-sm text-slate-500">
+                <p className="trust-item-desc">
                   {desc}
                 </p>
               </div>
@@ -973,22 +669,22 @@ function TrustBar() {
 
 function Footer() {
   return (
-    <footer className="w-full bg-emerald-950 text-emerald-100">
+    <footer className="site-footer">
 
       {/* Main Footer */}
-      <div className="border-t border-emerald-900/70">
+      <div className="footer-main">
 
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-9 px-5 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div className="footer-grid">
 
           {/* Brand */}
           <div>
             <Logo light />
 
-            <p className="mt-4 text-sm font-medium text-emerald-300">
+            <p className="footer-tagline">
               Powering a Brighter Tomorrow
             </p>
 
-            <p className="mt-3 max-w-xs text-sm leading-6 text-emerald-400">
+            <p className="footer-about">
               Reliable IPS and solar solutions for homes,
               businesses and everyday power needs.
             </p>
@@ -996,16 +692,16 @@ function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+            <h3 className="footer-heading">
               Quick Links
             </h3>
 
-            <ul className="mt-4 space-y-2.5">
+            <ul className="footer-list">
               {quickLinks.map((link) => (
                 <li key={link}>
                   <a
                     href="#"
-                    className="text-sm text-emerald-300 transition-colors hover:text-white"
+                    className="footer-link"
                   >
                     {link}
                   </a>
@@ -1016,16 +712,16 @@ function Footer() {
 
           {/* Help */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+            <h3 className="footer-heading">
               Help &amp; Support
             </h3>
 
-            <ul className="mt-4 space-y-2.5">
+            <ul className="footer-list">
               {helpLinks.map((link) => (
                 <li key={link}>
                   <a
                     href="#"
-                    className="text-sm text-emerald-300 transition-colors hover:text-white"
+                    className="footer-link"
                   >
                     {link}
                   </a>
@@ -1036,32 +732,32 @@ function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+            <h3 className="footer-heading">
               Contact Us
             </h3>
 
-            <ul className="mt-4 space-y-3.5">
+            <ul className="footer-contact-list">
 
-              <li className="flex items-start gap-2.5">
-                <PhoneIcon className="mt-0.5 h-4 w-4 flex-none text-emerald-400" />
+              <li className="footer-contact-item">
+                <PhoneIcon className="icon-16 icon-emerald-light" />
 
-                <span className="text-sm text-emerald-300">
+                <span>
                   +880 1234-567890
                 </span>
               </li>
 
-              <li className="flex items-start gap-2.5">
-                <MailIcon className="mt-0.5 h-4 w-4 flex-none text-emerald-400" />
+              <li className="footer-contact-item">
+                <MailIcon className="icon-16 icon-emerald-light" />
 
-                <span className="text-sm text-emerald-300">
+                <span>
                   support@mollaeips.com
                 </span>
               </li>
 
-              <li className="flex items-start gap-2.5">
-                <PinIcon className="mt-0.5 h-4 w-4 flex-none text-emerald-400" />
+              <li className="footer-contact-item">
+                <PinIcon className="icon-16 icon-emerald-light" />
 
-                <span className="text-sm leading-5 text-emerald-300">
+                <span className="footer-contact-address">
                   123, Green Road,
                   <br />
                   Dhaka, Bangladesh
@@ -1073,10 +769,10 @@ function Footer() {
       </div>
 
       {/* Bottom Copyright */}
-      <div className="border-t border-emerald-900/80">
+      <div className="footer-bottom">
 
-        <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-center px-5 py-4 sm:px-6 lg:px-8">
-          <p className="text-center text-xs text-emerald-400 sm:text-sm">
+        <div className="footer-bottom-inner">
+          <p className="footer-copyright">
             © 2024 Molla IPS &amp; Solar. All rights reserved.
           </p>
         </div>
@@ -1091,17 +787,1028 @@ function Footer() {
 
 export default function RefundCancellationPolicy() {
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-white font-sans text-slate-900">
+    <div className="refund-page">
 
-      <Header />
+      {/* Raw CSS — replaces the old Tailwind utility classes, with responsive breakpoints */}
+      <style>{`
+        .refund-page {
+          display: flex;
+          min-height: 100vh;
+          width: 100%;
+          flex-direction: column;
+          overflow-x: hidden;
+          background-color: #ffffff;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+            Roboto, Helvetica, Arial, sans-serif;
+          color: #0f172a;
+        }
+
+        .refund-page *,
+        .refund-page *::before,
+        .refund-page *::after {
+          box-sizing: border-box;
+        }
+
+        .refund-page a {
+          text-decoration: none;
+        }
+
+        .refund-page ul {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+        }
+
+        .icon-14 { width: 14px; height: 14px; }
+        .icon-16 { width: 16px; height: 16px; }
+        .icon-20 { width: 20px; height: 20px; }
+        .icon-24 { width: 24px; height: 24px; }
+        .icon-80 { width: 80px; height: 80px; }
+        .icon-emerald { color: #059669; }
+        .icon-emerald-dark { color: #047857; }
+        .icon-emerald-light { color: #6ee7b7; }
+        .icon-slate { color: #64748b; }
+        .icon-amber { color: #f59e0b; }
+
+        .tone-green { color: #059669; }
+        .tone-amber { color: #f59e0b; }
+        .tone-red { color: #f43f5e; }
+
+        /* ===================== LOGO ===================== */
+
+        .logo-wrap {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .logo-mark {
+          height: 36px;
+          width: 36px;
+          flex-shrink: 0;
+        }
+
+        .logo-text {
+          font-size: 18px;
+          font-weight: 700;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          color: #022c22;
+        }
+
+        .logo-text-light {
+          color: #ffffff;
+        }
+
+        /* ===================== HEADER ===================== */
+
+        .site-header {
+          position: sticky;
+          top: 0;
+          z-index: 50;
+          width: 100%;
+          border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+          background-color: rgba(255, 255, 255, 0.95);
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+          backdrop-filter: blur(8px);
+        }
+
+        .site-header-inner {
+          margin: 0 auto;
+          display: flex;
+          min-height: 68px;
+          max-width: 1280px;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 0 16px;
+        }
+
+        .site-header-logo {
+          flex-shrink: 0;
+        }
+
+        .site-nav {
+          display: none;
+          align-items: center;
+          gap: 24px;
+        }
+
+        .site-nav-link {
+          padding: 8px 0;
+          font-size: 14px;
+          font-weight: 500;
+          color: #475569;
+          transition: color 0.2s ease;
+        }
+
+        .site-nav-link:hover {
+          color: #047857;
+        }
+
+        .site-header-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .secure-checkout {
+          display: none;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+          font-weight: 600;
+          color: #047857;
+        }
+
+        .back-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          border-radius: 12px;
+          border: none;
+          background-color: #065f46;
+          padding: 10px 12px;
+          font-size: 14px;
+          font-weight: 600;
+          color: #ffffff;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+          cursor: pointer;
+          transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+        }
+
+        .back-btn:hover {
+          background-color: #064e3b;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .back-btn:active {
+          transform: scale(0.98);
+        }
+
+        .back-btn-full {
+          display: none;
+        }
+
+        .mobile-menu-btn {
+          display: flex;
+          height: 40px;
+          width: 40px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          border: 1px solid #e2e8f0;
+          background: transparent;
+          color: #334155;
+          cursor: pointer;
+          transition: border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .mobile-menu-btn:hover {
+          border-color: #6ee7b7;
+          color: #047857;
+        }
+
+        .mobile-nav-wrap {
+          border-top: 1px solid #f1f5f9;
+          background-color: #ffffff;
+        }
+
+        .mobile-nav {
+          margin: 0 auto;
+          max-width: 1280px;
+          padding: 12px 16px;
+        }
+
+        .mobile-nav-list {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .mobile-nav-link {
+          border-radius: 8px;
+          padding: 12px;
+          font-size: 14px;
+          font-weight: 500;
+          color: #334155;
+          transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .mobile-nav-link:hover {
+          background-color: #ecfdf5;
+          color: #047857;
+        }
+
+        /* ===================== HERO ===================== */
+
+        .hero-section {
+          position: relative;
+          width: 100%;
+          overflow: hidden;
+          background: linear-gradient(to bottom right, #ecfdf5, #ffffff, #ffffff);
+        }
+
+        .hero-blob-1 {
+          pointer-events: none;
+          position: absolute;
+          right: -96px;
+          top: -96px;
+          height: 288px;
+          width: 288px;
+          border-radius: 9999px;
+          background-color: rgba(209, 250, 229, 0.7);
+          filter: blur(64px);
+        }
+
+        .hero-blob-2 {
+          pointer-events: none;
+          position: absolute;
+          left: -128px;
+          bottom: 0;
+          height: 256px;
+          width: 256px;
+          border-radius: 9999px;
+          background-color: #ecfdf5;
+          filter: blur(64px);
+        }
+
+        .hero-inner {
+          position: relative;
+          margin: 0 auto;
+          display: grid;
+          max-width: 1280px;
+          align-items: center;
+          gap: 32px;
+          padding: 40px 16px;
+        }
+
+        .hero-text {
+          max-width: 640px;
+        }
+
+        .hero-badge {
+          margin-bottom: 12px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          border-radius: 9999px;
+          border: 1px solid #d1fae5;
+          background-color: rgba(255, 255, 255, 0.8);
+          padding: 6px 12px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .hero-badge-dot {
+          height: 8px;
+          width: 8px;
+          border-radius: 9999px;
+          background-color: #10b981;
+        }
+
+        .hero-badge-label {
+          font-size: 13px;
+          font-weight: 600;
+          color: #047857;
+        }
+
+        .hero-title {
+          max-width: 720px;
+          margin: 0;
+          font-size: 38px;
+          font-weight: 800;
+          line-height: 1.08;
+          letter-spacing: -0.02em;
+          color: #020617;
+        }
+
+        .hero-title-accent {
+          display: block;
+          color: #065f46;
+        }
+
+        .hero-desc {
+          margin: 20px 0 0;
+          max-width: 560px;
+          font-size: 16px;
+          line-height: 1.7;
+          color: #475569;
+        }
+
+        .hero-chips {
+          margin-top: 24px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+
+        .hero-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          border-radius: 8px;
+          border: 1px solid #d1fae5;
+          background-color: #ffffff;
+          padding: 10px 14px;
+          font-size: 14px;
+          font-weight: 500;
+          color: #334155;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .hero-illustration-wrap {
+          display: none;
+        }
+
+        .hero-illustration {
+          position: relative;
+          height: 256px;
+          width: 256px;
+        }
+
+        .hero-illus-circle {
+          position: absolute;
+          inset: 0;
+          border-radius: 9999px;
+          background-color: rgba(209, 250, 229, 0.9);
+        }
+
+        .hero-illus-shield {
+          position: absolute;
+          left: 32px;
+          top: 48px;
+          display: flex;
+          height: 144px;
+          width: 144px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 24px;
+          background-color: #047857;
+          box-shadow: 0 20px 45px rgba(4, 120, 87, 0.25);
+        }
+
+        .hero-illus-check {
+          position: absolute;
+          left: 28px;
+          top: 107px;
+          display: flex;
+          height: 44px;
+          width: 44px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 9999px;
+          background-color: #ffffff;
+          box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .hero-illus-card {
+          position: absolute;
+          right: 0;
+          top: 20px;
+          width: 128px;
+          transform: rotate(3deg);
+          border-radius: 16px;
+          border: 1px solid #e2e8f0;
+          background-color: #ffffff;
+          padding: 12px;
+          box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .hero-illus-card-bar {
+          margin-bottom: 12px;
+          height: 8px;
+          width: 36px;
+          border-radius: 9999px;
+          background-color: #a7f3d0;
+        }
+
+        .hero-illus-card-lines {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .hero-illus-card-line {
+          height: 6px;
+          border-radius: 9999px;
+          background-color: #e2e8f0;
+        }
+
+        .hero-illus-lock {
+          position: absolute;
+          bottom: 28px;
+          right: 16px;
+          display: flex;
+          height: 48px;
+          width: 48px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 16px;
+          background-color: #ffffff;
+          box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* ===================== SECTION CARD ===================== */
+
+        .section-card {
+          overflow: hidden;
+          border-radius: 16px;
+          border: 1px solid #e2e8f0;
+          background-color: #ffffff;
+          box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+          transition: box-shadow 0.2s ease;
+        }
+
+        .section-card:hover {
+          box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .section-card-inner {
+          padding: 20px;
+        }
+
+        .section-card-head {
+          display: flex;
+          align-items: flex-start;
+          gap: 16px;
+        }
+
+        .section-card-icon {
+          display: flex;
+          height: 48px;
+          width: 48px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          background-color: #065f46;
+          color: #ffffff;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-card-head-text {
+          min-width: 0;
+        }
+
+        .section-card-title {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 700;
+          color: #020617;
+        }
+
+        .section-card-subtitle {
+          margin: 4px 0 0;
+          font-size: 14px;
+          color: #64748b;
+        }
+
+        .section-card-body {
+          margin-top: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .notice-green {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          border-radius: 12px;
+          border: 1px solid #d1fae5;
+          background-color: #ecfdf5;
+          padding: 14px 16px;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #065f46;
+        }
+
+        .notice-icon {
+          margin-top: 2px;
+          flex-shrink: 0;
+        }
+
+        .subcard {
+          border-radius: 12px;
+          border: 1px solid #e2e8f0;
+          background-color: rgba(248, 250, 252, 0.4);
+          padding: 16px;
+        }
+
+        .subcard-head {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: #0f172a;
+        }
+
+        .subcard-head h3 {
+          margin: 0;
+          font-weight: 700;
+        }
+
+        .subcard-desc {
+          margin: 8px 0 0;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #64748b;
+        }
+
+        .subcard-table {
+          margin-top: 16px;
+        }
+
+        .body-text {
+          margin: 0;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #475569;
+        }
+
+        /* ===================== TABLE ===================== */
+
+        .policy-table {
+          overflow: hidden;
+          border-radius: 12px;
+          border: 1px solid #e2e8f0;
+        }
+
+        .policy-table-head {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          border-bottom: 1px solid #e2e8f0;
+          background-color: #f8fafc;
+          padding: 12px 16px;
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: #64748b;
+        }
+
+        .policy-table-body {
+          background-color: #ffffff;
+        }
+
+        .policy-table-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          align-items: center;
+          padding: 12px 16px;
+          font-size: 14px;
+          border-top: 1px solid #f1f5f9;
+        }
+
+        .policy-table-row:first-child {
+          border-top: none;
+        }
+
+        .policy-table-cell {
+          font-weight: 500;
+          color: #334155;
+        }
+
+        .align-right {
+          text-align: right;
+        }
+
+        .cell-strong {
+          font-weight: 700;
+        }
+
+        /* ===================== MAIN CONTENT ===================== */
+
+        .main-content {
+          width: 100%;
+          background-color: #ffffff;
+        }
+
+        .main-content-inner {
+          margin: 0 auto;
+          max-width: 1280px;
+          padding: 32px 16px;
+        }
+
+        .main-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .main-col-left {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+
+        .main-col-right {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+
+        .info-box {
+          border-radius: 16px;
+          border: 1px solid #d1fae5;
+          background-color: rgba(236, 253, 245, 0.7);
+          padding: 20px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .info-box-head {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: #022c22;
+        }
+
+        .info-box-head h2 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 700;
+        }
+
+        .info-box-icon {
+          display: flex;
+          height: 36px;
+          width: 36px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+          background-color: #ffffff;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .info-list {
+          margin-top: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .info-list-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #334155;
+        }
+
+        .warning-box {
+          border-radius: 16px;
+          border: 1px solid #fde68a;
+          background-color: #fffbeb;
+          padding: 20px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .warning-box-inner {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+        }
+
+        .warning-box-icon {
+          display: flex;
+          height: 36px;
+          width: 36px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+          background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .warning-box p {
+          margin: 0;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #78350f;
+        }
+
+        /* ===================== TRUST BAR ===================== */
+
+        .trust-bar {
+          width: 100%;
+          border-top: 1px solid #d1fae5;
+          border-bottom: 1px solid #d1fae5;
+          background-color: rgba(236, 253, 245, 0.7);
+        }
+
+        .trust-bar-inner {
+          margin: 0 auto;
+          display: grid;
+          max-width: 1280px;
+          grid-template-columns: 1fr;
+          gap: 20px;
+          padding: 24px 16px;
+        }
+
+        .trust-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          border-radius: 12px;
+          background-color: rgba(255, 255, 255, 0.7);
+          padding: 12px 16px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .trust-item-icon {
+          display: flex;
+          height: 40px;
+          width: 40px;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          border-radius: 9999px;
+          background-color: #d1fae5;
+        }
+
+        .trust-item-text {
+          min-width: 0;
+        }
+
+        .trust-item-title {
+          margin: 0;
+          font-weight: 700;
+          color: #0f172a;
+        }
+
+        .trust-item-desc {
+          margin: 2px 0 0;
+          font-size: 14px;
+          color: #64748b;
+        }
+
+        /* ===================== FOOTER ===================== */
+
+        .site-footer {
+          width: 100%;
+          background-color: #022c22;
+          color: #d1fae5;
+        }
+
+        .footer-main {
+          border-top: 1px solid rgba(6, 78, 59, 0.7);
+        }
+
+        .footer-grid {
+          margin: 0 auto;
+          display: grid;
+          max-width: 1280px;
+          grid-template-columns: 1fr;
+          gap: 36px;
+          padding: 40px 20px;
+        }
+
+        .footer-tagline {
+          margin: 16px 0 0;
+          font-size: 14px;
+          font-weight: 500;
+          color: #6ee7b7;
+        }
+
+        .footer-about {
+          margin: 12px 0 0;
+          max-width: 320px;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #34d399;
+        }
+
+        .footer-heading {
+          margin: 0;
+          font-size: 14px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: #ffffff;
+        }
+
+        .footer-list {
+          margin-top: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .footer-link {
+          font-size: 14px;
+          color: #6ee7b7;
+          transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+          color: #ffffff;
+        }
+
+        .footer-contact-list {
+          margin-top: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .footer-contact-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          font-size: 14px;
+          color: #6ee7b7;
+        }
+
+        .footer-contact-address {
+          line-height: 1.4;
+        }
+
+        .footer-bottom {
+          border-top: 1px solid rgba(6, 78, 59, 0.8);
+        }
+
+        .footer-bottom-inner {
+          margin: 0 auto;
+          display: flex;
+          min-height: 56px;
+          max-width: 1280px;
+          align-items: center;
+          justify-content: center;
+          padding: 16px 20px;
+        }
+
+        .footer-copyright {
+          margin: 0;
+          text-align: center;
+          font-size: 12px;
+          color: #34d399;
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+
+        @media (min-width: 640px) {
+          .site-header-inner {
+            padding: 0 24px;
+          }
+
+          .back-btn {
+            padding: 10px 16px;
+          }
+
+          .hero-inner {
+            padding: 40px 24px;
+          }
+
+          .hero-title {
+            font-size: 48px;
+          }
+
+          .hero-desc {
+            font-size: 18px;
+          }
+
+          .hero-badge-label {
+            font-size: 14px;
+          }
+
+          .section-card-inner {
+            padding: 24px;
+          }
+
+          .section-card-title {
+            font-size: 20px;
+          }
+
+          .body-text {
+            font-size: 15px;
+          }
+
+          .policy-table-head {
+            font-size: 12px;
+          }
+
+          .policy-table-row {
+            padding: 14px 16px;
+          }
+
+          .main-content-inner {
+            padding: 40px 24px;
+          }
+
+          .footer-grid {
+            grid-template-columns: repeat(2, 1fr);
+            padding: 40px 24px;
+          }
+
+          .trust-bar-inner {
+            grid-template-columns: repeat(3, 1fr);
+            padding: 24px 24px;
+          }
+
+          .info-box,
+          .warning-box {
+            padding: 24px;
+          }
+
+          .footer-bottom-inner {
+            padding: 16px 24px;
+          }
+
+          .footer-copyright {
+            font-size: 14px;
+          }
+        }
+
+        @media (min-width: 768px) {
+          .hero-inner {
+            grid-template-columns: 1.15fr 0.85fr;
+            padding-top: 56px;
+            padding-bottom: 56px;
+          }
+
+          .hero-illustration-wrap {
+            display: flex;
+            justify-content: center;
+          }
+        }
+
+        @media (min-width: 900px) {
+          .hero-illustration-wrap {
+            justify-content: flex-end;
+          }
+
+          .hero-illustration {
+            height: 288px;
+            width: 288px;
+          }
+        }
+
+        @media (min-width: 1024px) {
+          .site-header-inner {
+            padding: 0 32px;
+          }
+
+          .site-nav {
+            display: flex;
+          }
+
+          .secure-checkout {
+            display: flex;
+          }
+
+          .mobile-menu-btn {
+            display: none;
+          }
+
+          .back-btn-full {
+            display: inline;
+          }
+
+          .back-btn-short {
+            display: none;
+          }
+
+          .hero-inner {
+            padding-left: 32px;
+            padding-right: 32px;
+            padding-top: 64px;
+            padding-bottom: 64px;
+          }
+
+          .main-content-inner {
+            padding: 48px 32px;
+          }
+
+          .main-grid {
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+          }
+
+          .main-col-right {
+            position: sticky;
+            top: 96px;
+            align-self: start;
+          }
+
+          .footer-grid {
+            grid-template-columns: repeat(4, 1fr);
+            padding: 40px 32px;
+          }
+
+          .footer-bottom-inner {
+            padding: 16px 32px;
+          }
+
+          .trust-bar-inner {
+            padding: 24px 32px;
+          }
+        }
+      `}</style>
 
       <Hero />
 
       <MainContent />
 
       <TrustBar />
-
-      <Footer />
 
     </div>
   );

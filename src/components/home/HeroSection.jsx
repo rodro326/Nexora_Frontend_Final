@@ -59,6 +59,8 @@ export default function HeroSection() {
         .hero-container {
           padding-left: 64px;
           padding-right: 64px;
+          padding-top: 8px;
+          padding-bottom: 24px;
         }
 
         .hero-description {
@@ -80,17 +82,22 @@ export default function HeroSection() {
         .hero-stats {
           gap: 24px;
           padding-top: 32px;
+          padding-bottom: 8px;
         }
 
         .hero-visual-wrapper {
           display: flex;
           justify-content: flex-end;
+          align-items: center;
+          padding-top: 12px;
+          padding-right: 8px;
+          padding-bottom: 12px;
         }
 
         .hero-visual-grid {
           max-width: 384px;
           width: 100%;
-          gap: 16px;
+          gap: 20px;
           margin-right: 0px;
         }
 
@@ -104,6 +111,10 @@ export default function HeroSection() {
           .hero-visual-grid {
             max-width: 340px;
           }
+
+          .hero-visual-wrapper {
+            padding-right: 0px;
+          }
         }
 
         /* Tablets / large phones */
@@ -111,6 +122,7 @@ export default function HeroSection() {
           .hero-container {
             padding-left: 24px;
             padding-right: 24px;
+            padding-top: 32px;
           }
 
           .hero-description {
@@ -131,16 +143,21 @@ export default function HeroSection() {
           .hero-stats {
             gap: 16px;
             padding-top: 24px;
+            padding-bottom: 0px;
           }
 
           .hero-visual-wrapper {
             justify-content: center;
+            padding-top: 8px;
+            padding-right: 0px;
+            padding-bottom: 8px;
           }
 
           .hero-visual-grid {
             max-width: 320px;
             margin-right: auto;
             margin-left: auto;
+            gap: 16px;
           }
         }
 
@@ -149,6 +166,7 @@ export default function HeroSection() {
           .hero-container {
             padding-left: 16px;
             padding-right: 16px;
+            padding-top: 24px;
           }
 
           .hero-description {
@@ -173,6 +191,12 @@ export default function HeroSection() {
           .hero-stats {
             gap: 12px;
             padding-top: 20px;
+            padding-bottom: 0px;
+          }
+
+          .hero-visual-wrapper {
+            padding-top: 4px;
+            padding-bottom: 4px;
           }
 
           .hero-visual-grid {
