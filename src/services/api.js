@@ -11,10 +11,7 @@ const api = axios.create({
   withCredentials: false,
 });
 
-
-// =====================================================
-// GET TOKENS
-// =====================================================
+// Get tokens
 
 const getAdminToken = () => {
   return localStorage.getItem("admin_token");
@@ -28,10 +25,7 @@ const getCustomerToken = () => {
   return localStorage.getItem("token");
 };
 
-
-// =====================================================
-// API TYPE CHECK
-// =====================================================
+// API type check
 
 const isAdminApi = (url) => {
   return (
@@ -40,7 +34,6 @@ const isAdminApi = (url) => {
   );
 };
 
-
 const isTechnicianApi = (url) => {
   return (
     url.startsWith("/technician/") ||
@@ -48,10 +41,7 @@ const isTechnicianApi = (url) => {
   );
 };
 
-
-// =====================================================
-// CUSTOMER PROTECTED API
-// =====================================================
+// Customer protected API
 
 const isCustomerProtectedApi = (url) => {
   const protectedRoutes = [
@@ -64,6 +54,8 @@ const isCustomerProtectedApi = (url) => {
     "/notifications",
     "/payments",
     "/addresses",
+    "/service-bookings",
+    "/reviews",
   ];
 
   return protectedRoutes.some((route) => {
@@ -74,10 +66,7 @@ const isCustomerProtectedApi = (url) => {
   });
 };
 
-
-// =====================================================
-// PUBLIC API
-// =====================================================
+// Public API
 
 const isPublicApi = (url) => {
   const publicRoutes = [
@@ -105,7 +94,6 @@ const isPublicApi = (url) => {
 
     "/banners",
     "/settings",
-    "/reviews",
   ];
 
   return publicRoutes.some((route) => {
@@ -116,77 +104,86 @@ const isPublicApi = (url) => {
   });
 };
 
-
-// =====================================================
-// REQUEST INTERCEPTOR
-// =====================================================
+// Request interceptor
 
 api.interceptors.request.use(
   (config) => {
-
     const url = config.url || "";
 
     // Make sure headers exist
+
     config.headers = config.headers || {};
 
-
-    // =================================================
-    // REMOVE ANY OLD AUTHORIZATION HEADER
-    // =================================================
+    // Remove old Authorization header
 
     delete config.headers.Authorization;
 
-
-    // =================================================
-    // PUBLIC API
-    // =================================================
+    // Public API
 
     if (isPublicApi(url)) {
       return config;
     }
 
-
-    // =================================================
-    // ADMIN API
-    // =================================================
+    // Admin API
 
     if (isAdminApi(url)) {
-
       const adminToken = getAdminToken();
+
+      console.log("ADMIN API:", url);
+      console.log("ADMIN TOKEN:", adminToken);
 
       if (adminToken) {
         config.headers.Authorization =
           `Bearer ${adminToken}`;
+
+        console.log(
+          "ADMIN AUTHORIZATION HEADER ADDED:",
+          config.headers.Authorization
+        );
+      } else {
+        console.warn(
+          "NO ADMIN TOKEN FOUND"
+        );
       }
 
       return config;
     }
 
-
-    // =================================================
-    // TECHNICIAN API
-    // =================================================
+    // Technician API
 
     if (isTechnicianApi(url)) {
-
       const technicianToken =
         getTechnicianToken();
+
+      console.log(
+        "TECHNICIAN API:",
+        url
+      );
+
+      console.log(
+        "TECHNICIAN TOKEN:",
+        technicianToken
+      );
 
       if (technicianToken) {
         config.headers.Authorization =
           `Bearer ${technicianToken}`;
+
+        console.log(
+          "TECHNICIAN AUTHORIZATION HEADER ADDED"
+        );
+      } else {
+        console.warn(
+          "NO TECHNICIAN TOKEN FOUND"
+        );
       }
 
       return config;
     }
 
-
-    // =================================================
-    // CUSTOMER API
-    // =================================================
+    // Customer API
 
     if (isCustomerProtectedApi(url)) {
-
       const customerToken =
         getCustomerToken();
 
@@ -200,31 +197,23 @@ api.interceptors.request.use(
         customerToken
       );
 
-
       if (customerToken) {
-
         config.headers.Authorization =
           `Bearer ${customerToken}`;
 
         console.log(
-          "AUTHORIZATION HEADER ADDED"
+          "CUSTOMER AUTHORIZATION HEADER ADDED"
         );
-
       } else {
-
         console.warn(
           "NO CUSTOMER TOKEN FOUND"
         );
-
       }
 
       return config;
     }
 
-
-    // =================================================
-    // DEFAULT
-    // =================================================
+    // Default
 
     return config;
   },
@@ -234,32 +223,23 @@ api.interceptors.request.use(
   }
 );
 
-
-// =====================================================
-// RESPONSE INTERCEPTOR
-// =====================================================
+// Response interceptor
 
 api.interceptors.response.use(
-
   (response) => {
     return response;
   },
 
   (error) => {
-
     const status =
       error.response?.status;
 
     const url =
       error.config?.url || "";
 
-
-    // =================================================
-    // 401
-    // =================================================
+    // 401 Unauthorized
 
     if (status === 401) {
-
       console.error(
         "API Authentication Failed:",
         url
@@ -271,55 +251,84 @@ api.interceptors.response.use(
       );
 
       console.error(
+        "Admin Token:",
+        localStorage.getItem("admin_token")
+      );
+
+      console.error(
+        "Technician Token:",
+        localStorage.getItem("technician_token")
+      );
+
+      console.error(
         "Customer Token:",
         localStorage.getItem("token")
       );
-    }
-
-
-    // =================================================
-    // 403
-    // =================================================
-
-    if (status === 403) {
 
       console.error(
-        "API Permission Denied:",
-        url
-      );
-    }
-
-
-    // =================================================
-    // 404
-    // =================================================
-
-    if (status === 404) {
-
-      console.error(
-        "API Route Not Found:",
-        url
-      );
-    }
-
-
-    // =================================================
-    // 500+
-    // =================================================
-
-    if (status >= 500) {
-
-      console.error(
-        "API Server Error:",
-        url,
+        "Server Response:",
         error.response?.data
       );
     }
 
+    // 403 Forbidden
+
+    if (status === 403) {
+      console.error(
+        "API Permission Denied:",
+        url
+      );
+
+      console.error(
+        "Server Response:",
+        error.response?.data
+      );
+    }
+
+    // 404 Not Found
+
+    if (status === 404) {
+      console.error(
+        "API Route Not Found:",
+        url
+      );
+
+      console.error(
+        "Server Response:",
+        error.response?.data
+      );
+    }
+
+    // 422 Validation Error
+
+    if (status === 422) {
+      console.error(
+        "API Validation Error:",
+        url
+      );
+
+      console.error(
+        "Validation Response:",
+        error.response?.data
+      );
+    }
+
+    // 500+ Server Error
+
+    if (status >= 500) {
+      console.error(
+        "API Server Error:",
+        url
+      );
+
+      console.error(
+        "Server Response:",
+        error.response?.data
+      );
+    }
 
     return Promise.reject(error);
   }
 );
-
 
 export default api;

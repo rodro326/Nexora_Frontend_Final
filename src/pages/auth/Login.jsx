@@ -90,7 +90,7 @@ export default function LoginPage() {
       showNotification(
         "error",
         "Email Required",
-        "Please enter your email or phone number."
+        "Please enter your email address."
       );
       return;
     }
@@ -108,13 +108,49 @@ export default function LoginPage() {
       setLoading(true);
 
       // =================================================
-      // LOGIN API
+      // CLEAR ALL OLD SESSIONS
       // =================================================
 
-      const response = await api.post("/login", {
-        email: formData.email.trim(),
-        password: formData.password,
-      });
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      localStorage.removeItem("admin_token");
+      localStorage.removeItem("admin_user");
+
+      localStorage.removeItem("technician_token");
+      localStorage.removeItem("technician_user");
+
+      // =================================================
+      // STEP 1
+      // TRY NORMAL LOGIN FIRST
+      // =================================================
+
+      let response;
+
+      try {
+        response = await api.post("/login", {
+          email: formData.email.trim(),
+          password: formData.password,
+        });
+      } catch (loginError) {
+        // =================================================
+        // NORMAL LOGIN FAILED
+        // TRY TECHNICIAN LOGIN
+        // =================================================
+
+        console.log(
+          "Normal login failed. Trying technician login..."
+        );
+
+        try {
+          response = await api.post("/technician/login", {
+            email: formData.email.trim(),
+            password: formData.password,
+          });
+        } catch (technicianError) {
+          throw technicianError;
+        }
+      }
 
       console.log("=================================");
       console.log("LOGIN RESPONSE:", response.data);
@@ -128,7 +164,7 @@ export default function LoginPage() {
 
       const responseData = response.data || {};
 
-      const loggedInUser =
+      let loggedInUser =
         responseData.user ||
         responseData.data?.user ||
         null;
@@ -179,80 +215,66 @@ export default function LoginPage() {
       }
 
       // =================================================
-      // CLEAR ALL OLD SESSIONS
+      // DETECT TECHNICIAN
       // =================================================
 
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-
-      localStorage.removeItem("admin_token");
-      localStorage.removeItem("admin_user");
-
-      localStorage.removeItem("technician_token");
-      localStorage.removeItem("technician_user");
+      const isTechnician =
+        response.config?.url === "/technician/login" ||
+        response.config?.url?.endsWith("/technician/login");
 
       // =================================================
-      // ADMIN LOGIN
+      // IF TECHNICIAN
       // =================================================
 
-      if (loggedInUser?.role === "admin") {
-        localStorage.setItem(
-          "admin_token",
-          loggedInToken
-        );
+      if (isTechnician) {
+        loggedInUser = {
+          ...loggedInUser,
+          role: "technician",
+        };
 
-        localStorage.setItem(
-          "admin_user",
-          JSON.stringify(loggedInUser)
-        );
+        // SAVE TECHNICIAN TOKEN
 
-        // Make sure customer session is removed.
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-
-        window.dispatchEvent(
-          new Event("admin-login")
-        );
-
-        showNotification(
-          "success",
-          "Login Successful!",
-          `Welcome back, ${
-            loggedInUser?.name || "Admin"
-          }.`
-        );
-
-        setTimeout(() => {
-          navigate("/admin/dashboard", {
-            replace: true,
-          });
-        }, 1000);
-
-        return;
-      }
-
-      // =================================================
-      // TECHNICIAN LOGIN
-      // =================================================
-
-      if (loggedInUser?.role === "technician") {
         localStorage.setItem(
           "technician_token",
-          loggedInToken
+          String(loggedInToken)
         );
+
+        // SAVE TECHNICIAN USER
 
         localStorage.setItem(
           "technician_user",
           JSON.stringify(loggedInUser)
         );
 
-        // Make sure customer session is removed.
+        // REMOVE CUSTOMER SESSION
+
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+
+        // REMOVE ADMIN SESSION
+
+        localStorage.removeItem("admin_token");
+        localStorage.removeItem("admin_user");
+
+        // VERIFY TECHNICIAN SESSION
+
+        console.log(
+          "TECHNICIAN TOKEN SAVED:",
+          localStorage.getItem("technician_token")
+        );
+
+        console.log(
+          "TECHNICIAN USER SAVED:",
+          localStorage.getItem("technician_user")
+        );
+
+        // TECHNICIAN LOGIN EVENT
 
         window.dispatchEvent(
           new Event("technician-login")
         );
+
+        // SUCCESS NOTIFICATION
 
         showNotification(
           "success",
@@ -262,8 +284,78 @@ export default function LoginPage() {
           }.`
         );
 
+        // TECHNICIAN REDIRECT
+
         setTimeout(() => {
           navigate("/technician/dashboard", {
+            replace: true,
+          });
+        }, 1000);
+
+        return;
+      }
+
+      // =================================================
+      // ADMIN LOGIN
+      // =================================================
+
+      if (loggedInUser?.role === "admin") {
+        // SAVE ADMIN TOKEN
+
+        localStorage.setItem(
+          "admin_token",
+          String(loggedInToken)
+        );
+
+        // SAVE ADMIN USER
+
+        localStorage.setItem(
+          "admin_user",
+          JSON.stringify(loggedInUser)
+        );
+
+        // REMOVE CUSTOMER SESSION
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        // REMOVE TECHNICIAN SESSION
+
+        localStorage.removeItem("technician_token");
+        localStorage.removeItem("technician_user");
+
+        // VERIFY ADMIN SESSION
+
+        console.log(
+          "ADMIN TOKEN SAVED:",
+          localStorage.getItem("admin_token")
+        );
+
+        console.log(
+          "ADMIN USER SAVED:",
+          localStorage.getItem("admin_user")
+        );
+
+        // ADMIN LOGIN EVENT
+
+        window.dispatchEvent(
+          new Event("admin-login")
+        );
+
+        // SUCCESS NOTIFICATION
+
+        showNotification(
+          "success",
+          "Login Successful!",
+          `Welcome back, ${
+            loggedInUser?.name || "Admin"
+          }.`
+        );
+
+        // ADMIN REDIRECT
+
+        setTimeout(() => {
+          navigate("/admin/dashboard", {
             replace: true,
           });
         }, 1000);
@@ -285,16 +377,15 @@ export default function LoginPage() {
         JSON.stringify(loggedInUser)
       );
 
-      // Remove other role sessions.
+      // REMOVE OTHER ROLE SESSIONS
+
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
 
       localStorage.removeItem("technician_token");
       localStorage.removeItem("technician_user");
 
-      // =================================================
-      // VERIFY CUSTOMER SESSION WAS SAVED
-      // =================================================
+      // VERIFY CUSTOMER SESSION
 
       const savedToken =
         localStorage.getItem("token");
@@ -312,17 +403,13 @@ export default function LoginPage() {
         savedUser
       );
 
-      // =================================================
       // LOGIN EVENT
-      // =================================================
 
       window.dispatchEvent(
         new Event("login")
       );
 
-      // =================================================
       // SUCCESS NOTIFICATION
-      // =================================================
 
       showNotification(
         "success",
@@ -332,9 +419,7 @@ export default function LoginPage() {
         }.`
       );
 
-      // =================================================
       // CUSTOMER REDIRECT
-      // =================================================
 
       const redirectTo =
         location.state?.from || "/";
@@ -346,6 +431,10 @@ export default function LoginPage() {
       }, 1000);
 
     } catch (error) {
+      // =================================================
+      // LOGIN ERROR
+      // =================================================
+
       console.error(
         "Login Error:",
         error
@@ -356,12 +445,21 @@ export default function LoginPage() {
         error.response?.data
       );
 
+      console.error(
+        "Login Error Status:",
+        error.response?.status
+      );
+
+      const backendMessage =
+        error.response?.data?.message;
+
       showNotification(
         "error",
         "Login Failed",
-        error.response?.data?.message ||
+        backendMessage ||
           "Invalid email or password. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
@@ -942,6 +1040,9 @@ export default function LoginPage() {
               maxWidth: "460px",
             }}
           >
+
+            {/* SECURE SIGN IN */}
+
             <span
               style={{
                 display: "inline-flex",
@@ -965,6 +1066,8 @@ export default function LoginPage() {
 
               Secure Sign In
             </span>
+
+            {/* TITLE */}
 
             <h2
               className="login-welcome"
@@ -1009,7 +1112,7 @@ export default function LoginPage() {
                   marginBottom: "8px",
                 }}
               >
-                Email or Phone Number
+                Please Enter an Email Address 
               </label>
 
               <div
@@ -1069,18 +1172,31 @@ export default function LoginPage() {
                   Password
                 </label>
 
-                <a
-                  href="#"
+                {/* =================================================
+                    DYNAMIC FORGOT PASSWORD
+                ================================================== */}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("/forgot-password")
+                  }
                   style={{
                     fontSize: "14px",
                     color: "#2563eb",
                     fontWeight: 600,
                     textDecoration: "none",
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
                   }}
                 >
                   Forgot password?
-                </a>
+                </button>
               </div>
+
+              {/* PASSWORD INPUT */}
 
               <div
                 style={{
@@ -1174,21 +1290,9 @@ export default function LoginPage() {
                   cursor: "pointer",
                 }}
               >
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={() =>
-                    setRemember(
-                      (prev) => !prev
-                    )
-                  }
-                  style={{
-                    width: "16px",
-                    height: "16px",
-                  }}
-                />
+            
 
-                Remember me for 30 days
+            
               </label>
 
               {/* LOGIN BUTTON */}

@@ -13,7 +13,435 @@ import {
   FiToggleLeft,
   FiCamera,
   FiX,
+  FiChevronDown,
 } from "react-icons/fi";
+
+// Raw CSS for the whole page
+const styles = `
+  .et-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 16px;
+  }
+  @media (min-width: 640px) {
+    .et-page { padding: 24px; }
+  }
+  @media (min-width: 1024px) {
+    .et-page { padding: 32px; }
+  }
+
+  .et-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .et-back-link:hover { color: #2563eb; }
+  .et-back-link--header { margin-bottom: 12px; }
+
+  /* Loading */
+  .et-loading-wrap {
+    margin-top: 24px;
+    display: flex;
+    min-height: 350px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .et-loading-inner { text-align: center; }
+  .et-spinner {
+    margin: 0 auto 16px;
+    height: 40px;
+    width: 40px;
+    border-radius: 9999px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2563eb;
+    animation: et-spin 0.7s linear infinite;
+  }
+  @keyframes et-spin {
+    to { transform: rotate(360deg); }
+  }
+  .et-loading-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+  }
+
+  /* Error page */
+  .et-error-box {
+    margin-top: 24px;
+    border-radius: 16px;
+    border: 1px solid #fecdd3;
+    background: #ffffff;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .et-error-box h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .et-error-box p {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #e11d48;
+  }
+
+  /* Header */
+  .et-header { margin-bottom: 24px; }
+  .et-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #2563eb;
+  }
+  .et-title {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+  }
+  @media (min-width: 640px) {
+    .et-title { font-size: 30px; }
+  }
+  .et-subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.5rem;
+    color: #64748b;
+  }
+
+  /* Card */
+  .et-card {
+    margin: 0 auto;
+    max-width: 64rem;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .et-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    padding: 20px;
+  }
+  @media (min-width: 640px) {
+    .et-card-header { padding: 20px 28px; }
+  }
+  .et-card-header-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .et-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .et-card-subtitle {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .et-card-body {
+    padding: 24px 20px;
+  }
+  @media (min-width: 640px) {
+    .et-card-body { padding: 28px; }
+  }
+
+  .et-alert {
+    margin-bottom: 24px;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .et-alert--error {
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
+  }
+  .et-alert--success {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  /* Picture section */
+  .et-picture-box {
+    margin-bottom: 28px;
+    border-radius: 16px;
+    border: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    padding: 20px;
+  }
+  .et-picture-row {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .et-picture-row {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+  .et-picture-frame {
+    position: relative;
+    height: 96px;
+    width: 96px;
+    flex-shrink: 0;
+  }
+  .et-picture-avatar {
+    display: flex;
+    height: 96px;
+    width: 96px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .et-picture-avatar img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .et-picture-fallback {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    font-size: 30px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .et-picture-remove {
+    position: absolute;
+    right: -8px;
+    top: -8px;
+    display: flex;
+    height: 28px;
+    width: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: none;
+    background: #f43f5e;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .et-picture-remove:hover { background: #e11d48; }
+  .et-picture-info { min-width: 0; }
+  .et-picture-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .et-picture-desc {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.25rem;
+    color: #64748b;
+  }
+  .et-picture-label {
+    margin-top: 10px;
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2563eb;
+  }
+  .et-picture-label:hover { color: #1d4ed8; }
+  .et-picture-hint {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .et-hidden-input { display: none; }
+
+  /* Field grid */
+  .et-fields-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .et-fields-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .et-field-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .et-field-row--span2 {
+    grid-column: 1 / -1;
+  }
+  .et-field-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    margin-top: 2px;
+  }
+  .et-field-icon--blue { background: #eff6ff; color: #2563eb; }
+  .et-field-icon--green { background: #ecfdf5; color: #059669; }
+  .et-field-icon--purple { background: #faf5ff; color: #9333ea; }
+  .et-field-icon--amber { background: #fffbeb; color: #d97706; }
+  .et-field-body { min-width: 0; flex: 1 1 auto; }
+  .et-field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .et-required { margin-left: 4px; color: #f43f5e; }
+  .et-input,
+  .et-textarea {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+  .et-input::placeholder,
+  .et-textarea::placeholder { color: #94a3b8; }
+  .et-input:focus,
+  .et-textarea:focus,
+  .et-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  .et-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 12px 40px 12px 16px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .et-select-wrap { position: relative; }
+  .et-select-chevron {
+    pointer-events: none;
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+  }
+  .et-textarea { resize: none; }
+  .et-field-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Footer */
+  .et-footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    border-top: 1px solid #e2e8f0;
+    padding: 20px;
+  }
+  @media (min-width: 640px) {
+    .et-footer {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 20px 28px;
+    }
+  }
+  .et-btn-cancel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .et-btn-cancel:hover { background: #f8fafc; }
+  .et-btn-save {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: none;
+    background: #2563eb;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .et-btn-save:hover { background: #1d4ed8; }
+  .et-btn-save--saving {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .et-btn-save--saving:hover { background: #94a3b8; }
+  .et-btn-spinner {
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-top-color: transparent;
+    animation: et-spin 0.7s linear infinite;
+  }
+`;
 
 export default function EditTechnician() {
   const { id } = useParams();
@@ -313,23 +741,24 @@ export default function EditTechnician() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="et-page">
+        <style>{styles}</style>
 
         <NavLink
           to={`/admin/technicians/view/${id}`}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+          className="et-back-link"
         >
           <FiArrowLeft size={16} />
           Back to Technician Details
         </NavLink>
 
-        <div className="mt-6 flex min-h-[350px] items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="et-loading-wrap">
 
-          <div className="text-center">
+          <div className="et-loading-inner">
 
-            <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+            <div className="et-spinner" />
 
-            <p className="text-sm font-medium text-slate-600">
+            <p className="et-loading-text">
               Loading technician...
             </p>
 
@@ -347,23 +776,24 @@ export default function EditTechnician() {
 
   if (!technician && error) {
     return (
-      <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="et-page">
+        <style>{styles}</style>
 
         <NavLink
           to="/admin/technicians"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+          className="et-back-link"
         >
           <FiArrowLeft size={16} />
           Back to Technicians
         </NavLink>
 
-        <div className="mt-6 rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm">
+        <div className="et-error-box">
 
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2>
             Unable to Load Technician
           </h2>
 
-          <p className="mt-2 text-sm text-rose-600">
+          <p>
             {error}
           </p>
 
@@ -374,31 +804,32 @@ export default function EditTechnician() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="et-page">
+      <style>{styles}</style>
 
       {/* =====================================================
           HEADER
       ====================================================== */}
 
-      <div className="mb-6">
+      <div className="et-header">
 
         <NavLink
           to={`/admin/technicians/view/${id}`}
-          className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+          className="et-back-link et-back-link--header"
         >
           <FiArrowLeft size={16} />
           Back to Technician Details
         </NavLink>
 
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600">
+        <p className="et-eyebrow">
           Workforce
         </p>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="et-title">
           Edit Technician
         </h1>
 
-        <p className="mt-1.5 text-sm leading-6 text-slate-500">
+        <p className="et-subtitle">
           Update technician account and professional information.
         </p>
 
@@ -408,7 +839,7 @@ export default function EditTechnician() {
           FORM CARD
       ====================================================== */}
 
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="et-card">
 
         <form onSubmit={handleSubmit}>
 
@@ -416,25 +847,21 @@ export default function EditTechnician() {
               FORM HEADER
           ================================================== */}
 
-          <div className="border-b border-slate-200 bg-slate-50 px-5 py-5 sm:px-7">
+          <div className="et-card-header">
 
-            <div className="flex items-center gap-3">
+            <div className="et-card-header-icon">
+              <FiUser size={20} />
+            </div>
 
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <FiUser size={20} />
-              </div>
+            <div>
 
-              <div>
+              <h2 className="et-card-title">
+                Technician Information
+              </h2>
 
-                <h2 className="text-lg font-bold text-slate-900">
-                  Technician Information
-                </h2>
-
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Update the technician's information below.
-                </p>
-
-              </div>
+              <p className="et-card-subtitle">
+                Update the technician's information below.
+              </p>
 
             </div>
 
@@ -444,12 +871,12 @@ export default function EditTechnician() {
               FORM BODY
           ================================================== */}
 
-          <div className="px-5 py-6 sm:px-7 sm:py-7">
+          <div className="et-card-body">
 
             {/* ERROR */}
 
             {error && (
-              <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+              <div className="et-alert et-alert--error">
                 {error}
               </div>
             )}
@@ -457,7 +884,7 @@ export default function EditTechnician() {
             {/* SUCCESS */}
 
             {success && (
-              <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+              <div className="et-alert et-alert--success">
                 {success}
               </div>
             )}
@@ -466,24 +893,23 @@ export default function EditTechnician() {
                 PICTURE SECTION
             ================================================== */}
 
-            <div className="mb-7 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="et-picture-box">
 
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="et-picture-row">
 
                 {/* IMAGE */}
 
-                <div className="relative h-24 w-24 shrink-0">
+                <div className="et-picture-frame">
 
-                  <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="et-picture-avatar">
 
                     {picturePreview ? (
                       <img
                         src={picturePreview}
                         alt={formData.name || "Technician"}
-                        className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-blue-600 text-3xl font-bold text-white">
+                      <div className="et-picture-fallback">
                         {formData.name
                           ? formData.name
                               .charAt(0)
@@ -498,7 +924,7 @@ export default function EditTechnician() {
                     <button
                       type="button"
                       onClick={handleRemovePicture}
-                      className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-rose-500 text-white shadow-sm transition hover:bg-rose-600"
+                      className="et-picture-remove"
                       title="Remove new picture"
                     >
                       <FiX size={14} />
@@ -509,18 +935,18 @@ export default function EditTechnician() {
 
                 {/* UPLOAD */}
 
-                <div className="min-w-0">
+                <div className="et-picture-info">
 
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="et-picture-title">
                     Technician Picture
                   </h3>
 
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                  <p className="et-picture-desc">
                     Upload a new profile picture if you want to
                     change the current one.
                   </p>
 
-                  <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600">
+                  <label className="et-picture-label">
 
                     <FiCamera size={16} />
 
@@ -532,12 +958,12 @@ export default function EditTechnician() {
                       type="file"
                       accept="image/*"
                       onChange={handlePictureChange}
-                      className="hidden"
+                      className="et-hidden-input"
                     />
 
                   </label>
 
-                  <p className="mt-2 text-[11px] text-slate-400">
+                  <p className="et-picture-hint">
                     JPG, JPEG, PNG • Maximum 2MB
                   </p>
 
@@ -551,23 +977,22 @@ export default function EditTechnician() {
                 FORM FIELDS
             ================================================== */}
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="et-fields-grid">
 
               {/* NAME */}
 
-              <div>
+              <div className="et-field-row">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Full Name
-                  <span className="ml-1 text-rose-500">*</span>
-                </label>
+                <div className="et-field-icon et-field-icon--blue">
+                  <FiUser size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiUser
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <label className="et-field-label">
+                    Full Name
+                    <span className="et-required">*</span>
+                  </label>
 
                   <input
                     type="text"
@@ -575,7 +1000,7 @@ export default function EditTechnician() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Enter technician name"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="et-input"
                   />
 
                 </div>
@@ -584,19 +1009,18 @@ export default function EditTechnician() {
 
               {/* EMAIL */}
 
-              <div>
+              <div className="et-field-row">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Email Address
-                  <span className="ml-1 text-rose-500">*</span>
-                </label>
+                <div className="et-field-icon et-field-icon--blue">
+                  <FiMail size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiMail
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <label className="et-field-label">
+                    Email Address
+                    <span className="et-required">*</span>
+                  </label>
 
                   <input
                     type="email"
@@ -604,7 +1028,7 @@ export default function EditTechnician() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="technician@example.com"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="et-input"
                   />
 
                 </div>
@@ -613,18 +1037,17 @@ export default function EditTechnician() {
 
               {/* PHONE */}
 
-              <div>
+              <div className="et-field-row">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Phone Number
-                </label>
+                <div className="et-field-icon et-field-icon--green">
+                  <FiPhone size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiPhone
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <label className="et-field-label">
+                    Phone Number
+                  </label>
 
                   <input
                     type="text"
@@ -632,7 +1055,7 @@ export default function EditTechnician() {
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="+880 1XXXXXXXXX"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="et-input"
                   />
 
                 </div>
@@ -641,18 +1064,17 @@ export default function EditTechnician() {
 
               {/* PASSWORD */}
 
-              <div>
+              <div className="et-field-row">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  New Password
-                </label>
+                <div className="et-field-icon et-field-icon--purple">
+                  <FiLock size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiLock
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <label className="et-field-label">
+                    New Password
+                  </label>
 
                   <input
                     type="password"
@@ -660,31 +1082,30 @@ export default function EditTechnician() {
                     value={formData.password}
                     onChange={handleChange}
                     placeholder="Leave blank to keep current password"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="et-input"
                   />
 
-                </div>
+                  <p className="et-field-hint">
+                    Only enter a password if you want to change it.
+                  </p>
 
-                <p className="mt-1.5 text-xs text-slate-400">
-                  Only enter a password if you want to change it.
-                </p>
+                </div>
 
               </div>
 
               {/* SPECIALIZATION */}
 
-              <div>
+              <div className="et-field-row">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Specialization
-                </label>
+                <div className="et-field-icon et-field-icon--purple">
+                  <FiTool size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiTool
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <label className="et-field-label">
+                    Specialization
+                  </label>
 
                   <input
                     type="text"
@@ -692,7 +1113,7 @@ export default function EditTechnician() {
                     value={formData.specialization}
                     onChange={handleChange}
                     placeholder="IPS & Solar System"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="et-input"
                   />
 
                 </div>
@@ -701,33 +1122,41 @@ export default function EditTechnician() {
 
               {/* STATUS */}
 
-              <div>
+              <div className="et-field-row">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Account Status
-                </label>
+                <div className="et-field-icon et-field-icon--green">
+                  <FiToggleLeft size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiToggleLeft
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={18}
-                  />
+                  <label className="et-field-label">
+                    Account Status
+                  </label>
 
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  >
-                    <option value="active">
-                      Active
-                    </option>
+                  <div className="et-select-wrap">
 
-                    <option value="inactive">
-                      Inactive
-                    </option>
-                  </select>
+                    <select
+                      name="status"
+                      value={formData.status}
+                      onChange={handleChange}
+                      className="et-select"
+                    >
+                      <option value="active">
+                        Active
+                      </option>
+
+                      <option value="inactive">
+                        Inactive
+                      </option>
+                    </select>
+
+                    <FiChevronDown
+                      size={16}
+                      className="et-select-chevron"
+                    />
+
+                  </div>
 
                 </div>
 
@@ -735,18 +1164,17 @@ export default function EditTechnician() {
 
               {/* ADDRESS */}
 
-              <div className="md:col-span-2">
+              <div className="et-field-row et-field-row--span2">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Address
-                </label>
+                <div className="et-field-icon et-field-icon--amber">
+                  <FiMapPin size={18} />
+                </div>
 
-                <div className="relative">
+                <div className="et-field-body">
 
-                  <FiMapPin
-                    className="absolute left-3 top-3.5 text-slate-400"
-                    size={17}
-                  />
+                  <label className="et-field-label">
+                    Address
+                  </label>
 
                   <textarea
                     name="address"
@@ -754,7 +1182,7 @@ export default function EditTechnician() {
                     onChange={handleChange}
                     rows="4"
                     placeholder="Enter technician address"
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="et-textarea"
                   />
 
                 </div>
@@ -769,28 +1197,27 @@ export default function EditTechnician() {
               FOOTER
           ================================================== */}
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+          <div className="et-footer">
 
             <NavLink
               to={`/admin/technicians/view/${id}`}
-              className="flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="et-btn-cancel"
             >
+              <FiX size={16} />
               Cancel
             </NavLink>
 
             <button
               type="submit"
               disabled={saving}
-              className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition ${
-                saving
-                  ? "cursor-not-allowed bg-slate-400"
-                  : "bg-slate-900 hover:bg-blue-600"
+              className={`et-btn-save ${
+                saving ? "et-btn-save--saving" : ""
               }`}
             >
 
               {saving ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <span className="et-btn-spinner" />
                   Saving...
                 </>
               ) : (

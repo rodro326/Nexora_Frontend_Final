@@ -16,6 +16,20 @@ function getFormattedToday() {
   });
 }
 
+function getAdminUser() {
+  try {
+    const adminUser = localStorage.getItem("admin_user");
+
+    if (adminUser) {
+      return JSON.parse(adminUser);
+    }
+  } catch (error) {
+    console.error("Failed to read admin user:", error);
+  }
+
+  return null;
+}
+
 export default function AdminTopbar({
   pageTitle = "Dashboard Overview",
   pageSubtitle,
@@ -24,11 +38,35 @@ export default function AdminTopbar({
 
   const [collapsed, setCollapsed] = useState(false);
 
-  const subtitle = pageSubtitle || getFormattedToday();
+  const adminUser = getAdminUser();
 
-  // =========================
-  // ADMIN LOGOUT
-  // =========================
+  // Get admin name
+  const adminName =
+    adminUser?.name ||
+    adminUser?.username ||
+    adminUser?.full_name ||
+    adminUser?.fullName ||
+    "Admin User";
+
+  // Get admin email
+  const adminEmail =
+    adminUser?.email ||
+    adminUser?.mail ||
+    "";
+
+  // Get first letter for avatar
+  const avatarLetter = (
+    adminName !== "Admin User"
+      ? adminName
+      : adminEmail || "A"
+  )
+    .charAt(0)
+    .toUpperCase();
+
+  const subtitle =
+    pageSubtitle || getFormattedToday();
+
+  // Logout
   const handleLogout = () => {
     const confirmed = window.confirm(
       "Are you sure you want to logout?"
@@ -38,29 +76,23 @@ export default function AdminTopbar({
       return;
     }
 
-    // Remove all possible authentication data
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("admin_token");
     localStorage.removeItem("admin_user");
 
-    // Remove session storage data too
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("admin_token");
     sessionStorage.removeItem("admin_user");
 
-    // Go to public website homepage after logout
-    navigate("/", { replace: true });
+    navigate("/", {
+      replace: true,
+    });
   };
 
-  // =========================
-  // VIEW PUBLIC WEBSITE
-  // =========================
+  // View website
   const handleViewWebsite = () => {
-    // IMPORTANT:
-    // Do NOT remove admin login here.
-    // Admin should remain logged in to admin panel.
     navigate("/");
   };
 
@@ -88,9 +120,7 @@ export default function AdminTopbar({
         `}
       </style>
 
-      {/* =========================
-          TOP ROW
-      ========================= */}
+      {/* Top row */}
       <div
         style={{
           height: "64px",
@@ -104,11 +134,18 @@ export default function AdminTopbar({
           flexShrink: 0,
         }}
       >
-        {/* Collapse toggle */}
+        {/* Sidebar toggle */}
         <button
-          onClick={() => setCollapsed((prev) => !prev)}
+          type="button"
+          onClick={() =>
+            setCollapsed((prev) => !prev)
+          }
           className="topbar-icon-btn"
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={
+            collapsed
+              ? "Expand sidebar"
+              : "Collapse sidebar"
+          }
           style={{
             padding: "6px",
             borderRadius: "8px",
@@ -140,7 +177,7 @@ export default function AdminTopbar({
           )}
         </button>
 
-        {/* Right side group */}
+        {/* Right side */}
         <div
           style={{
             marginLeft: "auto",
@@ -151,6 +188,7 @@ export default function AdminTopbar({
         >
           {/* Notification */}
           <button
+            type="button"
             className="topbar-icon-btn"
             title="Notifications"
             style={{
@@ -196,10 +234,9 @@ export default function AdminTopbar({
             }}
           />
 
-          {/* =========================
-              VIEW WEBSITE
-          ========================= */}
+          {/* View website */}
           <button
+            type="button"
             onClick={handleViewWebsite}
             className="topbar-website-btn"
             style={{
@@ -214,13 +251,14 @@ export default function AdminTopbar({
               fontSize: "13px",
               fontWeight: 600,
               cursor: "pointer",
-              transition: "background-color 0.15s ease",
+              transition:
+                "background-color 0.15s ease",
             }}
           >
             View Website
           </button>
 
-          {/* Avatar + info */}
+          {/* Admin info */}
           <div
             style={{
               display: "flex",
@@ -229,6 +267,7 @@ export default function AdminTopbar({
               paddingLeft: "12px",
             }}
           >
+            {/* Avatar */}
             <div
               style={{
                 width: "32px",
@@ -244,35 +283,45 @@ export default function AdminTopbar({
                 flexShrink: 0,
               }}
             >
-              A
+              {avatarLetter}
             </div>
 
-            <div style={{ whiteSpace: "nowrap" }}>
+            {/* Name and email */}
+            <div
+              style={{
+                whiteSpace: "nowrap",
+                maxWidth: "220px",
+                overflow: "hidden",
+              }}
+            >
               <div
                 style={{
                   fontSize: "12px",
                   fontWeight: 600,
                   color: "#1e293b",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
-                Admin User
+                {adminName}
               </div>
 
               <div
                 style={{
                   fontSize: "10px",
                   color: "#94a3b8",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
-                Super Admin
+                {adminEmail || "Super Admin"}
               </div>
             </div>
           </div>
 
-          {/* =========================
-              LOGOUT BUTTON
-          ========================= */}
+          {/* Logout */}
           <button
+            type="button"
             onClick={handleLogout}
             className="topbar-logout-btn"
             title="Logout"
@@ -305,9 +354,7 @@ export default function AdminTopbar({
         </div>
       </div>
 
-      {/* =========================
-          PAGE TITLE BAR
-      ========================= */}
+      {/* Page title */}
       <div
         style={{
           backgroundColor: "#ffffff",
@@ -349,9 +396,7 @@ export default function AdminTopbar({
             alignItems: "center",
             gap: "12px",
           }}
-        >
-          {/* Actions slot */}
-        </div>
+        />
       </div>
     </div>
   );

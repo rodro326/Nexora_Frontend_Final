@@ -3,9 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import ConfirmModal from "../common/ConfirmModal";
 
 import {
-  FiSearch,
   FiShoppingCart,
-  FiBell,
   FiMenu,
   FiX,
   FiLogIn,
@@ -29,12 +27,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
-
-  // =====================================================
-  // LOAD USER
-  // =====================================================
 
   useEffect(() => {
     const loadUser = () => {
@@ -62,10 +55,6 @@ export default function Navbar() {
       window.removeEventListener("logout", loadUser);
     };
   }, []);
-
-  // =====================================================
-  // CART COUNT
-  // =====================================================
 
   useEffect(() => {
     const updateCartCount = () => {
@@ -107,20 +96,14 @@ export default function Navbar() {
     };
   }, []);
 
-  // =====================================================
-  // LOGOUT
-  // =====================================================
-
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("authToken");
 
     setUser(null);
-
     setShowLogoutModal(false);
     setMenuOpen(false);
-    setSearchOpen(false);
 
     window.dispatchEvent(new Event("logout"));
 
@@ -129,25 +112,16 @@ export default function Navbar() {
     });
   };
 
-  // =====================================================
-  // CART
-  // =====================================================
-
   const handleCartClick = () => {
     setMenuOpen(false);
     navigate("/cart");
   };
-
-  // =====================================================
-  // MY ORDERS
-  // =====================================================
 
   const handleMyOrdersClick = () => {
     setMenuOpen(false);
 
     const token = localStorage.getItem("token");
 
-    // User is NOT logged in
     if (!token) {
       navigate("/login", {
         state: {
@@ -158,26 +132,17 @@ export default function Navbar() {
       return;
     }
 
-    // User is logged in
     navigate("/my-orders");
   };
-
-  // =====================================================
-  // RETURN
-  // =====================================================
 
   return (
     <>
       <div className="pw-nav-outer">
         <header className="pw-nav-header">
-          {/* ================================================= */}
-          {/* MAIN NAVBAR */}
-          {/* ================================================= */}
 
           <div className="pw-nav-bar">
-            {/* ================================================= */}
+
             {/* LOGO */}
-            {/* ================================================= */}
 
             <NavLink to="/" className="pw-nav-logo">
               <div className="pw-nav-logo-icon">
@@ -185,14 +150,17 @@ export default function Navbar() {
               </div>
 
               <div>
-                <h1 className="pw-nav-logo-title">Molla IPS</h1>
-                <p className="pw-nav-logo-subtitle">&amp; Solar House</p>
+                <h1 className="pw-nav-logo-title">
+                  Molla IPS
+                </h1>
+
+                <p className="pw-nav-logo-subtitle">
+                  &amp; Solar House
+                </p>
               </div>
             </NavLink>
 
-            {/* ================================================= */}
             {/* DESKTOP NAVIGATION */}
-            {/* ================================================= */}
 
             <nav className="pw-nav-links">
               {navLinks.map((item) => (
@@ -200,7 +168,10 @@ export default function Navbar() {
                   key={item.name}
                   to={item.path}
                   className={({ isActive }) =>
-                    "pw-nav-link" + (isActive ? " pw-nav-link-active" : "")
+                    "pw-nav-link" +
+                    (isActive
+                      ? " pw-nav-link-active"
+                      : "")
                   }
                 >
                   {item.name}
@@ -208,36 +179,9 @@ export default function Navbar() {
               ))}
             </nav>
 
-            {/* ================================================= */}
             {/* DESKTOP RIGHT SIDE */}
-            {/* ================================================= */}
 
             <div className="pw-nav-right">
-              {/* SEARCH */}
-
-              <div className="pw-search-group">
-                <div
-                  className={
-                    "pw-search-box" + (searchOpen ? " pw-search-box-open" : "")
-                  }
-                >
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    className="pw-search-input"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen((prev) => !prev)}
-                  className={
-                    "pw-icon-btn" + (searchOpen ? " pw-icon-btn-active" : "")
-                  }
-                >
-                  {searchOpen ? <FiX size={19} /> : <FiSearch size={19} />}
-                </button>
-              </div>
 
               {/* CART */}
 
@@ -256,24 +200,11 @@ export default function Navbar() {
                 )}
               </button>
 
-              {/* NOTIFICATION */}
-
-              <button
-                type="button"
-                className="pw-icon-btn pw-icon-btn-relative"
-                aria-label="Notifications"
-              >
-                <FiBell size={21} />
-                <span className="pw-dot"></span>
-              </button>
-
               {/* DIVIDER */}
 
               <div className="pw-divider"></div>
 
-              {/* ================================================= */}
               {/* MY ORDERS */}
-              {/* ================================================= */}
 
               <button
                 type="button"
@@ -283,20 +214,23 @@ export default function Navbar() {
                 <span className="pw-orders-icon">
                   <FiPackage size={16} />
                 </span>
+
                 <span>My Orders</span>
               </button>
 
-              {/* ================================================= */}
               {/* USER / LOGIN */}
-              {/* ================================================= */}
 
               {user ? (
                 <>
-                  <span className="pw-user-name">Hi, {user.name}</span>
+                  <span className="pw-user-name">
+                    Hi, {user.name}
+                  </span>
 
                   <button
                     type="button"
-                    onClick={() => setShowLogoutModal(true)}
+                    onClick={() =>
+                      setShowLogoutModal(true)
+                    }
                     className="pw-logout-btn"
                   >
                     Logout
@@ -304,12 +238,18 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
-                  <NavLink to="/login" className="pw-login-link">
+                  <NavLink
+                    to="/login"
+                    className="pw-login-link"
+                  >
                     <FiLogIn size={17} />
                     Login
                   </NavLink>
 
-                  <NavLink to="/register" className="pw-register-btn">
+                  <NavLink
+                    to="/register"
+                    className="pw-register-btn"
+                  >
                     <FiUserPlus size={17} />
                     Register
                   </NavLink>
@@ -317,13 +257,13 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ================================================= */}
             {/* MOBILE MENU BUTTON */}
-            {/* ================================================= */}
 
             <button
               type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={() =>
+                setMenuOpen((prev) => !prev)
+              }
               className="pw-mobile-toggle"
               aria-label="Open Menu"
             >
@@ -331,23 +271,12 @@ export default function Navbar() {
             </button>
           </div>
 
-          {/* ================================================= */}
           {/* MOBILE MENU */}
-          {/* ================================================= */}
 
           {menuOpen && (
             <div className="pw-mobile-menu">
-              <div className="pw-mobile-menu-inner">
-                {/* MOBILE SEARCH */}
 
-                <div className="pw-mobile-search">
-                  <FiSearch size={18} className="pw-mobile-search-icon" />
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    className="pw-mobile-search-input"
-                  />
-                </div>
+              <div className="pw-mobile-menu-inner">
 
                 {/* NAV LINKS */}
 
@@ -355,10 +284,14 @@ export default function Navbar() {
                   <NavLink
                     key={item.name}
                     to={item.path}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={() =>
+                      setMenuOpen(false)
+                    }
                     className={({ isActive }) =>
                       "pw-mobile-link" +
-                      (isActive ? " pw-mobile-link-active" : "")
+                      (isActive
+                        ? " pw-mobile-link-active"
+                        : "")
                     }
                   >
                     {item.name}
@@ -375,10 +308,14 @@ export default function Navbar() {
                   className="pw-mobile-cart-btn"
                 >
                   <FiShoppingCart size={18} />
+
                   Shopping Cart
+
                   {cartCount > 0 && (
                     <span className="pw-badge pw-badge-inline">
-                      {cartCount > 99 ? "99+" : cartCount}
+                      {cartCount > 99
+                        ? "99+"
+                        : cartCount}
                     </span>
                   )}
                 </button>
@@ -393,6 +330,7 @@ export default function Navbar() {
                   <span className="pw-orders-icon pw-orders-icon-lg">
                     <FiPackage size={18} />
                   </span>
+
                   <span>My Orders</span>
                 </button>
 
@@ -402,7 +340,9 @@ export default function Navbar() {
                   <>
                     <NavLink
                       to="/login"
-                      onClick={() => setMenuOpen(false)}
+                      onClick={() =>
+                        setMenuOpen(false)
+                      }
                       className="pw-mobile-login-btn"
                     >
                       <FiLogIn size={17} />
@@ -411,7 +351,9 @@ export default function Navbar() {
 
                     <NavLink
                       to="/register"
-                      onClick={() => setMenuOpen(false)}
+                      onClick={() =>
+                        setMenuOpen(false)
+                      }
                       className="pw-mobile-register-btn"
                     >
                       <FiUserPlus size={17} />
@@ -424,7 +366,9 @@ export default function Navbar() {
 
                 {user && (
                   <>
-                    <div className="pw-mobile-user">Hi, {user.name}</div>
+                    <div className="pw-mobile-user">
+                      Hi, {user.name}
+                    </div>
 
                     <button
                       type="button"
@@ -444,22 +388,16 @@ export default function Navbar() {
         </header>
       </div>
 
-      {/* Spacer so page content doesn't sit under the fixed navbar */}
       <div className="pw-nav-spacer"></div>
-
-      {/* =====================================================
-          LOGOUT CONFIRM MODAL
-      ====================================================== */}
 
       <ConfirmModal
         open={showLogoutModal}
-        onClose={() => setShowLogoutModal(false)}
+        onClose={() =>
+          setShowLogoutModal(false)
+        }
         onConfirm={handleLogout}
       />
 
-      {/* =========================================================
-         RAW CSS (scoped with pw- prefix)
-      ========================================================= */}
       <style>{`
         .pw-nav-outer {
           position: fixed;
@@ -470,10 +408,14 @@ export default function Navbar() {
           background: #ffffff;
           border-bottom: 1px solid #eef1f5;
           padding: 14px 22px;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          font-family: -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
           box-sizing: border-box;
         }
-        .pw-nav-outer *, .pw-nav-outer *::before, .pw-nav-outer *::after {
+
+        .pw-nav-outer *,
+        .pw-nav-outer *::before,
+        .pw-nav-outer *::after {
           box-sizing: border-box;
         }
 
@@ -495,7 +437,6 @@ export default function Navbar() {
           background: #ffffff;
         }
 
-        /* ---------- LOGO ---------- */
         .pw-nav-logo {
           display: flex;
           align-items: center;
@@ -503,6 +444,7 @@ export default function Navbar() {
           text-decoration: none;
           flex-shrink: 0;
         }
+
         .pw-nav-logo-icon {
           width: 46px;
           height: 46px;
@@ -515,6 +457,7 @@ export default function Navbar() {
           color: #ffffff;
           box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
         }
+
         .pw-nav-logo-title {
           margin: 0;
           font-size: 17px;
@@ -523,6 +466,7 @@ export default function Navbar() {
           color: #0f172a;
           white-space: nowrap;
         }
+
         .pw-nav-logo-subtitle {
           margin: 4px 0 0;
           font-size: 11px;
@@ -530,12 +474,12 @@ export default function Navbar() {
           white-space: nowrap;
         }
 
-        /* ---------- NAV LINKS ---------- */
         .pw-nav-links {
           display: none;
           align-items: center;
           gap: 36px;
         }
+
         .pw-nav-link {
           font-size: 15px;
           font-weight: 500;
@@ -543,59 +487,25 @@ export default function Navbar() {
           text-decoration: none;
           padding-bottom: 4px;
           border-bottom: 2px solid transparent;
-          transition: color 0.2s ease, border-color 0.2s ease;
+          transition:
+            color 0.2s ease,
+            border-color 0.2s ease;
           white-space: nowrap;
         }
+
         .pw-nav-link:hover {
           color: #2563eb;
         }
+
         .pw-nav-link-active {
           color: #2563eb;
           border-bottom-color: #2563eb;
         }
 
-        /* ---------- RIGHT SIDE ---------- */
         .pw-nav-right {
           display: none;
           align-items: center;
           gap: 18px;
-        }
-
-        .pw-search-group {
-          display: flex;
-          align-items: center;
-        }
-        .pw-search-box {
-          display: flex;
-          align-items: center;
-          overflow: hidden;
-          border-radius: 999px;
-          border: 1px solid transparent;
-          width: 0;
-          transition: width 0.3s ease, border-color 0.3s ease, background 0.3s ease, padding 0.3s ease;
-        }
-        .pw-search-box-open {
-          width: 220px;
-          border-color: #e5e7eb;
-          background: #f9fafb;
-          padding: 0 16px;
-        }
-        .pw-search-input {
-          height: 40px;
-          width: 100%;
-          background: transparent;
-          border: none;
-          outline: none;
-          font-size: 14px;
-          color: #374151;
-          opacity: 0;
-          transition: opacity 0.2s ease;
-        }
-        .pw-search-box-open .pw-search-input {
-          opacity: 1;
-        }
-        .pw-search-input::placeholder {
-          color: #9ca3af;
         }
 
         .pw-icon-btn {
@@ -611,19 +521,14 @@ export default function Navbar() {
           background: transparent;
           color: #4b5563;
           cursor: pointer;
-          transition: background 0.2s ease, color 0.2s ease;
+          transition:
+            background 0.2s ease,
+            color 0.2s ease;
         }
+
         .pw-icon-btn:hover {
           background: #f3f4f6;
           color: #2563eb;
-        }
-        .pw-icon-btn-active {
-          background: #2563eb;
-          color: #ffffff;
-        }
-        .pw-icon-btn-active:hover {
-          background: #2563eb;
-          color: #ffffff;
         }
 
         .pw-badge {
@@ -642,16 +547,6 @@ export default function Navbar() {
           font-weight: 700;
           color: #ffffff;
         }
-        .pw-dot {
-          position: absolute;
-          top: 6px;
-          right: 6px;
-          width: 10px;
-          height: 10px;
-          border-radius: 999px;
-          background: #ef4444;
-          box-shadow: 0 0 0 2px #ffffff;
-        }
 
         .pw-divider {
           width: 1px;
@@ -666,7 +561,11 @@ export default function Navbar() {
           cursor: pointer;
           border-radius: 12px;
           border: 1px solid #bfdbfe;
-          background: linear-gradient(to right, #eff6ff, #eef2ff);
+          background: linear-gradient(
+            to right,
+            #eff6ff,
+            #eef2ff
+          );
           padding: 10px 16px;
           font-size: 14px;
           font-weight: 700;
@@ -674,12 +573,18 @@ export default function Navbar() {
           box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
           transition: all 0.2s ease;
         }
+
         .pw-orders-btn:hover {
           border-color: #93c5fd;
-          background: linear-gradient(to right, #dbeafe, #e0e7ff);
+          background: linear-gradient(
+            to right,
+            #dbeafe,
+            #e0e7ff
+          );
           box-shadow: 0 6px 14px rgba(37, 99, 235, 0.15);
           transform: translateY(-1px);
         }
+
         .pw-orders-icon {
           width: 28px;
           height: 28px;
@@ -690,8 +595,8 @@ export default function Navbar() {
           border-radius: 8px;
           background: #2563eb;
           color: #ffffff;
-          transition: background 0.2s ease;
         }
+
         .pw-orders-btn:hover .pw-orders-icon {
           background: #4f46e5;
         }
@@ -702,6 +607,7 @@ export default function Navbar() {
           color: #374151;
           white-space: nowrap;
         }
+
         .pw-logout-btn {
           cursor: pointer;
           border: none;
@@ -713,6 +619,7 @@ export default function Navbar() {
           color: #ffffff;
           transition: background 0.2s ease;
         }
+
         .pw-logout-btn:hover {
           background: #dc2626;
         }
@@ -728,15 +635,21 @@ export default function Navbar() {
           white-space: nowrap;
           transition: color 0.2s ease;
         }
+
         .pw-login-link:hover {
           color: #2563eb;
         }
+
         .pw-register-btn {
           display: flex;
           align-items: center;
           gap: 8px;
           border-radius: 12px;
-          background: linear-gradient(to right, #2563eb, #4f46e5);
+          background: linear-gradient(
+            to right,
+            #2563eb,
+            #4f46e5
+          );
           padding: 10px 24px;
           font-size: 15px;
           font-weight: 600;
@@ -746,11 +659,15 @@ export default function Navbar() {
           box-shadow: 0 8px 18px rgba(59, 130, 246, 0.25);
           transition: background 0.2s ease;
         }
+
         .pw-register-btn:hover {
-          background: linear-gradient(to right, #1d4ed8, #4338ca);
+          background: linear-gradient(
+            to right,
+            #1d4ed8,
+            #4338ca
+          );
         }
 
-        /* ---------- MOBILE TOGGLE ---------- */
         .pw-mobile-toggle {
           display: flex;
           width: 40px;
@@ -765,11 +682,11 @@ export default function Navbar() {
           font-size: 22px;
           cursor: pointer;
         }
+
         .pw-mobile-toggle:hover {
           background: #f3f4f6;
         }
 
-        /* ---------- MOBILE MENU ---------- */
         .pw-mobile-menu {
           margin-top: 10px;
           max-width: 1680px;
@@ -780,36 +697,13 @@ export default function Navbar() {
           border-top: 1px solid #eef1f5;
           overflow: hidden;
         }
+
         .pw-mobile-menu-inner {
           display: flex;
           flex-direction: column;
           padding: 20px;
         }
-        .pw-mobile-search {
-          margin-bottom: 16px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          border-radius: 12px;
-          border: 1px solid #e5e7eb;
-          background: #f9fafb;
-          padding: 12px 16px;
-        }
-        .pw-mobile-search-icon {
-          color: #9ca3af;
-          flex-shrink: 0;
-        }
-        .pw-mobile-search-input {
-          width: 100%;
-          background: transparent;
-          border: none;
-          outline: none;
-          font-size: 14px;
-          color: #374151;
-        }
-        .pw-mobile-search-input::placeholder {
-          color: #9ca3af;
-        }
+
         .pw-mobile-link {
           border-radius: 10px;
           padding: 12px 16px;
@@ -818,18 +712,22 @@ export default function Navbar() {
           color: #374151;
           text-decoration: none;
         }
+
         .pw-mobile-link:hover {
           background: #f3f4f6;
         }
+
         .pw-mobile-link-active {
           background: #eff6ff;
           color: #2563eb;
         }
+
         .pw-mobile-hr {
           margin: 16px 0;
           border: none;
           border-top: 1px solid #e5e7eb;
         }
+
         .pw-mobile-cart-btn {
           position: relative;
           display: flex;
@@ -845,13 +743,16 @@ export default function Navbar() {
           font-weight: 600;
           color: #374151;
         }
+
         .pw-mobile-cart-btn:hover {
           background: #eff6ff;
           color: #2563eb;
         }
+
         .pw-badge-inline {
           position: static;
         }
+
         .pw-mobile-orders-btn {
           margin-top: 12px;
           display: flex;
@@ -861,20 +762,31 @@ export default function Navbar() {
           cursor: pointer;
           border-radius: 12px;
           border: 1px solid #bfdbfe;
-          background: linear-gradient(to right, #eff6ff, #eef2ff);
+          background: linear-gradient(
+            to right,
+            #eff6ff,
+            #eef2ff
+          );
           padding: 12px 16px;
           font-size: 15px;
           font-weight: 700;
           color: #1d4ed8;
         }
+
         .pw-mobile-orders-btn:hover {
           border-color: #93c5fd;
-          background: linear-gradient(to right, #dbeafe, #e0e7ff);
+          background: linear-gradient(
+            to right,
+            #dbeafe,
+            #e0e7ff
+          );
         }
+
         .pw-orders-icon-lg {
           width: 32px;
           height: 32px;
         }
+
         .pw-mobile-login-btn {
           margin-top: 12px;
           display: flex;
@@ -889,9 +801,11 @@ export default function Navbar() {
           color: #374151;
           text-decoration: none;
         }
+
         .pw-mobile-login-btn:hover {
           background: #f3f4f6;
         }
+
         .pw-mobile-register-btn {
           margin-top: 12px;
           display: flex;
@@ -899,13 +813,18 @@ export default function Navbar() {
           justify-content: center;
           gap: 8px;
           border-radius: 12px;
-          background: linear-gradient(to right, #2563eb, #4f46e5);
+          background: linear-gradient(
+            to right,
+            #2563eb,
+            #4f46e5
+          );
           padding: 12px 16px;
           font-size: 15px;
           font-weight: 600;
           color: #ffffff;
           text-decoration: none;
         }
+
         .pw-mobile-user {
           margin-top: 16px;
           border-radius: 12px;
@@ -916,6 +835,7 @@ export default function Navbar() {
           font-weight: 600;
           color: #374151;
         }
+
         .pw-mobile-logout-btn {
           margin-top: 12px;
           cursor: pointer;
@@ -927,16 +847,27 @@ export default function Navbar() {
           font-weight: 600;
           color: #ffffff;
         }
+
         .pw-mobile-logout-btn:hover {
           background: #dc2626;
         }
 
-        /* ---------- RESPONSIVE ---------- */
         @media (min-width: 1024px) {
-          .pw-nav-links { display: flex; }
-          .pw-nav-right { display: flex; }
-          .pw-mobile-toggle { display: none; }
-          .pw-mobile-menu { display: none; }
+          .pw-nav-links {
+            display: flex;
+          }
+
+          .pw-nav-right {
+            display: flex;
+          }
+
+          .pw-mobile-toggle {
+            display: none;
+          }
+
+          .pw-mobile-menu {
+            display: none;
+          }
         }
       `}</style>
     </>

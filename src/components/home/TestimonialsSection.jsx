@@ -1,25 +1,5 @@
+import { useEffect, useState } from "react";
 import { Star, Quote } from "lucide-react";
-
-const reviews = [
-  {
-    rating: 5,
-    text: "Excellent quality IPS! The installation was professional and quick. My family never faces power issues anymore.",
-    name: "Mohammed Hasan",
-    location: "Dhaka",
-  },
-  {
-    rating: 5,
-    text: "Best solar panel I have ever bought. Already saving 4,000 BDT monthly on electricity bills. Highly recommended!",
-    name: "Farida Khanam",
-    location: "Chittagong",
-  },
-  {
-    rating: 4,
-    text: "The AI recommendation tool is brilliant. It perfectly calculated my power needs and suggested the right package.",
-    name: "Arif Rahman",
-    location: "Sylhet",
-  },
-];
 
 function initialsOf(name) {
   return name
@@ -30,9 +10,30 @@ function initialsOf(name) {
 }
 
 export default function CustomerReviews() {
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/reviews")
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          setReviews(data.reviews);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load reviews:", error);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  const visibleReviews = showAll ? reviews : reviews.slice(0, 3);
+
   return (
     <section className="reviews-section">
-      {/* Raw CSS — replaces the old inline style={{}} attributes, with responsive breakpoints */}
       <style>{`
         .reviews-section {
           background-color: #f8fafc;
@@ -137,7 +138,39 @@ export default function CustomerReviews() {
           color: #94a3b8;
         }
 
-        /* Tablets / small laptops */
+        .reviews-loading {
+          color: #64748b;
+          font-size: 16px;
+          padding: 20px 0;
+        }
+
+        .reviews-empty {
+          color: #64748b;
+          font-size: 16px;
+          padding: 20px 0;
+        }
+
+        .reviews-button-wrapper {
+          margin-top: 32px;
+          text-align: center;
+        }
+
+        .reviews-button {
+          border: none;
+          background-color: #2563eb;
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 600;
+          padding: 12px 24px;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: background-color 0.2s ease;
+        }
+
+        .reviews-button:hover {
+          background-color: #1d4ed8;
+        }
+
         @media (max-width: 1024px) {
           .reviews-container {
             padding-left: 40px;
@@ -150,7 +183,6 @@ export default function CustomerReviews() {
           }
         }
 
-        /* Tablets / large phones */
         @media (max-width: 768px) {
           .reviews-container {
             padding-top: 40px;
@@ -178,7 +210,6 @@ export default function CustomerReviews() {
           }
         }
 
-        /* Mobile phones */
         @media (max-width: 480px) {
           .reviews-container {
             padding-left: 16px;
@@ -196,43 +227,90 @@ export default function CustomerReviews() {
           .review-text {
             font-size: 15px;
           }
+
+          .reviews-button {
+            width: 100%;
+          }
         }
       `}</style>
 
       <div className="reviews-container">
         <h2 className="reviews-title">Customer Reviews</h2>
-        <p className="reviews-subtitle">What our customers say about us</p>
 
-        <div className="reviews-grid">
-          {reviews.map(({ rating, text, name, location }) => (
-            <div key={name} className="review-card">
-              <div className="review-stars">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className="review-star"
-                    style={{
-                      color: i < rating ? "#f59e0b" : "#cbd5e1",
-                      fill: i < rating ? "#f59e0b" : "none",
-                    }}
-                  />
-                ))}
-              </div>
+        <p className="reviews-subtitle">
+          What our customers say about us
+        </p>
 
-              <Quote className="review-quote-icon" />
+        {loading ? (
+          <div className="reviews-loading">
+            Loading reviews...
+          </div>
+        ) : reviews.length === 0 ? (
+          <div className="reviews-empty">
+            No reviews yet.
+          </div>
+        ) : (
+          <>
+            <div className="reviews-grid">
+              {visibleReviews.map((review) => (
+                <div key={review.id} className="review-card">
+                  <div className="review-stars">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className="review-star"
+                        style={{
+                          color:
+                            i < review.rating
+                              ? "#f59e0b"
+                              : "#cbd5e1",
+                          fill:
+                            i < review.rating
+                              ? "#f59e0b"
+                              : "none",
+                        }}
+                      />
+                    ))}
+                  </div>
 
-              <p className="review-text">{text}</p>
+                  <Quote className="review-quote-icon" />
 
-              <div className="review-author">
-                <div className="review-avatar">{initialsOf(name)}</div>
-                <div>
-                  <div className="review-name">{name}</div>
-                  <div className="review-location">{location}</div>
+                  <p className="review-text">
+                    {review.comment}
+                  </p>
+
+                  <div className="review-author">
+                    <div className="review-avatar">
+                      {initialsOf(review.name)}
+                    </div>
+
+                    <div>
+                      <div className="review-name">
+                        {review.name}
+                      </div>
+
+                      <div className="review-location">
+                        {review.product_name || "Customer"}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
+
+            {reviews.length > 3 && (
+              <div className="reviews-button-wrapper">
+                <button
+                  type="button"
+                  className="reviews-button"
+                  onClick={() => setShowAll((prev) => !prev)}
+                >
+                  {showAll ? "Show Less" : "View All Reviews"}
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

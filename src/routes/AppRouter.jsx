@@ -56,7 +56,8 @@ import Invoice from "../pages/invoice/Invoice";
 import Register from "../pages/auth/Register";
 import Login from "../pages/auth/Login";
 import VerifyOtp from "../pages/auth/VerifyOtp";
-
+import ForgotPassword from "../pages/auth/ForgotPassword";
+import ResetPassword from "../pages/auth/ResetPassword";
 // =====================================================
 // ADMIN
 // =====================================================
@@ -135,7 +136,7 @@ import ServiceRequestList from "../pages/admin/service/ServiceRequestList";
 // =====================================================
 
 import TechnicianDashboard from "../pages/technician/TechnicianDashboard";
-import MyAssignments from "../pages/technician/assignments/MyAssignments";
+import MyAssignmentView from "../pages/technician/assignments/MyAssignmentView";
 
 // =====================================================
 // STORAGE HELPER
@@ -218,10 +219,20 @@ function ProtectedRoute({ role }) {
     const technicianUser =
       getStoredJson("technician_user");
 
-    if (
-      !technicianToken ||
-      !technicianUser
-    ) {
+    // -------------------------------------------------
+    // TECHNICIAN LOGIN CHECK
+    // -------------------------------------------------
+    //
+    // Technician authentication depends on the token
+    // and stored technician user.
+    //
+    // Do NOT check technicianUser.role here because
+    // the backend Technician model may not contain
+    // a role field.
+    //
+    // -------------------------------------------------
+
+    if (!technicianToken || !technicianUser) {
       return (
         <Navigate
           to="/login"
@@ -233,27 +244,9 @@ function ProtectedRoute({ role }) {
       );
     }
 
-    if (
-      technicianUser.role !== "technician"
-    ) {
-      localStorage.removeItem(
-        "technician_token"
-      );
-
-      localStorage.removeItem(
-        "technician_user"
-      );
-
-      return (
-        <Navigate
-          to="/login"
-          replace
-          state={{
-            from: location.pathname,
-          }}
-        />
-      );
-    }
+    // -------------------------------------------------
+    // AUTHENTICATED TECHNICIAN
+    // -------------------------------------------------
 
     return <Outlet />;
   }
@@ -269,10 +262,7 @@ function ProtectedRoute({ role }) {
     const customerUser =
       getStoredJson("user");
 
-    if (
-      !customerToken ||
-      !customerUser
-    ) {
+    if (!customerToken || !customerUser) {
       return (
         <Navigate
           to="/login"
@@ -304,6 +294,10 @@ function ProtectedRoute({ role }) {
 
     return <Outlet />;
   }
+
+  // ===================================================
+  // UNKNOWN ROLE
+  // ===================================================
 
   return (
     <Navigate
@@ -420,7 +414,7 @@ function AppRouter() {
         />
 
         {/* =================================================
-            CART / CHECKOUT / PAYMENT
+            CART
         ================================================== */}
 
         <Route
@@ -428,10 +422,18 @@ function AppRouter() {
           element={<Cart />}
         />
 
+        {/* =================================================
+            CHECKOUT
+        ================================================== */}
+
         <Route
           path="/checkout"
           element={<Checkout />}
         />
+
+        {/* =================================================
+            PAYMENT
+        ================================================== */}
 
         <Route
           path="/payment"
@@ -448,10 +450,18 @@ function AppRouter() {
           element={<CODPayment />}
         />
 
+        {/* =================================================
+            REFUND POLICY
+        ================================================== */}
+
         <Route
           path="/refund-policy"
           element={<RefundPolicy />}
         />
+
+        {/* =================================================
+            ORDER SUCCESS
+        ================================================== */}
 
         <Route
           path="/order-success"
@@ -520,7 +530,14 @@ function AppRouter() {
           path="/verify-otp"
           element={<VerifyOtp />}
         />
-
+<Route
+  path="/forgot-password"
+  element={<ForgotPassword />}
+/>
+<Route
+  path="/reset-password"
+  element={<ResetPassword />}
+/>
         {/* =================================================
             ADMIN PANEL
         ================================================== */}
@@ -585,7 +602,7 @@ function AppRouter() {
             />
 
             {/* =================================================
-                OPTIONAL COMBINED ROUTE
+                PAYMENTS + REFUNDS
             ================================================== */}
 
             <Route
@@ -761,6 +778,10 @@ function AppRouter() {
           }
         >
 
+          {/* =================================================
+              TECHNICIAN DASHBOARD
+          ================================================== */}
+
           <Route
             path="/technician/dashboard"
             element={
@@ -768,12 +789,31 @@ function AppRouter() {
             }
           />
 
+          {/* =================================================
+              MY ASSIGNMENTS
+          ================================================= */}
+
           <Route
             path="/technician/assignments"
             element={
-              <MyAssignments />
+              <TechnicianDashboard />
             }
           />
+
+          {/* =================================================
+              MY ASSIGNMENT VIEW
+          ================================================== */}
+
+          <Route
+            path="/technician/assignments/view/:id"
+            element={
+              <MyAssignmentView />
+            }
+          />
+
+          {/* =================================================
+              MY SCHEDULE
+          ================================================== */}
 
           <Route
             path="/technician/schedule"
@@ -782,6 +822,10 @@ function AppRouter() {
             }
           />
 
+          {/* =================================================
+              SERVICE HISTORY
+          ================================================== */}
+
           <Route
             path="/technician/service-history"
             element={
@@ -789,12 +833,20 @@ function AppRouter() {
             }
           />
 
+          {/* =================================================
+              NOTIFICATIONS
+          ================================================== */}
+
           <Route
             path="/technician/notifications"
             element={
               <TechnicianDashboard />
             }
           />
+
+          {/* =================================================
+              PROFILE
+          ================================================== */}
 
           <Route
             path="/technician/profile"

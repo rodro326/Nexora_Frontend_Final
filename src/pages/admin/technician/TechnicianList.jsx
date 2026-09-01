@@ -11,7 +11,643 @@ import {
   FiUserX,
   FiPhone,
   FiMail,
+  FiTrendingUp,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
+
+// Raw CSS for the whole page
+const styles = `
+  .tl-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 16px;
+  }
+  @media (min-width: 640px) {
+    .tl-page { padding: 24px; }
+  }
+  @media (min-width: 1024px) {
+    .tl-page { padding: 32px; }
+  }
+
+  /* Loading */
+  .tl-loading-wrap {
+    display: flex;
+    min-height: 320px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .tl-loading-inner { text-align: center; }
+  .tl-spinner {
+    margin: 0 auto 16px;
+    height: 40px;
+    width: 40px;
+    border-radius: 9999px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2563eb;
+    animation: tl-spin 0.7s linear infinite;
+  }
+  @keyframes tl-spin {
+    to { transform: rotate(360deg); }
+  }
+  .tl-loading-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+  }
+
+  /* Error */
+  .tl-error-wrap {
+    margin: 0 auto;
+    max-width: 42rem;
+    border-radius: 16px;
+    border: 1px solid #fecdd3;
+    background: #ffffff;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  @media (min-width: 640px) {
+    .tl-error-wrap { padding: 40px; }
+  }
+  .tl-error-icon {
+    margin: 0 auto 16px;
+    display: flex;
+    height: 48px;
+    width: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #fff1f2;
+    color: #e11d48;
+  }
+  .tl-error-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .tl-error-text {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #64748b;
+  }
+  .tl-error-btn {
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #0f172a;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .tl-error-btn:hover { background: #2563eb; }
+
+  /* Header */
+  .tl-header {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .tl-header { margin-bottom: 32px; }
+  }
+  @media (min-width: 1024px) {
+    .tl-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+  .tl-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #2563eb;
+  }
+  .tl-title {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+  }
+  @media (min-width: 640px) {
+    .tl-title { font-size: 30px; }
+  }
+  .tl-subtitle {
+    margin-top: 6px;
+    max-width: 42rem;
+    font-size: 14px;
+    line-height: 1.5rem;
+    color: #64748b;
+  }
+  .tl-add-btn {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: #0f172a;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    text-decoration: none;
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  @media (min-width: 640px) {
+    .tl-add-btn { width: auto; }
+  }
+  .tl-add-btn:hover {
+    background: #2563eb;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+
+  /* Summary cards */
+  .tl-summary-grid {
+    margin-bottom: 24px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .tl-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .tl-summary-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .tl-summary-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 20px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .tl-summary-card:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+  .tl-summary-card--span2 { grid-column: span 1; }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .tl-summary-card--span2 { grid-column: span 2; }
+  }
+  .tl-summary-decor {
+    position: absolute;
+    right: -32px;
+    top: -32px;
+    height: 112px;
+    width: 112px;
+    border-radius: 9999px;
+  }
+  .tl-summary-decor--blue { background: #eff6ff; }
+  .tl-summary-decor--green { background: #ecfdf5; }
+  .tl-summary-decor--rose { background: #fff1f2; }
+  .tl-summary-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .tl-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .tl-summary-icon {
+    display: flex;
+    height: 48px;
+    width: 48px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .tl-summary-icon--blue { background: #2563eb; }
+  .tl-summary-icon--green { background: #059669; }
+  .tl-summary-icon--rose { background: #e11d48; }
+  .tl-summary-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .tl-summary-value {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .tl-summary-value--dark { color: #0f172a; }
+  .tl-summary-value--green { color: #059669; }
+  .tl-summary-value--rose { color: #f43f5e; }
+  .tl-summary-trend {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .tl-summary-trend--blue { background: #eff6ff; color: #3b82f6; }
+  .tl-summary-trend--green { background: #ecfdf5; color: #10b981; }
+  .tl-summary-trend--rose { background: #fff1f2; color: #fb7185; }
+
+  /* Table card */
+  .tl-table-card {
+    display: none;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  @media (min-width: 768px) {
+    .tl-table-card { display: block; }
+  }
+  .tl-table-scroll { overflow-x: auto; }
+  .tl-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+  }
+  .tl-table thead {
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .tl-table th {
+    padding: 16px 20px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #64748b;
+  }
+  .tl-table th.tl-th-center { text-align: center; }
+  .tl-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.15s ease;
+  }
+  .tl-table tbody tr:last-child { border-bottom: 0; }
+  .tl-table tbody tr:hover { background: rgba(248, 250, 252, 0.7); }
+  .tl-table td {
+    padding: 16px 20px;
+    vertical-align: middle;
+  }
+  .tl-id-badge {
+    display: inline-flex;
+    border-radius: 8px;
+    background: #f1f5f9;
+    padding: 6px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .tl-tech-cell {
+    display: flex;
+    min-width: 220px;
+    align-items: center;
+    gap: 12px;
+  }
+  .tl-tech-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl-tech-email-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #64748b;
+    min-width: 0;
+  }
+  .tl-tech-email-row span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl-phone-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    font-size: 14px;
+    color: #475569;
+  }
+  .tl-spec-cell {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+  }
+  .tl-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tl-status-badge--active { background: #ecfdf5; color: #047857; }
+  .tl-status-badge--inactive { background: #fff1f2; color: #be123c; }
+  .tl-status-dot {
+    height: 6px;
+    width: 6px;
+    border-radius: 9999px;
+  }
+  .tl-status-dot--active { background: #10b981; }
+  .tl-status-dot--inactive { background: #f43f5e; }
+  .tl-actions-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Empty state */
+  .tl-empty-cell { padding: 64px 20px; text-align: center; }
+  .tl-empty-icon {
+    margin: 0 auto;
+    display: flex;
+    height: 56px;
+    width: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    color: #94a3b8;
+  }
+  .tl-empty-title {
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .tl-empty-text {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+  }
+  .tl-empty-btn {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: #0f172a;
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .tl-empty-btn:hover { background: #2563eb; }
+  .tl-empty-card {
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 48px 20px;
+    text-align: center;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+
+  /* Pagination footer */
+  .tl-pagination {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid #f1f5f9;
+    padding: 16px 20px;
+  }
+  @media (min-width: 640px) {
+    .tl-pagination {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  .tl-pagination-info {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .tl-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tl-page-btn {
+    display: flex;
+    height: 32px;
+    width: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .tl-page-num {
+    display: flex;
+    height: 32px;
+    width: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  /* Action buttons */
+  .tl-action-btn {
+    display: flex;
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .tl-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  .tl-action-btn--view { background: #eff6ff; color: #2563eb; }
+  .tl-action-btn--view:hover { background: #2563eb; color: #ffffff; }
+  .tl-action-btn--edit { background: #fffbeb; color: #d97706; }
+  .tl-action-btn--edit:hover { background: #f59e0b; color: #ffffff; }
+  .tl-action-btn--delete { background: #fff1f2; color: #e11d48; }
+  .tl-action-btn--delete:hover { background: #e11d48; color: #ffffff; }
+
+  /* Avatar */
+  .tl-avatar-img {
+    flex-shrink: 0;
+    border-radius: 9999px;
+    object-fit: cover;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    border: 2px solid #ffffff;
+  }
+  .tl-avatar-fallback {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: linear-gradient(to bottom right, #3b82f6, #4f46e5);
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .tl-avatar--normal { height: 44px; width: 44px; }
+  .tl-avatar--large { height: 64px; width: 64px; }
+
+  /* Mobile cards */
+  .tl-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .tl-mobile-list { display: none; }
+  }
+  .tl-mobile-card {
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 16px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .tl-mobile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tl-mobile-left {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+  }
+  .tl-mobile-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl-mobile-email {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl-mobile-id {
+    margin-top: 8px;
+    display: inline-flex;
+    border-radius: 6px;
+    background: #f1f5f9;
+    padding: 4px 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .tl-mobile-status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .tl-mobile-info {
+    margin-top: 20px;
+    display: grid;
+    gap: 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    padding: 12px;
+  }
+  .tl-mobile-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #475569;
+  }
+  .tl-mobile-info-row span { font-weight: 500; }
+  .tl-mobile-actions {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 16px;
+  }
+  .tl-mobile-action {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tl-mobile-action--view { background: #eff6ff; color: #2563eb; }
+  .tl-mobile-action--view:hover { background: #2563eb; color: #ffffff; }
+  .tl-mobile-action--edit { background: #fffbeb; color: #d97706; }
+  .tl-mobile-action--edit:hover { background: #f59e0b; color: #ffffff; }
+  .tl-mobile-action--delete { background: #fff1f2; color: #e11d48; }
+  .tl-mobile-action--delete:hover { background: #e11d48; color: #ffffff; }
+`;
 
 export default function TechnicianList() {
   const [technicians, setTechnicians] = useState([]);
@@ -116,12 +752,14 @@ export default function TechnicianList() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-        <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="text-center">
-            <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+      <main className="tl-page">
+        <style>{styles}</style>
 
-            <p className="text-sm font-medium text-slate-600">
+        <div className="tl-loading-wrap">
+          <div className="tl-loading-inner">
+            <div className="tl-spinner" />
+
+            <p className="tl-loading-text">
               Loading technicians...
             </p>
           </div>
@@ -136,24 +774,26 @@ export default function TechnicianList() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm sm:p-10">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+      <main className="tl-page">
+        <style>{styles}</style>
+
+        <div className="tl-error-wrap">
+          <div className="tl-error-icon">
             <FiUserX size={22} />
           </div>
 
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2 className="tl-error-title">
             Unable to Load Technicians
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="tl-error-text">
             {error}
           </p>
 
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+            className="tl-error-btn"
           >
             Try Again
           </button>
@@ -183,22 +823,22 @@ export default function TechnicianList() {
 
     const sizeClass =
       size === "large"
-        ? "h-16 w-16"
-        : "h-11 w-11";
+        ? "tl-avatar--large"
+        : "tl-avatar--normal";
 
     if (pictureUrl) {
       return (
         <img
           src={pictureUrl}
           alt={technician.name || "Technician"}
-          className={`${sizeClass} shrink-0 rounded-full object-cover shadow-sm ring-2 ring-white`}
+          className={`tl-avatar-img ${sizeClass}`}
         />
       );
     }
 
     return (
       <div
-        className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 font-bold text-white shadow-sm`}
+        className={`tl-avatar-fallback ${sizeClass}`}
       >
         {technician.name
           ? technician.name.charAt(0).toUpperCase()
@@ -218,26 +858,7 @@ export default function TechnicianList() {
     title,
     variant,
   }) => {
-    const variants = {
-      view: "bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white",
-      edit: "bg-amber-50 text-amber-600 hover:bg-amber-500 hover:text-white",
-      delete: "bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white",
-    };
-
-    const buttonClass = `
-      flex
-      h-9
-      w-9
-      shrink-0
-      items-center
-      justify-center
-      rounded-lg
-      transition-all
-      duration-200
-      hover:-translate-y-0.5
-      hover:shadow-sm
-      ${variants[variant]}
-    `;
+    const buttonClass = `tl-action-btn tl-action-btn--${variant}`;
 
     if (to) {
       return (
@@ -268,31 +889,32 @@ export default function TechnicianList() {
   // =====================================================
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <main className="tl-page">
+      <style>{styles}</style>
 
       {/* =====================================================
           HEADER
       ====================================================== */}
 
-      <div className="mb-6 flex flex-col gap-4 sm:mb-8 lg:flex-row lg:items-end lg:justify-between">
+      <div className="tl-header">
 
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600">
+        <div>
+          <p className="tl-eyebrow">
             Workforce
           </p>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="tl-title">
             Technicians
           </h1>
 
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="tl-subtitle">
             Manage technicians working with Molla IPS & Solar House.
           </p>
         </div>
 
         <NavLink
           to="/admin/technicians/create"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-600 hover:shadow-md sm:w-auto"
+          className="tl-add-btn"
         >
           <FiPlus size={17} />
 
@@ -305,28 +927,36 @@ export default function TechnicianList() {
           SUMMARY CARDS
       ====================================================== */}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="tl-summary-grid">
 
         {/* TOTAL */}
 
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div className="tl-summary-card">
 
-          <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-blue-50" />
+          <div className="tl-summary-decor tl-summary-decor--blue" />
 
-          <div className="relative flex items-center gap-4">
+          <div className="tl-summary-row">
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-              <FiTool size={20} />
+            <div className="tl-summary-left">
+
+              <div className="tl-summary-icon tl-summary-icon--blue">
+                <FiTool size={20} />
+              </div>
+
+              <div>
+                <p className="tl-summary-label">
+                  Total Technicians
+                </p>
+
+                <p className="tl-summary-value tl-summary-value--dark">
+                  {technicians.length}
+                </p>
+              </div>
+
             </div>
 
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">
-                Total Technicians
-              </p>
-
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {technicians.length}
-              </p>
+            <div className="tl-summary-trend tl-summary-trend--blue">
+              <FiTrendingUp size={18} />
             </div>
 
           </div>
@@ -334,24 +964,32 @@ export default function TechnicianList() {
 
         {/* ACTIVE */}
 
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div className="tl-summary-card">
 
-          <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-50" />
+          <div className="tl-summary-decor tl-summary-decor--green" />
 
-          <div className="relative flex items-center gap-4">
+          <div className="tl-summary-row">
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-              <FiUserCheck size={20} />
+            <div className="tl-summary-left">
+
+              <div className="tl-summary-icon tl-summary-icon--green">
+                <FiUserCheck size={20} />
+              </div>
+
+              <div>
+                <p className="tl-summary-label">
+                  Active Technicians
+                </p>
+
+                <p className="tl-summary-value tl-summary-value--green">
+                  {activeTechnicians}
+                </p>
+              </div>
+
             </div>
 
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">
-                Active Technicians
-              </p>
-
-              <p className="mt-1 text-2xl font-bold text-emerald-600">
-                {activeTechnicians}
-              </p>
+            <div className="tl-summary-trend tl-summary-trend--green">
+              <FiTrendingUp size={18} />
             </div>
 
           </div>
@@ -359,24 +997,32 @@ export default function TechnicianList() {
 
         {/* INACTIVE */}
 
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:col-span-2 lg:col-span-1">
+        <div className="tl-summary-card tl-summary-card--span2">
 
-          <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-rose-50" />
+          <div className="tl-summary-decor tl-summary-decor--rose" />
 
-          <div className="relative flex items-center gap-4">
+          <div className="tl-summary-row">
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
-              <FiUserX size={20} />
+            <div className="tl-summary-left">
+
+              <div className="tl-summary-icon tl-summary-icon--rose">
+                <FiUserX size={20} />
+              </div>
+
+              <div>
+                <p className="tl-summary-label">
+                  Inactive Technicians
+                </p>
+
+                <p className="tl-summary-value tl-summary-value--rose">
+                  {inactiveTechnicians}
+                </p>
+              </div>
+
             </div>
 
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">
-                Inactive Technicians
-              </p>
-
-              <p className="mt-1 text-2xl font-bold text-rose-500">
-                {inactiveTechnicians}
-              </p>
+            <div className="tl-summary-trend tl-summary-trend--rose">
+              <FiTrendingUp size={18} />
             </div>
 
           </div>
@@ -388,39 +1034,39 @@ export default function TechnicianList() {
           DESKTOP TABLE
       ====================================================== */}
 
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+      <div className="tl-table-card">
 
-        <div className="overflow-x-auto">
+        <div className="tl-table-scroll">
 
-          <table className="w-full min-w-[900px] border-collapse">
+          <table className="tl-table">
 
             {/* TABLE HEADER */}
 
-            <thead className="border-b border-slate-200 bg-slate-50">
+            <thead>
 
               <tr>
 
-                <th className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <th>
                   ID
                 </th>
 
-                <th className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <th>
                   Technician
                 </th>
 
-                <th className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <th>
                   Phone
                 </th>
 
-                <th className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <th>
                   Specialization
                 </th>
 
-                <th className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <th>
                   Status
                 </th>
 
-                <th className="px-5 py-4 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <th className="tl-th-center">
                   Actions
                 </th>
 
@@ -438,24 +1084,24 @@ export default function TechnicianList() {
 
                   <td
                     colSpan="6"
-                    className="px-5 py-16 text-center"
+                    className="tl-empty-cell"
                   >
 
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                    <div className="tl-empty-icon">
                       <FiTool size={22} />
                     </div>
 
-                    <h3 className="mt-4 text-sm font-bold text-slate-900">
+                    <h3 className="tl-empty-title">
                       No Technicians Found
                     </h3>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="tl-empty-text">
                       Add your first technician to get started.
                     </p>
 
                     <NavLink
                       to="/admin/technicians/create"
-                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-600"
+                      className="tl-empty-btn"
                     >
                       <FiPlus size={14} />
                       Add Technician
@@ -471,14 +1117,13 @@ export default function TechnicianList() {
 
                   <tr
                     key={technician.id}
-                    className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70"
                   >
 
                     {/* ID */}
 
-                    <td className="px-5 py-4 align-middle">
+                    <td>
 
-                      <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-slate-600">
+                      <span className="tl-id-badge">
                         TECH-
                         {String(technician.id).padStart(3, "0")}
                       </span>
@@ -487,26 +1132,25 @@ export default function TechnicianList() {
 
                     {/* TECHNICIAN */}
 
-                    <td className="px-5 py-4 align-middle">
+                    <td>
 
-                      <div className="flex min-w-[220px] items-center gap-3">
+                      <div className="tl-tech-cell">
 
                         <TechnicianAvatar technician={technician} />
 
-                        <div className="min-w-0">
+                        <div style={{ minWidth: 0 }}>
 
-                          <p className="truncate text-sm font-bold text-slate-900">
+                          <p className="tl-tech-name">
                             {technician.name}
                           </p>
 
-                          <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                          <div className="tl-tech-email-row">
 
                             <FiMail
                               size={12}
-                              className="shrink-0"
                             />
 
-                            <span className="truncate">
+                            <span>
                               {technician.email}
                             </span>
 
@@ -520,13 +1164,13 @@ export default function TechnicianList() {
 
                     {/* PHONE */}
 
-                    <td className="px-5 py-4 align-middle">
+                    <td>
 
-                      <div className="flex items-center gap-2 whitespace-nowrap text-sm text-slate-600">
+                      <div className="tl-phone-cell">
 
                         <FiPhone
                           size={14}
-                          className="text-slate-400"
+                          style={{ color: "#94a3b8" }}
                         />
 
                         {technician.phone || "N/A"}
@@ -537,9 +1181,9 @@ export default function TechnicianList() {
 
                     {/* SPECIALIZATION */}
 
-                    <td className="px-5 py-4 align-middle">
+                    <td>
 
-                      <span className="text-sm font-medium text-slate-600">
+                      <span className="tl-spec-cell">
                         {technician.specialization || "N/A"}
                       </span>
 
@@ -547,21 +1191,21 @@ export default function TechnicianList() {
 
                     {/* STATUS */}
 
-                    <td className="px-5 py-4 align-middle">
+                    <td>
 
                       <span
-                        className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                        className={`tl-status-badge ${
                           technician.status === "active"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-rose-50 text-rose-700"
+                            ? "tl-status-badge--active"
+                            : "tl-status-badge--inactive"
                         }`}
                       >
 
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
+                          className={`tl-status-dot ${
                             technician.status === "active"
-                              ? "bg-emerald-500"
-                              : "bg-rose-500"
+                              ? "tl-status-dot--active"
+                              : "tl-status-dot--inactive"
                           }`}
                         />
 
@@ -575,9 +1219,9 @@ export default function TechnicianList() {
 
                     {/* ACTIONS */}
 
-                    <td className="px-5 py-4 align-middle">
+                    <td>
 
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="tl-actions-cell">
 
                         <ActionButton
                           to={`/admin/technicians/view/${technician.id}`}
@@ -618,27 +1262,64 @@ export default function TechnicianList() {
 
         </div>
 
+        {/* TABLE FOOTER / PAGINATION (static — no server-side pagination in the source data) */}
+
+        {technicians.length > 0 && (
+          <div className="tl-pagination">
+
+            <p className="tl-pagination-info">
+              Showing 1 to {technicians.length} of {technicians.length}{" "}
+              technicians
+            </p>
+
+            <div className="tl-pagination-controls">
+
+              <button
+                type="button"
+                disabled
+                className="tl-page-btn"
+              >
+                <FiChevronLeft size={15} />
+              </button>
+
+              <span className="tl-page-num">
+                1
+              </span>
+
+              <button
+                type="button"
+                disabled
+                className="tl-page-btn"
+              >
+                <FiChevronRight size={15} />
+              </button>
+
+            </div>
+
+          </div>
+        )}
+
       </div>
 
       {/* =====================================================
           MOBILE CARDS
       ====================================================== */}
 
-      <div className="space-y-4 md:hidden">
+      <div className="tl-mobile-list">
 
         {technicians.length === 0 ? (
 
-          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center shadow-sm">
+          <div className="tl-empty-card">
 
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+            <div className="tl-empty-icon">
               <FiTool size={22} />
             </div>
 
-            <h3 className="mt-4 text-sm font-bold text-slate-900">
+            <h3 className="tl-empty-title">
               No Technicians Found
             </h3>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="tl-empty-text">
               Add your first technician to get started.
             </p>
 
@@ -650,31 +1331,31 @@ export default function TechnicianList() {
 
             <div
               key={technician.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="tl-mobile-card"
             >
 
               {/* CARD TOP */}
 
-              <div className="flex items-start justify-between gap-3">
+              <div className="tl-mobile-top">
 
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="tl-mobile-left">
 
                   <TechnicianAvatar
                     technician={technician}
                     size="large"
                   />
 
-                  <div className="min-w-0">
+                  <div style={{ minWidth: 0 }}>
 
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="tl-mobile-name">
                       {technician.name}
                     </p>
 
-                    <p className="mt-1 truncate text-xs text-slate-500">
+                    <p className="tl-mobile-email">
                       {technician.email}
                     </p>
 
-                    <span className="mt-2 inline-flex rounded-md bg-slate-100 px-2 py-1 font-mono text-[10px] font-semibold text-slate-600">
+                    <span className="tl-mobile-id">
                       TECH-
                       {String(technician.id).padStart(3, "0")}
                     </span>
@@ -686,18 +1367,18 @@ export default function TechnicianList() {
                 {/* STATUS */}
 
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10px] font-semibold ${
+                  className={`tl-mobile-status ${
                     technician.status === "active"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-rose-50 text-rose-700"
+                      ? "tl-status-badge--active"
+                      : "tl-status-badge--inactive"
                   }`}
                 >
 
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
+                    className={`tl-status-dot ${
                       technician.status === "active"
-                        ? "bg-emerald-500"
-                        : "bg-rose-500"
+                        ? "tl-status-dot--active"
+                        : "tl-status-dot--inactive"
                     }`}
                   />
 
@@ -711,29 +1392,29 @@ export default function TechnicianList() {
 
               {/* CARD INFO */}
 
-              <div className="mt-5 grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-3">
+              <div className="tl-mobile-info">
 
-                <div className="flex items-center gap-2 text-xs text-slate-600">
+                <div className="tl-mobile-info-row">
 
                   <FiPhone
                     size={14}
-                    className="text-slate-400"
+                    style={{ color: "#94a3b8" }}
                   />
 
-                  <span className="font-medium">
+                  <span>
                     {technician.phone || "No phone number"}
                   </span>
 
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-600">
+                <div className="tl-mobile-info-row">
 
                   <FiTool
                     size={14}
-                    className="text-slate-400"
+                    style={{ color: "#94a3b8" }}
                   />
 
-                  <span className="font-medium">
+                  <span>
                     {technician.specialization || "No specialization"}
                   </span>
 
@@ -743,11 +1424,11 @@ export default function TechnicianList() {
 
               {/* MOBILE ACTIONS */}
 
-              <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
+              <div className="tl-mobile-actions">
 
                 <NavLink
                   to={`/admin/technicians/view/${technician.id}`}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-50 px-3 py-2.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                  className="tl-mobile-action tl-mobile-action--view"
                 >
                   <FiEye size={15} />
                   View
@@ -755,7 +1436,7 @@ export default function TechnicianList() {
 
                 <NavLink
                   to={`/admin/technicians/edit/${technician.id}`}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-600 transition hover:bg-amber-500 hover:text-white"
+                  className="tl-mobile-action tl-mobile-action--edit"
                 >
                   <FiEdit size={15} />
                   Edit
@@ -766,7 +1447,7 @@ export default function TechnicianList() {
                   onClick={() =>
                     handleDelete(technician.id)
                   }
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white"
+                  className="tl-mobile-action tl-mobile-action--delete"
                 >
                   <FiTrash2 size={15} />
                   Delete

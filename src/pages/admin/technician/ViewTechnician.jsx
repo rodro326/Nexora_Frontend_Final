@@ -12,7 +12,411 @@ import {
   FiCalendar,
   FiCheckCircle,
   FiXCircle,
+  FiBriefcase,
 } from "react-icons/fi";
+
+// Raw CSS for the whole page
+const styles = `
+  .vt-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 16px;
+  }
+  @media (min-width: 640px) {
+    .vt-page { padding: 24px; }
+  }
+  @media (min-width: 1024px) {
+    .vt-page { padding: 32px; }
+  }
+
+  .vt-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .vt-back-link:hover { color: #2563eb; }
+  .vt-back-link--top { margin-bottom: 12px; }
+
+  /* Loading */
+  .vt-loading-header { margin-bottom: 24px; }
+  .vt-loading-wrap {
+    display: flex;
+    min-height: 320px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .vt-loading-inner { text-align: center; }
+  .vt-spinner {
+    margin: 0 auto 16px;
+    height: 40px;
+    width: 40px;
+    border-radius: 9999px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2563eb;
+    animation: vt-spin 0.7s linear infinite;
+  }
+  @keyframes vt-spin {
+    to { transform: rotate(360deg); }
+  }
+  .vt-loading-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+  }
+
+  /* Error */
+  .vt-error-box {
+    margin-top: 24px;
+    border-radius: 16px;
+    border: 1px solid #fecdd3;
+    background: #ffffff;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  @media (min-width: 640px) {
+    .vt-error-box { padding: 40px; }
+  }
+  .vt-error-icon {
+    margin: 0 auto 16px;
+    display: flex;
+    height: 48px;
+    width: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #fff1f2;
+    color: #e11d48;
+  }
+  .vt-error-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .vt-error-text {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #64748b;
+  }
+  .vt-error-btn {
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: #0f172a;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .vt-error-btn:hover { background: #2563eb; }
+
+  /* Page header */
+  .vt-page-header { margin-bottom: 24px; }
+  .vt-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #2563eb;
+  }
+  .vt-title {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+  }
+  @media (min-width: 640px) {
+    .vt-title { font-size: 30px; }
+  }
+  .vt-subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.5rem;
+    color: #64748b;
+  }
+
+  /* Profile card */
+  .vt-profile-card {
+    margin-bottom: 24px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .vt-profile-strip {
+    height: 24px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #f8fafc;
+  }
+  .vt-profile-body {
+    padding: 24px 20px;
+  }
+  @media (min-width: 640px) {
+    .vt-profile-body { padding: 28px; }
+  }
+  .vt-profile-row {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  @media (min-width: 640px) {
+    .vt-profile-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  .vt-profile-left {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .vt-profile-left { gap: 20px; }
+  }
+  .vt-avatar {
+    display: flex;
+    height: 80px;
+    width: 80px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  @media (min-width: 640px) {
+    .vt-avatar { height: 96px; width: 96px; }
+  }
+  .vt-avatar img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .vt-avatar-fallback {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  @media (min-width: 640px) {
+    .vt-avatar-fallback { font-size: 30px; }
+  }
+  .vt-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (min-width: 640px) {
+    .vt-name { font-size: 24px; }
+  }
+  .vt-tech-id {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .vt-spec-chip {
+    margin-top: 8px;
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px;
+    background: #eff6ff;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1d4ed8;
+  }
+  .vt-spec-chip span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vt-status-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .vt-status-badge--active { background: #ecfdf5; color: #047857; }
+  .vt-status-badge--inactive { background: #fff1f2; color: #be123c; }
+  .vt-status-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 9999px;
+  }
+  .vt-status-dot--active { background: #10b981; }
+  .vt-status-dot--inactive { background: #f43f5e; }
+
+  /* Info grid */
+  .vt-info-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 1280px) {
+    .vt-info-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .vt-info-card {
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .vt-info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 16px 20px;
+  }
+  @media (min-width: 640px) {
+    .vt-info-card-header { padding: 16px 24px; }
+  }
+  .vt-info-card-icon {
+    display: flex;
+    height: 40px;
+    width: 40px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .vt-info-card-icon--blue { background: #eff6ff; color: #2563eb; }
+  .vt-info-card-icon--purple { background: #faf5ff; color: #9333ea; }
+  .vt-info-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .vt-info-card-subtitle {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .vt-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 20px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .vt-info-row:first-child { border-top: none; }
+  @media (min-width: 640px) {
+    .vt-info-row { padding: 16px 24px; }
+  }
+  .vt-info-icon {
+    display: flex;
+    height: 40px;
+    width: 40px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .vt-info-icon--blue { background: #eff6ff; color: #2563eb; }
+  .vt-info-icon--green { background: #ecfdf5; color: #059669; }
+  .vt-info-icon--amber { background: #fffbeb; color: #d97706; }
+  .vt-info-icon--purple { background: #faf5ff; color: #9333ea; }
+  .vt-info-icon--slate { background: #f1f5f9; color: #475569; }
+  .vt-info-icon--green-status { background: #ecfdf5; color: #059669; }
+  .vt-info-icon--rose-status { background: #fff1f2; color: #e11d48; }
+  .vt-info-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .vt-info-value {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    word-break: break-all;
+  }
+  .vt-info-value--nowrap { word-break: normal; }
+  .vt-info-value--green { color: #059669; }
+  .vt-info-value--rose { color: #e11d48; }
+
+  /* Bottom actions */
+  .vt-bottom-actions {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .vt-bottom-actions {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+  .vt-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .vt-btn-outline:hover { border-color: #cbd5e1; background: #f8fafc; }
+  .vt-btn-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: #0f172a;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .vt-btn-solid:hover { background: #2563eb; }
+`;
 
 export default function ViewTechnician() {
   const { id } = useParams();
@@ -56,22 +460,24 @@ export default function ViewTechnician() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-        <div className="mb-6">
+      <div className="vt-page">
+        <style>{styles}</style>
+
+        <div className="vt-loading-header">
           <NavLink
             to="/admin/technicians"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+            className="vt-back-link"
           >
             <FiArrowLeft size={16} />
             Back to Technicians
           </NavLink>
         </div>
 
-        <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="text-center">
-            <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+        <div className="vt-loading-wrap">
+          <div className="vt-loading-inner">
+            <div className="vt-spinner" />
 
-            <p className="text-sm font-medium text-slate-600">
+            <p className="vt-loading-text">
               Loading technician...
             </p>
           </div>
@@ -86,31 +492,33 @@ export default function ViewTechnician() {
 
   if (error || !technician) {
     return (
-      <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="vt-page">
+        <style>{styles}</style>
+
         <NavLink
           to="/admin/technicians"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+          className="vt-back-link"
         >
           <FiArrowLeft size={16} />
           Back to Technicians
         </NavLink>
 
-        <div className="mt-6 rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm sm:p-10">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+        <div className="vt-error-box">
+          <div className="vt-error-icon">
             <FiXCircle size={22} />
           </div>
 
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2 className="vt-error-title">
             Technician Not Found
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="vt-error-text">
             {error || "The requested technician could not be found."}
           </p>
 
           <NavLink
             to="/admin/technicians"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+            className="vt-error-btn"
           >
             <FiArrowLeft size={15} />
             Back to Technicians
@@ -146,31 +554,32 @@ export default function ViewTechnician() {
     : "Not available";
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="vt-page">
+      <style>{styles}</style>
 
       {/* =====================================================
           PAGE HEADER
       ====================================================== */}
 
-      <div className="mb-6">
+      <div className="vt-page-header">
 
         <NavLink
           to="/admin/technicians"
-          className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+          className="vt-back-link vt-back-link--top"
         >
           <FiArrowLeft size={16} />
           Back to Technicians
         </NavLink>
 
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600">
+        <p className="vt-eyebrow">
           Workforce
         </p>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="vt-title">
           Technician Details
         </h1>
 
-        <p className="mt-1.5 text-sm leading-6 text-slate-500">
+        <p className="vt-subtitle">
           View technician account and professional information.
         </p>
 
@@ -180,34 +589,33 @@ export default function ViewTechnician() {
           PROFILE CARD
       ====================================================== */}
 
-      <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="vt-profile-card">
 
         {/* Clean Small Header */}
 
-        <div className="h-6 border-b border-slate-100 bg-slate-50" />
+        <div className="vt-profile-strip" />
 
         {/* PROFILE CONTENT */}
 
-        <div className="px-5 py-6 sm:px-7 sm:py-7">
+        <div className="vt-profile-body">
 
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="vt-profile-row">
 
             {/* LEFT SIDE */}
 
-            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+            <div className="vt-profile-left">
 
               {/* PROFILE PICTURE */}
 
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:h-24 sm:w-24">
+              <div className="vt-avatar">
 
                 {pictureUrl ? (
                   <img
                     src={pictureUrl}
                     alt={technician.name || "Technician"}
-                    className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-blue-600 text-2xl font-bold text-white sm:text-3xl">
+                  <div className="vt-avatar-fallback">
                     {technician.name
                       ? technician.name.charAt(0).toUpperCase()
                       : "T"}
@@ -218,22 +626,22 @@ export default function ViewTechnician() {
 
               {/* NAME */}
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <h2 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
+                <h2 className="vt-name">
                   {technician.name}
                 </h2>
 
-                <p className="mt-1 text-sm font-medium text-slate-500">
+                <p className="vt-tech-id">
                   TECH-
                   {String(technician.id).padStart(3, "0")}
                 </p>
 
                 {technician.specialization && (
-                  <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                  <p className="vt-spec-chip">
                     <FiTool size={12} />
 
-                    <span className="truncate">
+                    <span>
                       {technician.specialization}
                     </span>
                   </p>
@@ -245,21 +653,21 @@ export default function ViewTechnician() {
 
             {/* STATUS */}
 
-            <div className="shrink-0">
+            <div>
 
               <span
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${
+                className={`vt-status-badge ${
                   isActive
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-rose-50 text-rose-700"
+                    ? "vt-status-badge--active"
+                    : "vt-status-badge--inactive"
                 }`}
               >
 
                 <span
-                  className={`h-2 w-2 rounded-full ${
+                  className={`vt-status-dot ${
                     isActive
-                      ? "bg-emerald-500"
-                      : "bg-rose-500"
+                      ? "vt-status-dot--active"
+                      : "vt-status-dot--inactive"
                   }`}
                 />
 
@@ -279,47 +687,53 @@ export default function ViewTechnician() {
           INFORMATION GRID
       ====================================================== */}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="vt-info-grid">
 
         {/* =====================================================
             CONTACT INFORMATION
         ====================================================== */}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="vt-info-card">
 
           {/* CARD HEADER */}
 
-          <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div className="vt-info-card-header">
 
-            <h3 className="text-base font-bold text-slate-900">
-              Contact Information
-            </h3>
+            <div className="vt-info-card-icon vt-info-card-icon--blue">
+              <FiUser size={18} />
+            </div>
 
-            <p className="mt-1 text-xs text-slate-500">
-              Technician contact details.
-            </p>
+            <div>
+              <h3 className="vt-info-card-title">
+                Contact Information
+              </h3>
+
+              <p className="vt-info-card-subtitle">
+                Technician contact details.
+              </p>
+            </div>
 
           </div>
 
           {/* CARD BODY */}
 
-          <div className="divide-y divide-slate-100">
+          <div>
 
             {/* EMAIL */}
 
-            <div className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <div className="vt-info-row">
 
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <div className="vt-info-icon vt-info-icon--blue">
                 <FiMail size={17} />
               </div>
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="vt-info-label">
                   Email Address
                 </p>
 
-                <p className="mt-1 break-all text-sm font-semibold text-slate-900">
+                <p className="vt-info-value">
                   {technician.email}
                 </p>
 
@@ -329,19 +743,19 @@ export default function ViewTechnician() {
 
             {/* PHONE */}
 
-            <div className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <div className="vt-info-row">
 
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <div className="vt-info-icon vt-info-icon--green">
                 <FiPhone size={17} />
               </div>
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="vt-info-label">
                   Phone Number
                 </p>
 
-                <p className="mt-1 text-sm font-semibold text-slate-900">
+                <p className="vt-info-value vt-info-value--nowrap">
                   {technician.phone || "Not provided"}
                 </p>
 
@@ -351,19 +765,19 @@ export default function ViewTechnician() {
 
             {/* ADDRESS */}
 
-            <div className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <div className="vt-info-row">
 
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <div className="vt-info-icon vt-info-icon--amber">
                 <FiMapPin size={17} />
               </div>
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="vt-info-label">
                   Address
                 </p>
 
-                <p className="mt-1 text-sm font-semibold leading-6 text-slate-900">
+                <p className="vt-info-value vt-info-value--nowrap">
                   {technician.address || "Not provided"}
                 </p>
 
@@ -379,41 +793,47 @@ export default function ViewTechnician() {
             PROFESSIONAL INFORMATION
         ====================================================== */}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="vt-info-card">
 
           {/* CARD HEADER */}
 
-          <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div className="vt-info-card-header">
 
-            <h3 className="text-base font-bold text-slate-900">
-              Professional Information
-            </h3>
+            <div className="vt-info-card-icon vt-info-card-icon--purple">
+              <FiBriefcase size={18} />
+            </div>
 
-            <p className="mt-1 text-xs text-slate-500">
-              Technician work-related information.
-            </p>
+            <div>
+              <h3 className="vt-info-card-title">
+                Professional Information
+              </h3>
+
+              <p className="vt-info-card-subtitle">
+                Technician work-related information.
+              </p>
+            </div>
 
           </div>
 
           {/* CARD BODY */}
 
-          <div className="divide-y divide-slate-100">
+          <div>
 
             {/* SPECIALIZATION */}
 
-            <div className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <div className="vt-info-row">
 
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+              <div className="vt-info-icon vt-info-icon--purple">
                 <FiTool size={17} />
               </div>
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="vt-info-label">
                   Specialization
                 </p>
 
-                <p className="mt-1 text-sm font-semibold text-slate-900">
+                <p className="vt-info-value vt-info-value--nowrap">
                   {technician.specialization || "Not provided"}
                 </p>
 
@@ -423,13 +843,13 @@ export default function ViewTechnician() {
 
             {/* ACCOUNT STATUS */}
 
-            <div className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <div className="vt-info-row">
 
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                className={`vt-info-icon ${
                   isActive
-                    ? "bg-emerald-50 text-emerald-600"
-                    : "bg-rose-50 text-rose-600"
+                    ? "vt-info-icon--green-status"
+                    : "vt-info-icon--rose-status"
                 }`}
               >
                 {isActive ? (
@@ -439,17 +859,17 @@ export default function ViewTechnician() {
                 )}
               </div>
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="vt-info-label">
                   Account Status
                 </p>
 
                 <p
-                  className={`mt-1 text-sm font-semibold ${
+                  className={`vt-info-value vt-info-value--nowrap ${
                     isActive
-                      ? "text-emerald-600"
-                      : "text-rose-600"
+                      ? "vt-info-value--green"
+                      : "vt-info-value--rose"
                   }`}
                 >
                   {isActive ? "Active" : "Inactive"}
@@ -461,19 +881,19 @@ export default function ViewTechnician() {
 
             {/* CREATED DATE */}
 
-            <div className="flex items-start gap-4 px-5 py-4 sm:px-6">
+            <div className="vt-info-row">
 
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+              <div className="vt-info-icon vt-info-icon--slate">
                 <FiCalendar size={17} />
               </div>
 
-              <div className="min-w-0">
+              <div style={{ minWidth: 0 }}>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="vt-info-label">
                   Created At
                 </p>
 
-                <p className="mt-1 text-sm font-semibold text-slate-900">
+                <p className="vt-info-value vt-info-value--nowrap">
                   {createdDate}
                 </p>
 
@@ -491,11 +911,11 @@ export default function ViewTechnician() {
           BOTTOM ACTIONS
       ====================================================== */}
 
-      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="vt-bottom-actions">
 
         <NavLink
           to="/admin/technicians"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+          className="vt-btn-outline"
         >
           <FiArrowLeft size={15} />
           Back to List
@@ -503,7 +923,7 @@ export default function ViewTechnician() {
 
         <NavLink
           to={`/admin/technicians/edit/${technician.id}`}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
+          className="vt-btn-solid"
         >
           <FiEdit size={15} />
           Edit Technician

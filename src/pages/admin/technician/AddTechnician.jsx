@@ -13,7 +13,398 @@ import {
   FiToggleLeft,
   FiCamera,
   FiX,
+  FiPlus,
+  FiUserPlus,
 } from "react-icons/fi";
+
+// Raw CSS for the whole page
+const styles = `
+  .at-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 24px;
+  }
+  @media (min-width: 768px) {
+    .at-page { padding: 32px; }
+  }
+
+  .at-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .at-back-link:hover { color: #2563eb; }
+
+  .at-header {
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .at-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  .at-back-wrap { margin-bottom: 8px; }
+  .at-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #2563eb;
+  }
+  .at-title {
+    margin-top: 4px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+  }
+  .at-subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  /* Card */
+  .at-card {
+    margin: 0 auto;
+    max-width: 56rem;
+    border-radius: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.7);
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  }
+  .at-card-header {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 20px 24px;
+  }
+  @media (min-width: 768px) {
+    .at-card-header { padding: 20px 32px; }
+  }
+  .at-card-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .at-card-header-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .at-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .at-card-subtitle {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .at-card-body {
+    padding: 28px 24px;
+  }
+  @media (min-width: 768px) {
+    .at-card-body { padding: 28px 32px; }
+  }
+
+  .at-alert {
+    margin-bottom: 24px;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .at-alert--error {
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
+  }
+  .at-alert--success {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  /* Picture */
+  .at-picture-section { margin-bottom: 28px; }
+  .at-picture-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .at-picture-row {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .at-picture-row {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+  .at-picture-preview {
+    position: relative;
+    display: flex;
+    height: 112px;
+    width: 112px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 2px dashed #cbd5e1;
+    background: #f8fafc;
+  }
+  .at-picture-preview img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .at-picture-placeholder-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .at-picture-placeholder-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -6px;
+    display: flex;
+    height: 20px;
+    width: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 2px solid #f8fafc;
+  }
+  .at-picture-remove {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    display: flex;
+    height: 28px;
+    width: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: none;
+    background: #e11d48;
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .at-picture-remove:hover { background: #be123c; }
+  .at-upload-btn {
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2563eb;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .at-upload-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+  .at-picture-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .at-picture-selected {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #059669;
+  }
+  .at-hidden-input { display: none; }
+
+  /* Fields */
+  .at-fields-grid {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .at-fields-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .at-field-block--span2 { grid-column: 1 / -1; }
+  .at-field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .at-required { margin-left: 4px; color: #f43f5e; }
+  .at-field-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .at-field-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .at-field-icon--blue { background: #eff6ff; color: #2563eb; }
+  .at-field-icon--green { background: #ecfdf5; color: #059669; }
+  .at-field-icon--purple { background: #faf5ff; color: #9333ea; }
+  .at-field-icon--amber { background: #fffbeb; color: #d97706; }
+  .at-input,
+  .at-textarea {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+  .at-input::placeholder,
+  .at-textarea::placeholder { color: #94a3b8; }
+  .at-input:focus,
+  .at-textarea:focus,
+  .at-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  .at-select {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 12px 40px 12px 16px;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .at-select-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+  .at-select-chevron {
+    pointer-events: none;
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+  }
+  .at-textarea { resize: none; }
+  .at-field-hint {
+    margin-top: 6px;
+    margin-left: 56px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Footer */
+  .at-footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    border-top: 1px solid #e2e8f0;
+    padding: 20px 24px;
+  }
+  @media (min-width: 640px) {
+    .at-footer {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+  @media (min-width: 768px) {
+    .at-footer { padding: 20px 32px; }
+  }
+  .at-btn-cancel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .at-btn-cancel:hover { background: #f8fafc; }
+  .at-btn-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: none;
+    background: #2563eb;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .at-btn-submit:hover { background: #1d4ed8; }
+  .at-btn-submit--loading {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .at-btn-submit--loading:hover { background: #94a3b8; }
+  .at-btn-spinner {
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-top-color: transparent;
+    animation: at-spin 0.7s linear infinite;
+  }
+  @keyframes at-spin {
+    to { transform: rotate(360deg); }
+  }
+`;
 
 export default function AddTechnician() {
   const navigate = useNavigate();
@@ -264,21 +655,22 @@ export default function AddTechnician() {
   // =====================================================
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+    <div className="at-page">
+      <style>{styles}</style>
 
       {/* =====================================================
           HEADER
       ====================================================== */}
 
-      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="at-header">
 
         <div>
 
-          <div className="mb-2">
+          <div className="at-back-wrap">
 
             <NavLink
               to="/admin/technicians"
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-600"
+              className="at-back-link"
             >
               <FiArrowLeft size={16} />
 
@@ -287,15 +679,15 @@ export default function AddTechnician() {
 
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">
+          <p className="at-eyebrow">
             Workforce
           </p>
 
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="at-title">
             Add Technician
           </h1>
 
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="at-subtitle">
             Create a new technician account for Molla IPS & Solar House.
           </p>
 
@@ -307,7 +699,7 @@ export default function AddTechnician() {
           FORM CARD
       ====================================================== */}
 
-      <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="at-card">
 
         <form onSubmit={handleSubmit}>
 
@@ -315,21 +707,21 @@ export default function AddTechnician() {
               FORM HEADER
           ====================================================== */}
 
-          <div className="border-b border-slate-200 px-6 py-5 md:px-8">
+          <div className="at-card-header">
 
-            <div className="flex items-center gap-3">
+            <div className="at-card-header-row">
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <div className="at-card-header-icon">
                 <FiUser size={20} />
               </div>
 
               <div>
 
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="at-card-title">
                   Technician Information
                 </h2>
 
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="at-card-subtitle">
                   Enter the technician's account and contact information.
                 </p>
 
@@ -343,12 +735,12 @@ export default function AddTechnician() {
               FORM BODY
           ====================================================== */}
 
-          <div className="px-6 py-7 md:px-8">
+          <div className="at-card-body">
 
             {/* ERROR */}
 
             {error && (
-              <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+              <div className="at-alert at-alert--error">
                 {error}
               </div>
             )}
@@ -356,7 +748,7 @@ export default function AddTechnician() {
             {/* SUCCESS */}
 
             {success && (
-              <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+              <div className="at-alert at-alert--success">
                 {success}
               </div>
             )}
@@ -365,40 +757,45 @@ export default function AddTechnician() {
                 PICTURE UPLOAD
             ================================================== */}
 
-            <div className="mb-7">
+            <div className="at-picture-section">
 
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="at-picture-label">
                 Technician Picture
               </label>
 
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="at-picture-row">
 
                 {/* PREVIEW */}
 
-                <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50">
+                <div className="at-picture-preview">
 
                   {picturePreview ? (
                     <>
                       <img
                         src={picturePreview}
                         alt="Technician Preview"
-                        className="h-full w-full object-cover"
                       />
 
                       <button
                         type="button"
                         onClick={removePicture}
-                        className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-rose-600 text-white shadow-sm transition hover:bg-rose-700"
+                        className="at-picture-remove"
                         title="Remove Picture"
                       >
                         <FiX size={14} />
                       </button>
                     </>
                   ) : (
-                    <FiUser
-                      size={38}
-                      className="text-slate-300"
-                    />
+                    <div className="at-picture-placeholder-wrap">
+                      <FiUser
+                        size={38}
+                        color="#cbd5e1"
+                      />
+
+                      <span className="at-picture-placeholder-badge">
+                        <FiPlus size={12} />
+                      </span>
+                    </div>
                   )}
 
                 </div>
@@ -409,7 +806,7 @@ export default function AddTechnician() {
 
                   <label
                     htmlFor="technician-picture"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+                    className="at-upload-btn"
                   >
                     <FiCamera size={17} />
 
@@ -421,15 +818,15 @@ export default function AddTechnician() {
                     type="file"
                     accept="image/jpeg,image/jpg,image/png,image/webp"
                     onChange={handlePictureChange}
-                    className="hidden"
+                    className="at-hidden-input"
                   />
 
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="at-picture-hint">
                     JPG, JPEG, PNG or WEBP. Maximum size 2MB.
                   </p>
 
                   {picture && (
-                    <p className="mt-1 text-xs font-medium text-emerald-600">
+                    <p className="at-picture-selected">
                       Selected: {picture.name}
                     </p>
                   )}
@@ -444,7 +841,7 @@ export default function AddTechnician() {
                 FORM GRID
             ================================================== */}
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="at-fields-grid">
 
               {/* =================================================
                   NAME
@@ -452,20 +849,19 @@ export default function AddTechnician() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Full Name
 
-                  <span className="ml-1 text-rose-500">
+                  <span className="at-required">
                     *
                   </span>
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiUser
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <div className="at-field-icon at-field-icon--blue">
+                    <FiUser size={18} />
+                  </div>
 
                   <input
                     type="text"
@@ -473,7 +869,7 @@ export default function AddTechnician() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Enter technician name"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="at-input"
                   />
 
                 </div>
@@ -486,20 +882,19 @@ export default function AddTechnician() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Email Address
 
-                  <span className="ml-1 text-rose-500">
+                  <span className="at-required">
                     *
                   </span>
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiMail
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <div className="at-field-icon at-field-icon--blue">
+                    <FiMail size={18} />
+                  </div>
 
                   <input
                     type="email"
@@ -507,7 +902,7 @@ export default function AddTechnician() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="technician@example.com"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="at-input"
                   />
 
                 </div>
@@ -520,16 +915,15 @@ export default function AddTechnician() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Phone Number
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiPhone
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <div className="at-field-icon at-field-icon--green">
+                    <FiPhone size={18} />
+                  </div>
 
                   <input
                     type="text"
@@ -537,7 +931,7 @@ export default function AddTechnician() {
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="+880 1XXXXXXXXX"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="at-input"
                   />
 
                 </div>
@@ -550,20 +944,19 @@ export default function AddTechnician() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Password
 
-                  <span className="ml-1 text-rose-500">
+                  <span className="at-required">
                     *
                   </span>
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiLock
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <div className="at-field-icon at-field-icon--purple">
+                    <FiLock size={18} />
+                  </div>
 
                   <input
                     type="password"
@@ -571,12 +964,12 @@ export default function AddTechnician() {
                     value={formData.password}
                     onChange={handleChange}
                     placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="at-input"
                   />
 
                 </div>
 
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="at-field-hint">
                   This password will be used by the technician to log in.
                 </p>
 
@@ -588,24 +981,23 @@ export default function AddTechnician() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Specialization
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiTool
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={17}
-                  />
+                  <div className="at-field-icon at-field-icon--purple">
+                    <FiTool size={18} />
+                  </div>
 
                   <input
                     type="text"
                     name="specialization"
                     value={formData.specialization}
                     onChange={handleChange}
-                    placeholder="IPS & Solar System"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    placeholder="e.g. IPS & Solar System"
+                    className="at-input"
                   />
 
                 </div>
@@ -618,31 +1010,34 @@ export default function AddTechnician() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Account Status
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiToggleLeft
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={18}
-                  />
+                  <div className="at-field-icon at-field-icon--green">
+                    <FiToggleLeft size={18} />
+                  </div>
 
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  >
-                    <option value="active">
-                      Active
-                    </option>
+                  <div className="at-select-wrap">
 
-                    <option value="inactive">
-                      Inactive
-                    </option>
-                  </select>
+                    <select
+                      name="status"
+                      value={formData.status}
+                      onChange={handleChange}
+                      className="at-select"
+                    >
+                      <option value="active">
+                        Active
+                      </option>
+
+                      <option value="inactive">
+                        Inactive
+                      </option>
+                    </select>
+
+                  </div>
 
                 </div>
 
@@ -652,18 +1047,17 @@ export default function AddTechnician() {
                   ADDRESS
               ================================================== */}
 
-              <div className="md:col-span-2">
+              <div className="at-field-block--span2">
 
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                <label className="at-field-label">
                   Address
                 </label>
 
-                <div className="relative">
+                <div className="at-field-row">
 
-                  <FiMapPin
-                    className="absolute left-3 top-3.5 text-slate-400"
-                    size={17}
-                  />
+                  <div className="at-field-icon at-field-icon--amber">
+                    <FiMapPin size={18} />
+                  </div>
 
                   <textarea
                     name="address"
@@ -671,7 +1065,7 @@ export default function AddTechnician() {
                     onChange={handleChange}
                     rows="4"
                     placeholder="Enter technician address"
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="at-textarea"
                   />
 
                 </div>
@@ -686,34 +1080,33 @@ export default function AddTechnician() {
               FORM FOOTER
           ====================================================== */}
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-end md:px-8">
+          <div className="at-footer">
 
             <NavLink
               to="/admin/technicians"
-              className="flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="at-btn-cancel"
             >
+              <FiX size={16} />
               Cancel
             </NavLink>
 
             <button
               type="submit"
               disabled={loading}
-              className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition ${
-                loading
-                  ? "cursor-not-allowed bg-slate-400"
-                  : "bg-slate-900 hover:bg-blue-600"
+              className={`at-btn-submit ${
+                loading ? "at-btn-submit--loading" : ""
               }`}
             >
 
               {loading ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <span className="at-btn-spinner" />
 
                   Creating...
                 </>
               ) : (
                 <>
-                  <FiSave size={17} />
+                  <FiUserPlus size={17} />
 
                   Create Technician
                 </>
