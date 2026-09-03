@@ -50,28 +50,19 @@ function DashboardLayout() {
         width: "100%",
         height: "100vh",
         minHeight: "100vh",
-
         display: "flex",
-
         backgroundColor: "#f8fafc",
-
         overflow: "hidden",
       }}
     >
-      {/* =================================================
-          SIDEBAR
-      ================================================== */}
+      {/* SIDEBAR */}
 
       <aside
         style={{
           height: "100vh",
-
           flexShrink: 0,
-
           overflow: "hidden",
-
           position: "relative",
-
           zIndex: 30,
         }}
       >
@@ -80,84 +71,52 @@ function DashboardLayout() {
         />
       </aside>
 
-      {/* =================================================
-          MAIN ADMIN AREA
-      ================================================== */}
+      {/* MAIN ADMIN AREA */}
 
       <section
         style={{
           flex: 1,
-
           minWidth: 0,
-
           height: "100vh",
-
           display: "flex",
-
           flexDirection: "column",
-
           overflow: "hidden",
         }}
       >
-        {/* =================================================
-            TOPBAR
-        ================================================== */}
+        {/* TOPBAR */}
 
         <header
           style={{
             flexShrink: 0,
-
             width: "100%",
-
             backgroundColor: "#ffffff",
-
             position: "relative",
-
             zIndex: 20,
           }}
         >
           <Topbar />
         </header>
 
-        {/* =================================================
-            MODULE CONTENT
-            ONLY THIS AREA SCROLLS
-        ================================================== */}
+        {/* MODULE CONTENT */}
 
         <main
           className="admin-module-scroll"
           style={{
             flex: 1,
-
             minHeight: 0,
-
             minWidth: 0,
-
             width: "100%",
-
             overflowY: "auto",
-
             overflowX: "auto",
-
             backgroundColor: "#f8fafc",
-
             boxSizing: "border-box",
-
             padding: "32px",
           }}
         >
-          {/* =================================================
-              CONTENT WRAPPER
-
-              Prevents module from getting squeezed/cut.
-          ================================================== */}
-
           <div
             style={{
               width: "100%",
-
               minWidth: 0,
-
               boxSizing: "border-box",
             }}
           >
@@ -166,9 +125,7 @@ function DashboardLayout() {
         </main>
       </section>
 
-      {/* =================================================
-          LOGOUT MODAL
-      ================================================== */}
+      {/* LOGOUT MODAL */}
 
       {showLogout && (
         <ConfirmModal
@@ -181,9 +138,7 @@ function DashboardLayout() {
         />
       )}
 
-      {/* =================================================
-          SCROLLBAR
-      ================================================== */}
+      {/* SCROLLBAR */}
 
       <style>
         {`

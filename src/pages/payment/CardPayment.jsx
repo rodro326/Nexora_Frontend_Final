@@ -72,7 +72,6 @@ const CARD_PAYMENT_STYLES = `
   max-width: 480px;
 }
 
-/* Decorative card art */
 .cp-hero-art {
   position: absolute;
   top: 10px;
@@ -90,7 +89,11 @@ const CARD_PAYMENT_STYLES = `
   width: 300px;
   height: 300px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(16,185,129,0.14) 0%, rgba(16,185,129,0) 70%);
+  background: radial-gradient(
+    circle,
+    rgba(16,185,129,0.14) 0%,
+    rgba(16,185,129,0) 70%
+  );
 }
 
 .cp-art-ghost {
@@ -134,7 +137,12 @@ const CARD_PAYMENT_STYLES = `
   width: 220px;
   height: 130px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #0f6857 0%, #059669 55%, #10b981 100%);
+  background: linear-gradient(
+    135deg,
+    #0f6857 0%,
+    #059669 55%,
+    #10b981 100%
+  );
   box-shadow: 0 24px 45px rgba(6, 95, 70, 0.28);
   padding: 18px;
   transform: rotate(-4deg);
@@ -211,7 +219,6 @@ const CARD_PAYMENT_STYLES = `
   }
 }
 
-/* Main layout */
 .cp-main {
   max-width: 1160px;
   margin: 0 auto;
@@ -231,7 +238,6 @@ const CARD_PAYMENT_STYLES = `
   }
 }
 
-/* Card details panel */
 .cp-panel {
   border-radius: 24px;
   border: 1px solid #e2e8f0;
@@ -324,7 +330,10 @@ const CARD_PAYMENT_STYLES = `
   color: #0f172a;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .cp-input::placeholder {
@@ -397,7 +406,12 @@ const CARD_PAYMENT_STYLES = `
   font-weight: 700;
   color: #ffffff;
   cursor: pointer;
-  background: linear-gradient(90deg, #065f46 0%, #059669 55%, #10b981 100%);
+  background: linear-gradient(
+    90deg,
+    #065f46 0%,
+    #059669 55%,
+    #10b981 100%
+  );
   box-shadow: 0 12px 25px rgba(5, 150, 105, 0.28);
   transition: filter 0.2s ease, transform 0.2s ease;
 }
@@ -430,7 +444,6 @@ const CARD_PAYMENT_STYLES = `
   color: #059669;
 }
 
-/* Summary panel */
 .cp-summary {
   border-radius: 24px;
   border: 1px solid #e2e8f0;
@@ -544,7 +557,6 @@ const CARD_PAYMENT_STYLES = `
   flex-shrink: 0;
 }
 
-/* Trust strip */
 .cp-trust {
   margin-top: 24px;
   border-radius: 24px;
@@ -704,6 +716,7 @@ export default function CardPayment() {
     return (
       <div className="cp-loading-wrap">
         <style>{CARD_PAYMENT_STYLES}</style>
+
         <div className="cp-loading-box">
           <p>Loading payment...</p>
         </div>
@@ -791,17 +804,14 @@ export default function CardPayment() {
     try {
       setIsProcessing(true);
 
-      /*
-      |--------------------------------------------------------------------------
-      | Prepare order items
-      |--------------------------------------------------------------------------
-      */
-
       const orderItems = (checkout.items || []).map((item) => {
         const quantity = Number(item.quantity || 1);
 
         const unitPrice = Number(
-          item.discount_price ?? item.discountPrice ?? item.price ?? 0
+          item.discount_price ??
+            item.discountPrice ??
+            item.price ??
+            0
         );
 
         return {
@@ -812,12 +822,6 @@ export default function CardPayment() {
         };
       });
 
-      /*
-      |--------------------------------------------------------------------------
-      | Create REAL ONLINE ORDER
-      |--------------------------------------------------------------------------
-      */
-
       const response = await api.post(
         "/orders",
         {
@@ -825,6 +829,12 @@ export default function CardPayment() {
           total_amount: total,
           payment_method: "online",
           payment_status: "paid",
+
+          // Checkout information
+          phone: checkout.customer?.phone || "",
+          address: checkout.customer?.address || "",
+          delivery_location: checkout.delivery?.location || "",
+
           notes: "Online card payment completed successfully.",
         },
         {
@@ -834,23 +844,15 @@ export default function CardPayment() {
         }
       );
 
-      /*
-      |--------------------------------------------------------------------------
-      | Check backend response
-      |--------------------------------------------------------------------------
-      */
-
-      if (!response.data || !response.data.success || !response.data.order) {
+      if (
+        !response.data ||
+        !response.data.success ||
+        !response.data.order
+      ) {
         throw new Error("Order was not created successfully.");
       }
 
       const realOrder = response.data.order;
-
-      /*
-      |--------------------------------------------------------------------------
-      | Payment Information
-      |--------------------------------------------------------------------------
-      */
 
       const paymentData = {
         method: "online",
@@ -864,31 +866,22 @@ export default function CardPayment() {
         orderDate: realOrder.created_at,
       };
 
-      /*
-      |--------------------------------------------------------------------------
-      | Save payment information
-      |--------------------------------------------------------------------------
-      */
+      localStorage.setItem(
+        "molla_payment",
+        JSON.stringify(paymentData)
+      );
 
-      localStorage.setItem("molla_payment", JSON.stringify(paymentData));
-
-      /*
-      |--------------------------------------------------------------------------
-      | Save REAL backend order
-      |--------------------------------------------------------------------------
-      */
-
-      localStorage.setItem("molla_order", JSON.stringify(realOrder));
-
-      /*
-      |--------------------------------------------------------------------------
-      | Go to Order Success
-      |--------------------------------------------------------------------------
-      */
+      localStorage.setItem(
+        "molla_order",
+        JSON.stringify(realOrder)
+      );
 
       navigate("/order-success");
     } catch (error) {
-      console.error("Online payment/order creation failed:", error);
+      console.error(
+        "Online payment/order creation failed:",
+        error
+      );
 
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
@@ -914,30 +907,42 @@ export default function CardPayment() {
       {/* HERO */}
       <div className="cp-hero">
         <div className="cp-hero-inner">
-          <button type="button" onClick={() => navigate("/payment")} className="cp-back">
+          <button
+            type="button"
+            onClick={() => navigate("/payment")}
+            className="cp-back"
+          >
             <ArrowLeft size={17} />
             Back to Payment
           </button>
 
           <h1 className="cp-title">Card Payment</h1>
-          <p className="cp-subtitle">Pay securely using your Visa or Mastercard.</p>
+
+          <p className="cp-subtitle">
+            Pay securely using your Visa or Mastercard.
+          </p>
         </div>
 
-        {/* Decorative art */}
         <div className="cp-hero-art">
           <div className="cp-art-glow" />
+
           <div className="cp-art-ghost">
             <div className="cp-art-ghost-brand">VISA</div>
           </div>
+
           <div className="cp-art-card">
             <div className="cp-art-chip" />
             <div className="cp-art-wave" />
-            <div className="cp-art-number">1234 5678 9012</div>
+            <div className="cp-art-number">
+              1234 5678 9012
+            </div>
+
             <div className="cp-art-dots">
               <span />
               <span />
             </div>
           </div>
+
           <div className="cp-art-shield">
             <ShieldCheck size={26} />
           </div>
@@ -953,41 +958,77 @@ export default function CardPayment() {
               <div className="cp-panel-icon">
                 <CreditCard size={24} />
               </div>
+
               <div>
-                <h2 className="cp-panel-title">Card Details</h2>
-                <p className="cp-panel-desc">Enter your card information below.</p>
+                <h2 className="cp-panel-title">
+                  Card Details
+                </h2>
+
+                <p className="cp-panel-desc">
+                  Enter your card information below.
+                </p>
               </div>
             </div>
 
             <div className="cp-notice">
-              <Info size={18} style={{ flexShrink: 0, color: "#2563eb", marginTop: 1 }} />
+              <Info
+                size={18}
+                style={{
+                  flexShrink: 0,
+                  color: "#2563eb",
+                  marginTop: 1,
+                }}
+              />
+
               <p className="cp-notice-text">
-                This is currently a test payment flow. No real money will be charged.
+                This is currently a test payment flow.
+                No real money will be charged.
               </p>
             </div>
 
             {/* CARD NAME */}
             <div className="cp-field">
-              <label className="cp-label">Cardholder Name</label>
+              <label className="cp-label">
+                Cardholder Name
+              </label>
+
               <div className="cp-input-wrap">
-                <User size={17} className="cp-input-icon" />
+                <User
+                  size={17}
+                  className="cp-input-icon"
+                />
+
                 <input
                   type="text"
                   name="cardName"
                   value={cardData.cardName}
                   onChange={handleChange}
                   placeholder="Name on card"
-                  className={`cp-input ${errors.cardName ? "error" : ""}`}
+                  className={`cp-input ${
+                    errors.cardName ? "error" : ""
+                  }`}
                 />
               </div>
-              {errors.cardName && <p className="cp-error">{errors.cardName}</p>}
+
+              {errors.cardName && (
+                <p className="cp-error">
+                  {errors.cardName}
+                </p>
+              )}
             </div>
 
             {/* CARD NUMBER */}
             <div className="cp-field">
-              <label className="cp-label">Card Number</label>
+              <label className="cp-label">
+                Card Number
+              </label>
+
               <div className="cp-input-wrap">
-                <CreditCard size={17} className="cp-input-icon" />
+                <CreditCard
+                  size={17}
+                  className="cp-input-icon"
+                />
+
                 <input
                   type="text"
                   name="cardNumber"
@@ -995,23 +1036,43 @@ export default function CardPayment() {
                   value={cardData.cardNumber}
                   onChange={handleChange}
                   placeholder="1234 5678 9012 3456"
-                  className={`cp-input ${errors.cardNumber ? "error" : ""}`}
+                  className={`cp-input ${
+                    errors.cardNumber ? "error" : ""
+                  }`}
                   style={{ paddingRight: 96 }}
                 />
+
                 <div className="cp-badge-row">
-                  <span className="cp-card-badge">VISA</span>
-                  <span className="cp-card-badge mc">MC</span>
+                  <span className="cp-card-badge">
+                    VISA
+                  </span>
+
+                  <span className="cp-card-badge mc">
+                    MC
+                  </span>
                 </div>
               </div>
-              {errors.cardNumber && <p className="cp-error">{errors.cardNumber}</p>}
+
+              {errors.cardNumber && (
+                <p className="cp-error">
+                  {errors.cardNumber}
+                </p>
+              )}
             </div>
 
             {/* EXPIRY + CVV */}
             <div className="cp-field cp-row-2">
               <div>
-                <label className="cp-label">Expiry Date</label>
+                <label className="cp-label">
+                  Expiry Date
+                </label>
+
                 <div className="cp-input-wrap">
-                  <Calendar size={17} className="cp-input-icon" />
+                  <Calendar
+                    size={17}
+                    className="cp-input-icon"
+                  />
+
                   <input
                     type="text"
                     name="expiry"
@@ -1019,16 +1080,30 @@ export default function CardPayment() {
                     value={cardData.expiry}
                     onChange={handleChange}
                     placeholder="MM/YY"
-                    className={`cp-input ${errors.expiry ? "error" : ""}`}
+                    className={`cp-input ${
+                      errors.expiry ? "error" : ""
+                    }`}
                   />
                 </div>
-                {errors.expiry && <p className="cp-error">{errors.expiry}</p>}
+
+                {errors.expiry && (
+                  <p className="cp-error">
+                    {errors.expiry}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="cp-label">CVV</label>
+                <label className="cp-label">
+                  CVV
+                </label>
+
                 <div className="cp-input-wrap">
-                  <Lock size={17} className="cp-input-icon" />
+                  <Lock
+                    size={17}
+                    className="cp-input-icon"
+                  />
+
                   <input
                     type="password"
                     name="cvv"
@@ -1036,9 +1111,12 @@ export default function CardPayment() {
                     value={cardData.cvv}
                     onChange={handleChange}
                     placeholder="•••"
-                    className={`cp-input ${errors.cvv ? "error" : ""}`}
+                    className={`cp-input ${
+                      errors.cvv ? "error" : ""
+                    }`}
                     style={{ paddingRight: 40 }}
                   />
+
                   <HelpCircle
                     size={16}
                     style={{
@@ -1050,7 +1128,12 @@ export default function CardPayment() {
                     }}
                   />
                 </div>
-                {errors.cvv && <p className="cp-error">{errors.cvv}</p>}
+
+                {errors.cvv && (
+                  <p className="cp-error">
+                    {errors.cvv}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -1059,7 +1142,9 @@ export default function CardPayment() {
               type="button"
               onClick={handlePay}
               disabled={isProcessing}
-              className={`cp-pay-button ${isProcessing ? "disabled" : ""}`}
+              className={`cp-pay-button ${
+                isProcessing ? "disabled" : ""
+              }`}
             >
               {isProcessing ? (
                 "Processing Payment..."
@@ -1084,40 +1169,78 @@ export default function CardPayment() {
               <div className="cp-summary-icon">
                 <ShoppingCart size={19} />
               </div>
-              <h2 className="cp-summary-title">Payment Summary</h2>
+
+              <h2 className="cp-summary-title">
+                Payment Summary
+              </h2>
             </div>
 
             <div className="cp-summary-box">
               <div className="cp-summary-row">
-                <ShoppingCart size={16} className="cp-summary-row-icon" />
-                <span className="cp-summary-row-label">Subtotal</span>
+                <ShoppingCart
+                  size={16}
+                  className="cp-summary-row-icon"
+                />
+
+                <span className="cp-summary-row-label">
+                  Subtotal
+                </span>
+
                 <span className="cp-summary-row-value">
-                  ৳{Number(checkout.subtotal || 0).toLocaleString()}
+                  ৳
+                  {Number(
+                    checkout.subtotal || 0
+                  ).toLocaleString()}
                 </span>
               </div>
 
               <div className="cp-summary-row">
-                <Truck size={16} className="cp-summary-row-icon" />
-                <span className="cp-summary-row-label">Delivery</span>
+                <Truck
+                  size={16}
+                  className="cp-summary-row-icon"
+                />
+
+                <span className="cp-summary-row-label">
+                  Delivery
+                </span>
+
                 <span className="cp-summary-row-value">
-                  ৳{Number(checkout.deliveryFee || 0).toLocaleString()}
+                  ৳
+                  {Number(
+                    checkout.deliveryFee || 0
+                  ).toLocaleString()}
                 </span>
               </div>
 
               <div className="cp-summary-row">
-                <Wrench size={16} className="cp-summary-row-icon" />
-                <span className="cp-summary-row-label">Installation</span>
-                <span className="cp-summary-row-value free">Free</span>
+                <Wrench
+                  size={16}
+                  className="cp-summary-row-icon"
+                />
+
+                <span className="cp-summary-row-label">
+                  Installation
+                </span>
+
+                <span className="cp-summary-row-value free">
+                  Free
+                </span>
               </div>
             </div>
 
             <div className="cp-total-box">
-              <span className="cp-total-label">Total Amount</span>
-              <span className="cp-total-value">৳{total.toLocaleString()}</span>
+              <span className="cp-total-label">
+                Total Amount
+              </span>
+
+              <span className="cp-total-value">
+                ৳{total.toLocaleString()}
+              </span>
             </div>
 
             <div className="cp-summary-footer">
               <ShieldCheck size={16} />
+
               No hidden charges. What you see is what you pay.
             </div>
           </aside>
@@ -1129,9 +1252,15 @@ export default function CardPayment() {
             <div className="cp-trust-icon green">
               <ShieldCheck size={20} />
             </div>
+
             <div>
-              <p className="cp-trust-title">Secure Payment</p>
-              <p className="cp-trust-desc">Your payment is safe with us</p>
+              <p className="cp-trust-title">
+                Secure Payment
+              </p>
+
+              <p className="cp-trust-desc">
+                Your payment is safe with us
+              </p>
             </div>
           </div>
 
@@ -1139,9 +1268,15 @@ export default function CardPayment() {
             <div className="cp-trust-icon blue">
               <Lock size={20} />
             </div>
+
             <div>
-              <p className="cp-trust-title">Encrypted &amp; Protected</p>
-              <p className="cp-trust-desc">We protect your card details</p>
+              <p className="cp-trust-title">
+                Encrypted &amp; Protected
+              </p>
+
+              <p className="cp-trust-desc">
+                We protect your card details
+              </p>
             </div>
           </div>
 
@@ -1149,9 +1284,15 @@ export default function CardPayment() {
             <div className="cp-trust-icon amber">
               <ShieldCheck size={20} />
             </div>
+
             <div>
-              <p className="cp-trust-title">Trusted Checkout</p>
-              <p className="cp-trust-desc">100% secure and reliable</p>
+              <p className="cp-trust-title">
+                Trusted Checkout
+              </p>
+
+              <p className="cp-trust-desc">
+                100% secure and reliable
+              </p>
             </div>
           </div>
 
@@ -1159,9 +1300,15 @@ export default function CardPayment() {
             <div className="cp-trust-icon purple">
               <Headphones size={20} />
             </div>
+
             <div>
-              <p className="cp-trust-title">Need Help?</p>
-              <p className="cp-trust-desc">Contact our support team</p>
+              <p className="cp-trust-title">
+                Need Help?
+              </p>
+
+              <p className="cp-trust-desc">
+                Contact our support team
+              </p>
             </div>
           </div>
         </div>

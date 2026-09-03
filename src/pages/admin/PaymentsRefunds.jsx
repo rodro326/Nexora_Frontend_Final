@@ -8,98 +8,62 @@ import {
   ChevronDown,
   Eye,
   CheckCircle,
-  RotateCcw,
   Wallet,
 } from "lucide-react";
 
-import { useSearchParams } from "react-router-dom";
-
 // =====================================================
-// ADMIN PAYMENTS & REFUNDS
+// ADMIN PAYMENTS
 // =====================================================
 
 export default function PaymentsRefunds() {
-  // ===================================================
-  // URL QUERY
-  // ===================================================
-
-  const [searchParams] = useSearchParams();
-
-  const currentTab = searchParams.get("tab") || "payments";
-
-  const isRefundTab = currentTab === "refunds";
-
-  // ===================================================
-  // STATES
-  // ===================================================
-
   const [payments, setPayments] = useState([]);
-
   const [search, setSearch] = useState("");
-
   const [paymentStatusFilter, setPaymentStatusFilter] =
     useState("all");
-
-  const [paymentMethodFilter, setPaymentMethodFilter] =
-    useState("all");
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
-
   const [processingId, setProcessingId] = useState(null);
-
-  const [processingAction, setProcessingAction] = useState("");
-
-  // ===================================================
-  // API URL
-  // ===================================================
 
   const API_URL = "http://127.0.0.1:8003/api";
 
-  // ===================================================
-  // GET ADMIN TOKEN
-  // ===================================================
+  // =====================================================
+  // ADMIN TOKEN
+  // =====================================================
 
   const getAdminToken = () => {
     const token = localStorage.getItem("admin_token");
 
     if (!token) {
-      throw new Error(
-        "Admin authentication token not found."
-      );
+      throw new Error("Admin authentication token not found.");
     }
 
     return token;
   };
 
-  // ===================================================
-  // API REQUEST HELPER
-  // ===================================================
+  // =====================================================
+  // API REQUEST
+  // =====================================================
 
   const apiRequest = async (endpoint, options = {}) => {
     const token = getAdminToken();
 
-    const response = await fetch(
-      `${API_URL}${endpoint}`,
-      {
-        ...options,
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
 
-        headers: {
-          Accept: "application/json",
+      headers: {
+        Accept: "application/json",
 
-          ...(options.body
-            ? {
-                "Content-Type": "application/json",
-              }
-            : {}),
+        ...(options.body
+          ? {
+              "Content-Type": "application/json",
+            }
+          : {}),
 
-          ...(options.headers || {}),
+        ...(options.headers || {}),
 
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
     let data = null;
 
@@ -115,9 +79,9 @@ export default function PaymentsRefunds() {
     };
   };
 
-  // ===================================================
-  // GET ARRAY FROM API RESPONSE
-  // ===================================================
+  // =====================================================
+  // EXTRACT PAYMENT ARRAY
+  // =====================================================
 
   const extractArray = (data) => {
     if (Array.isArray(data)) {
@@ -128,98 +92,25 @@ export default function PaymentsRefunds() {
       return data.payments;
     }
 
-    if (Array.isArray(data?.refunds)) {
-      return data.refunds;
-    }
-
-    if (Array.isArray(data?.refundRequests)) {
-      return data.refundRequests;
-    }
-
-    if (Array.isArray(data?.refund_requests)) {
-      return data.refund_requests;
-    }
-
     if (Array.isArray(data?.data)) {
       return data.data;
-    }
-
-    if (Array.isArray(data?.data?.payments)) {
-      return data.data.payments;
-    }
-
-    if (Array.isArray(data?.data?.refunds)) {
-      return data.data.refunds;
-    }
-
-    if (Array.isArray(data?.data?.refundRequests)) {
-      return data.data.refundRequests;
-    }
-
-    if (Array.isArray(data?.data?.refund_requests)) {
-      return data.data.refund_requests;
-    }
-
-    if (Array.isArray(data?.results)) {
-      return data.results;
     }
 
     return [];
   };
 
-  // ===================================================
-  // FETCH PAYMENTS / REFUNDS
-  // ===================================================
+  // =====================================================
+  // LOAD PAYMENTS
+  // =====================================================
 
   const fetchPayments = async () => {
     try {
       setLoading(true);
       setError("");
 
-      // =================================================
-      // REFUNDS TAB
-      // =================================================
-
-      if (isRefundTab) {
-        const result = await apiRequest(
-          "/admin/payments-refunds",
-          {
-            method: "GET",
-          }
-        );
-
-        if (!result.response.ok) {
-          throw new Error(
-            result.data?.message ||
-              result.data?.error ||
-              `Unable to load refunds. Server returned ${result.response.status}.`
-          );
-        }
-
-        if (result.data?.success === false) {
-          throw new Error(
-            result.data?.message ||
-              "Failed to load refunds."
-          );
-        }
-
-        const refundData = extractArray(result.data);
-
-        setPayments(refundData);
-
-        return;
-      }
-
-      // =================================================
-      // PAYMENTS TAB
-      // =================================================
-
-      const result = await apiRequest(
-        "/admin/payments",
-        {
-          method: "GET",
-        }
-      );
+      const result = await apiRequest("/admin/payments", {
+        method: "GET",
+      });
 
       if (!result.response.ok) {
         throw new Error(
@@ -240,96 +131,190 @@ export default function PaymentsRefunds() {
 
       setPayments(paymentData);
     } catch (err) {
-      console.error(
-        "Admin payments/refunds error:",
-        err
-      );
+      console.error("Admin payments error:", err);
 
       setPayments([]);
 
       setError(
         err?.message ||
-          (
-            isRefundTab
-              ? "Something went wrong while loading refunds."
-              : "Something went wrong while loading payments."
-          )
+          "Something went wrong while loading payments."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // ===================================================
+  // =====================================================
   // INITIAL LOAD
-  // ===================================================
+  // =====================================================
 
   useEffect(() => {
     fetchPayments();
-  }, [currentTab]);
+  }, []);
 
-  // ===================================================
-  // GET STATUS
-  // ===================================================
+  // =====================================================
+  // PAYMENT TYPE
+  // =====================================================
 
-  const getStatus = (payment) => {
-    return String(
-      payment.refund_status ||
-        payment.refundStatus ||
-        payment.payment_status ||
-        payment.paymentStatus ||
-        payment.status ||
-        "pending"
-    ).toLowerCase();
+  const getPaymentType = (payment) => {
+    if (payment.payment_type_label) {
+      return payment.payment_type_label;
+    }
+
+    if (payment.payment_type === "cod") {
+      return "Cash on Delivery";
+    }
+
+    if (payment.payment_type === "online") {
+      return "Online Banking";
+    }
+
+    const paymentMethod =
+      payment.payment_method ||
+      payment.paymentMethod ||
+      payment.method ||
+      "";
+
+    const normalizedType = String(paymentMethod)
+      .toLowerCase()
+      .trim();
+
+    if (
+      normalizedType === "cod" ||
+      normalizedType === "cash_on_delivery" ||
+      normalizedType === "cash on delivery" ||
+      normalizedType === "cash"
+    ) {
+      return "Cash on Delivery";
+    }
+
+    if (
+      normalizedType === "online" ||
+      normalizedType === "online_banking" ||
+      normalizedType === "online banking" ||
+      normalizedType === "online-payment" ||
+      normalizedType === "card" ||
+      normalizedType === "bank"
+    ) {
+      return "Online Banking";
+    }
+
+    return paymentMethod || "Unknown";
   };
 
-  // ===================================================
-  // GET AMOUNT
-  // ===================================================
+  // =====================================================
+  // CHECK COD
+  // =====================================================
+
+  const isCodPayment = (payment) => {
+    return getPaymentType(payment) === "Cash on Delivery";
+  };
+
+  // =====================================================
+  // CHECK ONLINE
+  // =====================================================
+
+  const isOnlinePayment = (payment) => {
+    return getPaymentType(payment) === "Online Banking";
+  };
+
+  // =====================================================
+  // TECHNICIAN RECEIVED
+  // =====================================================
+
+  const isTechnicianReceived = (payment) => {
+    return (
+      payment.technician_received === true ||
+      payment.technician_received === 1 ||
+      payment.technician_received === "1"
+    );
+  };
+
+  // =====================================================
+  // PAYMENT STATUS
+  // =====================================================
+
+  const getStatus = (payment) => {
+    const backendStatus = String(
+      payment.payment_status || ""
+    )
+      .toLowerCase()
+      .trim();
+
+    // Refunded must stay refunded
+    if (backendStatus === "refunded") {
+      return "refunded";
+    }
+
+    // Backend received
+    if (backendStatus === "received") {
+      return "received";
+    }
+
+    // Old paid records
+    if (backendStatus === "paid") {
+      return "received";
+    }
+
+    // Pending
+    if (backendStatus === "pending") {
+      return "pending";
+    }
+
+    // COD fallback
+    if (isCodPayment(payment)) {
+      if (isTechnicianReceived(payment)) {
+        return "received";
+      }
+
+      return "pending";
+    }
+
+    return "pending";
+  };
+
+  // =====================================================
+  // AMOUNT
+  // =====================================================
 
   const getAmount = (payment) => {
     return Number(
-      payment.refund_amount ??
-        payment.refundAmount ??
-        payment.amount ??
+      payment.amount ??
         payment.total_amount ??
         payment.totalAmount ??
         0
     );
   };
 
-  // ===================================================
-  // GET TRANSACTION ID
-  // ===================================================
+  // =====================================================
+  // TRANSACTION ID
+  // =====================================================
 
   const getTransactionId = (payment) => {
     return (
       payment.transaction_id ||
       payment.transactionId ||
-      payment.payment_transaction_id ||
-      payment.paymentTransactionId ||
       `PAY-${payment.id}`
     );
   };
 
-  // ===================================================
-  // GET ORDER NUMBER
-  // ===================================================
+  // =====================================================
+  // ORDER NUMBER
+  // =====================================================
 
   const getOrderNumber = (payment) => {
     return (
-      payment.order?.order_number ||
-      payment.order?.orderNumber ||
       payment.order_number ||
       payment.orderNumber ||
-      payment.order?.number ||
+      payment.order?.order_number ||
+      payment.order?.orderNumber ||
       "-"
     );
   };
 
-  // ===================================================
-  // GET CUSTOMER NAME
-  // ===================================================
+  // =====================================================
+  // CUSTOMER
+  // =====================================================
 
   const getCustomerName = (payment) => {
     return (
@@ -342,10 +327,6 @@ export default function PaymentsRefunds() {
     );
   };
 
-  // ===================================================
-  // GET CUSTOMER EMAIL
-  // ===================================================
-
   const getCustomerEmail = (payment) => {
     return (
       payment.customer?.email ||
@@ -357,27 +338,12 @@ export default function PaymentsRefunds() {
     );
   };
 
-  // ===================================================
-  // GET PAYMENT METHOD
-  // ===================================================
-
-  const getPaymentMethod = (payment) => {
-    return (
-      payment.payment_method ||
-      payment.paymentMethod ||
-      payment.method ||
-      "Unknown"
-    );
-  };
-
-  // ===================================================
-  // GET DATE
-  // ===================================================
+  // =====================================================
+  // DATE
+  // =====================================================
 
   const getPaymentDate = (payment) => {
     return (
-      payment.refunded_at ||
-      payment.refundedAt ||
       payment.created_at ||
       payment.createdAt ||
       payment.updated_at ||
@@ -385,32 +351,40 @@ export default function PaymentsRefunds() {
     );
   };
 
-  // ===================================================
-  // CONFIRM PAYMENT
-  // ===================================================
+  // =====================================================
+  // RECEIVE ONLINE PAYMENT
+  // =====================================================
 
-  const confirmPayment = async (paymentId) => {
+  const receivePayment = async (payment) => {
+    // COD cannot be received by admin
+    if (!isOnlinePayment(payment)) {
+      return;
+    }
+
+    const currentStatus = getStatus(payment);
+
+    if (
+      currentStatus === "received" ||
+      currentStatus === "refunded"
+    ) {
+      return;
+    }
+
     try {
-      setProcessingId(paymentId);
-      setProcessingAction("confirm");
+      setProcessingId(payment.id);
       setError("");
 
       let result = await apiRequest(
-        `/admin/payments/${paymentId}/confirm`,
+        `/admin/payments/${payment.id}/confirm`,
         {
           method: "PATCH",
         }
       );
 
-      // -------------------------------------------------
-      // FALLBACK TO POST
-      // -------------------------------------------------
-
-      if (
-        result.response.status === 405
-      ) {
+      // Fallback for POST
+      if (result.response.status === 405) {
         result = await apiRequest(
-          `/admin/payments/${paymentId}/confirm`,
+          `/admin/payments/${payment.id}/confirm`,
           {
             method: "POST",
           }
@@ -420,368 +394,41 @@ export default function PaymentsRefunds() {
       if (!result.response.ok) {
         throw new Error(
           result.data?.message ||
-            "Failed to confirm payment."
+            "Failed to receive payment."
         );
       }
 
       if (result.data?.success === false) {
         throw new Error(
           result.data?.message ||
-            "Failed to confirm payment."
+            "Failed to receive payment."
         );
       }
-
-      // -------------------------------------------------
-      // UPDATE UI
-      // -------------------------------------------------
-
-      setPayments((currentPayments) =>
-        currentPayments.map((payment) =>
-          payment.id === paymentId
-            ? {
-                ...payment,
-                payment_status: "paid",
-                paymentStatus: "paid",
-                status: "paid",
-              }
-            : payment
-        )
-      );
-    } catch (err) {
-      console.error(
-        "Confirm payment error:",
-        err
-      );
-
-      setError(
-        err?.message ||
-          "Failed to confirm payment."
-      );
-    } finally {
-      setProcessingId(null);
-      setProcessingAction("");
-    }
-  };
-
-  // ===================================================
-  // FIND REFUND REQUEST
-  // ===================================================
-
-  const findRefundRequest = async (payment) => {
-    const result = await apiRequest(
-      "/admin/payments-refunds",
-      {
-        method: "GET",
-      }
-    );
-
-    if (!result.response.ok) {
-      throw new Error(
-        result.data?.message ||
-          result.data?.error ||
-          "Unable to load refund requests."
-      );
-    }
-
-    const refundRequests = extractArray(
-      result.data
-    );
-
-    // -------------------------------------------------
-    // PAYMENT INFORMATION
-    // -------------------------------------------------
-
-    const paymentId = String(
-      payment.id ?? ""
-    );
-
-    const paymentOrderId = String(
-      payment.order_id ??
-        payment.orderId ??
-        payment.order?.id ??
-        ""
-    );
-
-    const paymentOrderNumber = String(
-      payment.order?.order_number ??
-        payment.order?.orderNumber ??
-        payment.order_number ??
-        payment.orderNumber ??
-        ""
-    );
-
-    // -------------------------------------------------
-    // FIND MATCHING REFUND REQUEST
-    // -------------------------------------------------
-
-    const refundRequest =
-      refundRequests.find((refund) => {
-        const refundPaymentId = String(
-          refund.payment_id ??
-            refund.paymentId ??
-            refund.payment?.id ??
-            ""
-        );
-
-        const refundOrderId = String(
-          refund.order_id ??
-            refund.orderId ??
-            refund.order?.id ??
-            ""
-        );
-
-        const refundOrderNumber = String(
-          refund.order?.order_number ??
-            refund.order?.orderNumber ??
-            refund.order_number ??
-            refund.orderNumber ??
-            ""
-        );
-
-        return (
-          (
-            paymentId &&
-            refundPaymentId === paymentId
-          ) ||
-          (
-            paymentOrderId &&
-            refundOrderId === paymentOrderId
-          ) ||
-          (
-            paymentOrderNumber &&
-            refundOrderNumber === paymentOrderNumber
-          )
-        );
-      });
-
-    return refundRequest || null;
-  };
-
-  // ===================================================
-  // REFUND PAYMENT
-  // ===================================================
-
-  const refundPayment = async (payment) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to refund this payment?"
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      setProcessingId(payment.id);
-      setProcessingAction("refund");
-      setError("");
-
-      // =================================================
-      // STEP 1
-      // FIND REFUND REQUEST
-      // =================================================
-
-      const refundRequest =
-        await findRefundRequest(payment);
-
-      if (!refundRequest) {
-        throw new Error(
-          "Refund request not found for this payment."
-        );
-      }
-
-      // =================================================
-      // STEP 2
-      // GET REFUND REQUEST ID
-      // =================================================
-
-      const refundRequestId =
-        refundRequest.id ??
-        refundRequest.refund_request_id ??
-        refundRequest.refundRequestId;
-
-      if (!refundRequestId) {
-        throw new Error(
-          "Refund request ID was not found."
-        );
-      }
-
-      // =================================================
-      // STEP 3
-      // GET REFUND STATUS
-      // =================================================
-
-      let refundStatus = String(
-        refundRequest.refund_status ??
-          refundRequest.refundStatus ??
-          refundRequest.status ??
-          ""
-      ).toLowerCase();
-
-      // =================================================
-      // STEP 4
-      // APPROVE IF NEEDED
-      // =================================================
-
-      if (
-        refundStatus === "pending" ||
-        refundStatus === "refund_requested" ||
-        refundStatus === "refund_pending" ||
-        refundStatus === "pending_refund" ||
-        refundStatus === "requested"
-      ) {
-        let approveResult =
-          await apiRequest(
-            `/admin/payments/${refundRequestId}/approve`,
-            {
-              method: "PATCH",
-            }
-          );
-
-        // -------------------------------------------------
-        // FALLBACK TO POST
-        // -------------------------------------------------
-
-        if (
-          approveResult.response.status ===
-          405
-        ) {
-          approveResult =
-            await apiRequest(
-              `/admin/payments/${refundRequestId}/approve`,
-              {
-                method: "POST",
-              }
-            );
-        }
-
-        if (!approveResult.response.ok) {
-          throw new Error(
-            approveResult.data?.message ||
-              "Unable to approve refund request."
-          );
-        }
-
-        if (
-          approveResult.data?.success === false
-        ) {
-          throw new Error(
-            approveResult.data?.message ||
-              "Unable to approve refund request."
-          );
-        }
-
-        // -------------------------------------------------
-        // UPDATE LOCAL STATUS
-        // -------------------------------------------------
-
-        refundStatus = "approved";
-      }
-
-      // =================================================
-      // STEP 5
-      // COMPLETE REFUND
-      // =================================================
-
-      let refundResult =
-        await apiRequest(
-          `/admin/payments/${refundRequestId}/refund`,
-          {
-            method: "PATCH",
-          }
-        );
-
-      // -------------------------------------------------
-      // FALLBACK TO POST
-      // -------------------------------------------------
-
-      if (
-        refundResult.response.status ===
-        405
-      ) {
-        refundResult =
-          await apiRequest(
-            `/admin/payments/${refundRequestId}/refund`,
-            {
-              method: "POST",
-            }
-          );
-      }
-
-      if (!refundResult.response.ok) {
-        throw new Error(
-          refundResult.data?.message ||
-            "Failed to refund payment."
-        );
-      }
-
-      if (
-        refundResult.data?.success === false
-      ) {
-        throw new Error(
-          refundResult.data?.message ||
-            "Failed to refund payment."
-        );
-      }
-
-      // =================================================
-      // STEP 6
-      // UPDATE PAYMENT IN UI
-      // =================================================
-
-      setPayments((currentPayments) =>
-        currentPayments.map((item) =>
-          item.id === payment.id
-            ? {
-                ...item,
-                payment_status: "refunded",
-                paymentStatus: "refunded",
-                refund_status: "refunded",
-                refundStatus: "refunded",
-                status: "refunded",
-                refunded_at:
-                  new Date().toISOString(),
-                refundedAt:
-                  new Date().toISOString(),
-              }
-            : item
-        )
-      );
-
-      // =================================================
-      // STEP 7
-      // REFRESH FROM BACKEND
-      // =================================================
 
       await fetchPayments();
     } catch (err) {
-      console.error(
-        "Refund payment error:",
-        err
-      );
+      console.error("Receive payment error:", err);
 
       setError(
         err?.message ||
-          "Failed to refund payment."
+          "Failed to receive payment."
       );
     } finally {
       setProcessingId(null);
-      setProcessingAction("");
     }
   };
 
-  // ===================================================
+  // =====================================================
   // FORMAT MONEY
-  // ===================================================
+  // =====================================================
 
   const formatMoney = (amount) => {
-    return `৳${Number(
-      amount || 0
-    ).toLocaleString("en-BD")}`;
+    return `৳${Number(amount || 0).toLocaleString("en-BD")}`;
   };
 
-  // ===================================================
+  // =====================================================
   // FORMAT DATE
-  // ===================================================
+  // =====================================================
 
   const formatDate = (date) => {
     if (!date) {
@@ -790,167 +437,159 @@ export default function PaymentsRefunds() {
 
     const parsedDate = new Date(date);
 
-    if (
-      Number.isNaN(
-        parsedDate.getTime()
-      )
-    ) {
+    if (Number.isNaN(parsedDate.getTime())) {
       return "-";
     }
 
-    return parsedDate.toLocaleDateString(
-      "en-BD",
-      {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }
-    );
+    return parsedDate.toLocaleDateString("en-BD", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
-  // ===================================================
+  // =====================================================
   // STATUS STYLE
-  // ===================================================
+  // =====================================================
 
   const getPaymentStatusStyle = (status) => {
-    switch (
-      String(status || "").toLowerCase()
-    ) {
-      case "paid":
+    const normalizedStatus = String(status || "")
+      .toLowerCase()
+      .trim();
+
+    switch (normalizedStatus) {
+      case "received":
         return "badge badge-green";
-
-      case "refunded":
-        return "badge badge-purple";
-
-      case "failed":
-        return "badge badge-red";
 
       case "pending":
-      case "refund_pending":
-      case "refund_requested":
-      case "pending_refund":
-      case "requested":
         return "badge badge-amber";
 
-      case "approved":
-        return "badge badge-green";
+      case "refunded":
+        return "badge badge-blue";
 
       default:
         return "badge badge-gray";
     }
   };
 
-  // ===================================================
+  // =====================================================
+  // PAYMENT TYPE STYLE
+  // =====================================================
+
+  const getPaymentTypeStyle = (payment) => {
+    const type = getPaymentType(payment);
+
+    if (type === "Cash on Delivery") {
+      return "payment-type-badge payment-type-cod";
+    }
+
+    if (type === "Online Banking") {
+      return "payment-type-badge payment-type-online";
+    }
+
+    return "payment-type-badge payment-type-unknown";
+  };
+
+  // =====================================================
   // FILTER
-  // ===================================================
+  // =====================================================
 
   const filteredPayments = useMemo(() => {
     return payments.filter((payment) => {
-      const searchValue =
-        search.trim().toLowerCase();
+      const searchValue = search
+        .trim()
+        .toLowerCase();
 
-      const transactionId =
-        String(
-          getTransactionId(payment)
-        ).toLowerCase();
+      const transactionId = String(
+        getTransactionId(payment)
+      ).toLowerCase();
 
-      const orderNumber =
-        String(
-          getOrderNumber(payment)
-        ).toLowerCase();
+      const orderNumber = String(
+        getOrderNumber(payment)
+      ).toLowerCase();
 
-      const customerName =
-        String(
-          getCustomerName(payment)
-        ).toLowerCase();
+      const customerName = String(
+        getCustomerName(payment)
+      ).toLowerCase();
 
-      const customerEmail =
-        String(
-          getCustomerEmail(payment)
-        ).toLowerCase();
+      const customerEmail = String(
+        getCustomerEmail(payment)
+      ).toLowerCase();
+
+      const paymentType = String(
+        getPaymentType(payment)
+      ).toLowerCase();
 
       const matchesSearch =
         searchValue === "" ||
         transactionId.includes(searchValue) ||
         orderNumber.includes(searchValue) ||
         customerName.includes(searchValue) ||
-        customerEmail.includes(searchValue);
+        customerEmail.includes(searchValue) ||
+        paymentType.includes(searchValue);
 
-      const status =
-        getStatus(payment);
-
-      const method =
-        String(
-          getPaymentMethod(payment)
-        ).toLowerCase();
+      const status = getStatus(payment);
 
       const matchesStatus =
         paymentStatusFilter === "all" ||
         status === paymentStatusFilter;
 
-      const matchesMethod =
-        paymentMethodFilter === "all" ||
-        method === paymentMethodFilter;
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesMethod
-      );
+      return matchesSearch && matchesStatus;
     });
   }, [
     payments,
     search,
     paymentStatusFilter,
-    paymentMethodFilter,
   ]);
 
-  // ===================================================
-  // SUMMARY
-  // ===================================================
+  // =====================================================
+  // RECEIVED AMOUNT ONLY
+  // =====================================================
 
-  const totalAmount = useMemo(() => {
-    return filteredPayments.reduce(
-      (total, payment) =>
-        total + getAmount(payment),
-      0
-    );
-  }, [filteredPayments]);
+  const receivedAmount = useMemo(() => {
+    return payments.reduce((total, payment) => {
+      const status = getStatus(payment);
 
-  const paidCount = useMemo(() => {
-    return filteredPayments.filter(
+      // ONLY RECEIVED PAYMENT WILL BE ADDED
+      if (status !== "received") {
+        return total;
+      }
+
+      return total + getAmount(payment);
+    }, 0);
+  }, [payments]);
+
+  // =====================================================
+  // RECEIVED COUNT
+  // =====================================================
+
+  const receivedCount = useMemo(() => {
+    return payments.filter(
       (payment) =>
-        getStatus(payment) === "paid"
+        getStatus(payment) === "received"
     ).length;
-  }, [filteredPayments]);
+  }, [payments]);
+
+  // =====================================================
+  // PENDING COUNT
+  // =====================================================
 
   const pendingCount = useMemo(() => {
-    return filteredPayments.filter(
-      (payment) => {
-        const status =
-          getStatus(payment);
-
-        return (
-          status === "pending" ||
-          status === "refund_pending" ||
-          status === "refund_requested" ||
-          status === "pending_refund" ||
-          status === "requested"
-        );
-      }
-    ).length;
-  }, [filteredPayments]);
-
-  const refundedCount = useMemo(() => {
-    return filteredPayments.filter(
+    return payments.filter(
       (payment) =>
-        getStatus(payment) === "refunded"
+        getStatus(payment) === "pending"
     ).length;
-  }, [filteredPayments]);
+  }, [payments]);
 
-  // ===================================================
+  // =====================================================
+  // PAYMENT CHECK COUNT
+  // =====================================================
+
+  const paymentChecksCount = payments.length;
+
+  // =====================================================
   // VIEW PAYMENT
-  // ===================================================
+  // =====================================================
 
   const viewPayment = (payment) => {
     const transaction =
@@ -968,8 +607,8 @@ export default function PaymentsRefunds() {
     const customer =
       getCustomerName(payment);
 
-    const method =
-      getPaymentMethod(payment);
+    const paymentType =
+      getPaymentType(payment);
 
     window.alert(
       `Payment Details\n\n` +
@@ -977,15 +616,15 @@ export default function PaymentsRefunds() {
         `Transaction: ${transaction}\n` +
         `Order: ${order}\n` +
         `Customer: ${customer}\n` +
+        `Payment Type: ${paymentType}\n` +
         `Amount: ${formatMoney(amount)}\n` +
-        `Method: ${method}\n` +
         `Status: ${status}`
     );
   };
 
-  // ===================================================
-  // PAGE
-  // ===================================================
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
     <div className="payments-page">
@@ -1088,7 +727,6 @@ export default function PaymentsRefunds() {
           font-size: 14px;
           font-weight: 700;
           color: #b91c1c;
-          line-height: 1.5;
         }
 
         .error-retry {
@@ -1331,53 +969,68 @@ export default function PaymentsRefunds() {
           color: #475569;
         }
 
-        .payment-method {
-          margin: 0;
-          font-size: 14px;
-          font-weight: 700;
-          text-transform: capitalize;
-          color: #334155;
-        }
-
         .badge {
           display: inline-flex;
           width: fit-content;
           border: 1px solid;
           border-radius: 9999px;
-          padding: 4px 10px;
+          padding: 5px 11px;
           font-size: 12px;
-          font-weight: 700;
+          font-weight: 800;
           text-transform: capitalize;
         }
 
         .badge-green {
-          border-color: #bbf7d0;
-          background: #f0fdf4;
-          color: #15803d;
-        }
-
-        .badge-purple {
-          border-color: #e9d5ff;
-          background: #faf5ff;
-          color: #7e22ce;
-        }
-
-        .badge-red {
-          border-color: #fecaca;
-          background: #fef2f2;
-          color: #b91c1c;
+          border-color: #86efac;
+          background: #dcfce7;
+          color: #166534;
         }
 
         .badge-amber {
-          border-color: #fde68a;
-          background: #fffbeb;
+          border-color: #fcd34d;
+          background: #fef3c7;
           color: #b45309;
         }
 
+        .badge-blue {
+          border-color: #93c5fd;
+          background: #dbeafe;
+          color: #1d4ed8;
+        }
+
         .badge-gray {
-          border-color: #e2e8f0;
-          background: #f8fafc;
-          color: #64748b;
+          border-color: #cbd5e1;
+          background: #f1f5f9;
+          color: #475569;
+        }
+
+        .payment-type-badge {
+          display: inline-flex;
+          width: fit-content;
+          border: 1px solid;
+          border-radius: 9999px;
+          padding: 5px 11px;
+          font-size: 12px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+
+        .payment-type-cod {
+          border-color: #fdba74;
+          background: #ffedd5;
+          color: #c2410c;
+        }
+
+        .payment-type-online {
+          border-color: #93c5fd;
+          background: #dbeafe;
+          color: #1d4ed8;
+        }
+
+        .payment-type-unknown {
+          border-color: #cbd5e1;
+          background: #f1f5f9;
+          color: #475569;
         }
 
         .action-stack {
@@ -1416,36 +1069,13 @@ export default function PaymentsRefunds() {
         }
 
         .confirm-btn {
-          border: 1px solid #bbf7d0;
-          background: #f0fdf4;
-          color: #15803d;
+          border: 1px solid #86efac;
+          background: #dcfce7;
+          color: #166534;
         }
 
         .confirm-btn:hover {
-          background: #dcfce7;
-        }
-
-        .refund-btn {
-          border: 1px solid #e9d5ff;
-          background: #faf5ff;
-          color: #7e22ce;
-        }
-
-        .refund-btn:hover {
-          background: #f3e8ff;
-        }
-
-        .current-tab {
-          margin-bottom: 18px;
-          display: inline-flex;
-          align-items: center;
-          border-radius: 9999px;
-          background: #eff6ff;
-          padding: 6px 12px;
-          font-size: 12px;
-          font-weight: 800;
-          color: #2563eb;
-          text-transform: capitalize;
+          background: #bbf7d0;
         }
 
         @media (min-width: 640px) {
@@ -1478,36 +1108,26 @@ export default function PaymentsRefunds() {
           }
 
           .filter-grid {
-            grid-template-columns: 1fr 220px 220px;
+            grid-template-columns: 1fr 220px;
           }
         }
       `}</style>
 
-      {/* =================================================
-          HEADER
-      ================================================= */}
+      {/* HEADER */}
 
       <div className="payments-header">
         <div className="payments-header-left">
           <div className="payments-icon-badge">
-            {isRefundTab ? (
-              <RotateCcw size={25} />
-            ) : (
-              <CreditCard size={25} />
-            )}
+            <CreditCard size={25} />
           </div>
 
           <div>
             <h1 className="payments-title">
-              {isRefundTab
-                ? "Refunds"
-                : "Payments & Refunds"}
+              Payments
             </h1>
 
             <p className="payments-subtitle">
-              {isRefundTab
-                ? "Manage customer refunds and refund requests."
-                : "Manage customer payments, confirmations and refunds."}
+              Check customer payments.
             </p>
           </div>
         </div>
@@ -1520,28 +1140,14 @@ export default function PaymentsRefunds() {
         >
           <RefreshCw
             size={17}
-            className={
-              loading ? "spin" : ""
-            }
+            className={loading ? "spin" : ""}
           />
 
           Refresh
         </button>
       </div>
 
-      {/* =================================================
-          CURRENT TAB
-      ================================================= */}
-
-      {isRefundTab && (
-        <div className="current-tab">
-          Refunds
-        </div>
-      )}
-
-      {/* =================================================
-          ERROR
-      ================================================= */}
+      {/* ERROR */}
 
       {error && (
         <div className="error-box">
@@ -1559,25 +1165,22 @@ export default function PaymentsRefunds() {
         </div>
       )}
 
-      {/* =================================================
-          SUMMARY
-      ================================================= */}
+      {/* SUMMARY */}
 
       {!loading && (
         <div className="summary-grid">
+
+          {/* RECEIVED AMOUNT ONLY */}
+
           <div className="summary-card">
             <div className="summary-card-top">
               <div>
                 <p className="summary-label">
-                  {isRefundTab
-                    ? "Total Refund Amount"
-                    : "Total Amount"}
+                  Received Amount
                 </p>
 
                 <p className="summary-value">
-                  {formatMoney(
-                    totalAmount
-                  )}
+                  {formatMoney(receivedAmount)}
                 </p>
               </div>
 
@@ -1587,15 +1190,17 @@ export default function PaymentsRefunds() {
             </div>
           </div>
 
+          {/* RECEIVED COUNT */}
+
           <div className="summary-card">
             <div className="summary-card-top">
               <div>
                 <p className="summary-label">
-                  Paid
+                  Received
                 </p>
 
                 <p className="summary-value">
-                  {paidCount}
+                  {receivedCount}
                 </p>
               </div>
 
@@ -1604,6 +1209,8 @@ export default function PaymentsRefunds() {
               </div>
             </div>
           </div>
+
+          {/* PENDING COUNT */}
 
           <div className="summary-card">
             <div className="summary-card-top">
@@ -1623,32 +1230,34 @@ export default function PaymentsRefunds() {
             </div>
           </div>
 
+          {/* PAYMENT CHECKS */}
+
           <div className="summary-card">
             <div className="summary-card-top">
               <div>
                 <p className="summary-label">
-                  Refunded
+                  Payment Checks
                 </p>
 
                 <p className="summary-value">
-                  {refundedCount}
+                  {paymentChecksCount}
                 </p>
               </div>
 
               <div className="summary-icon">
-                <RotateCcw size={20} />
+                <CreditCard size={20} />
               </div>
             </div>
           </div>
+
         </div>
       )}
 
-      {/* =================================================
-          FILTERS
-      ================================================= */}
+      {/* FILTERS */}
 
       <div className="filter-card">
         <div className="filter-grid">
+
           <div className="search-wrap">
             <Search
               size={19}
@@ -1659,15 +1268,9 @@ export default function PaymentsRefunds() {
               type="text"
               value={search}
               onChange={(event) =>
-                setSearch(
-                  event.target.value
-                )
+                setSearch(event.target.value)
               }
-              placeholder={
-                isRefundTab
-                  ? "Search refund, order, customer..."
-                  : "Search transaction, order, customer..."
-              }
+              placeholder="Search transaction, order, customer..."
               className="search-input"
             />
           </div>
@@ -1679,9 +1282,7 @@ export default function PaymentsRefunds() {
             />
 
             <select
-              value={
-                paymentStatusFilter
-              }
+              value={paymentStatusFilter}
               onChange={(event) =>
                 setPaymentStatusFilter(
                   event.target.value
@@ -1697,29 +1298,13 @@ export default function PaymentsRefunds() {
                 Pending
               </option>
 
-              <option value="paid">
-                Paid
-              </option>
-
-              <option value="failed">
-                Failed
+              <option value="received">
+                Received
               </option>
 
               <option value="refunded">
                 Refunded
               </option>
-
-              <option value="refund_pending">
-                Refund Pending
-              </option>
-
-              <option value="refund_requested">
-                Refund Requested
-              </option>
-
-              <option value="approved">
-                Approved
-              </option>
             </select>
 
             <ChevronDown
@@ -1728,55 +1313,10 @@ export default function PaymentsRefunds() {
             />
           </div>
 
-          <div className="filter-select-wrap">
-            <CreditCard
-              size={17}
-              className="filter-icon"
-            />
-
-            <select
-              value={
-                paymentMethodFilter
-              }
-              onChange={(event) =>
-                setPaymentMethodFilter(
-                  event.target.value
-                )
-              }
-              className="filter-select"
-            >
-              <option value="all">
-                All Methods
-              </option>
-
-              <option value="cod">
-                Cash on Delivery
-              </option>
-
-              <option value="online">
-                Online Payment
-              </option>
-
-              <option value="card">
-                Card
-              </option>
-
-              <option value="mobile_banking">
-                Mobile Banking
-              </option>
-            </select>
-
-            <ChevronDown
-              size={17}
-              className="filter-chevron"
-            />
-          </div>
         </div>
       </div>
 
-      {/* =================================================
-          CONTENT
-      ================================================= */}
+      {/* CONTENT */}
 
       {loading ? (
         <div className="loading-box">
@@ -1791,328 +1331,193 @@ export default function PaymentsRefunds() {
           />
 
           <p className="loading-text">
-            {isRefundTab
-              ? "Loading refunds..."
-              : "Loading payments..."}
+            Loading payments...
           </p>
         </div>
       ) : filteredPayments.length === 0 ? (
         <div className="empty-box">
           <div className="empty-icon-wrap">
-            {isRefundTab ? (
-              <RotateCcw size={27} />
-            ) : (
-              <CreditCard size={27} />
-            )}
+            <CreditCard size={27} />
           </div>
 
           <h2 className="empty-title">
-            {isRefundTab
-              ? "No Refunds Found"
-              : "No Payments Found"}
+            No Payments Found
           </h2>
 
           <p className="empty-sub">
-            {isRefundTab
-              ? "There are no refund records matching your search or filters."
-              : "Try changing your search or filters."}
+            Try changing your search or filters.
           </p>
         </div>
       ) : (
         <div className="table-wrap">
           <div className="table-scroll">
             <table className="payments-table">
+
               <thead>
                 <tr>
-                  <th>
-                    Transaction
-                  </th>
-
-                  <th>
-                    Order
-                  </th>
-
-                  <th>
-                    Customer
-                  </th>
-
-                  <th>
-                    Date
-                  </th>
-
-                  <th>
-                    Amount
-                  </th>
-
-                  <th>
-                    Method
-                  </th>
-
-                  <th>
-                    Status
-                  </th>
-
-                  <th>
-                    Action
-                  </th>
+                  <th>Transaction</th>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Payment Type</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
               </thead>
 
               <tbody>
-                {filteredPayments.map(
-                  (payment) => {
-                    const status =
-                      getStatus(
-                        payment
-                      );
+                {filteredPayments.map((payment) => {
+                  const status =
+                    getStatus(payment);
 
-                    const isPending =
-                      status ===
-                      "pending";
+                  const isPending =
+                    status === "pending";
 
-                    const isPaid =
-                      status ===
-                      "paid";
+                  const isOnline =
+                    isOnlinePayment(payment);
 
-                    const isProcessing =
-                      processingId ===
-                      payment.id;
+                  const isProcessing =
+                    processingId === payment.id;
 
-                    const orderNumber =
-                      getOrderNumber(
-                        payment
-                      );
+                  return (
+                    <tr key={payment.id}>
 
-                    const customerName =
-                      getCustomerName(
-                        payment
-                      );
+                      {/* TRANSACTION */}
 
-                    const customerEmail =
-                      getCustomerEmail(
-                        payment
-                      );
+                      <td>
+                        <p className="cell-strong">
+                          {getTransactionId(payment)}
+                        </p>
 
-                    const amount =
-                      getAmount(
-                        payment
-                      );
+                        <p className="cell-sub">
+                          ID: {payment.id}
+                        </p>
+                      </td>
 
-                    const transactionId =
-                      getTransactionId(
-                        payment
-                      );
+                      {/* ORDER */}
 
-                    const method =
-                      getPaymentMethod(
-                        payment
-                      );
+                      <td>
+                        <p className="cell-strong">
+                          {getOrderNumber(payment)}
+                        </p>
+                      </td>
 
-                    const date =
-                      getPaymentDate(
-                        payment
-                      );
+                      {/* CUSTOMER */}
 
-                    return (
-                      <tr
-                        key={
-                          payment.id
-                        }
-                      >
-                        {/* TRANSACTION */}
+                      <td>
+                        <p className="cell-name">
+                          {getCustomerName(payment)}
+                        </p>
 
-                        <td>
-                          <p className="cell-strong">
-                            {transactionId}
-                          </p>
+                        <p className="cell-sub">
+                          {getCustomerEmail(payment)}
+                        </p>
+                      </td>
 
-                          <p className="cell-sub">
-                            ID: {payment.id}
-                          </p>
-                        </td>
+                      {/* PAYMENT TYPE */}
 
-                        {/* ORDER */}
+                      <td>
+                        <span
+                          className={getPaymentTypeStyle(
+                            payment
+                          )}
+                        >
+                          {getPaymentType(payment)}
+                        </span>
+                      </td>
 
-                        <td>
-                          <p className="cell-strong">
-                            {orderNumber}
-                          </p>
-                        </td>
+                      {/* DATE */}
 
-                        {/* CUSTOMER */}
+                      <td>
+                        <p className="cell-date">
+                          {formatDate(
+                            getPaymentDate(payment)
+                          )}
+                        </p>
+                      </td>
 
-                        <td>
-                          <p className="cell-name">
-                            {customerName}
-                          </p>
+                      {/* AMOUNT */}
 
-                          <p className="cell-sub">
-                            {customerEmail}
-                          </p>
-                        </td>
+                      <td>
+                        <p className="cell-strong">
+                          {formatMoney(
+                            getAmount(payment)
+                          )}
+                        </p>
+                      </td>
 
-                        {/* DATE */}
+                      {/* STATUS */}
 
-                        <td>
-                          <p className="cell-date">
-                            {formatDate(
-                              date
-                            )}
-                          </p>
-                        </td>
+                      <td>
+                        <span
+                          className={getPaymentStatusStyle(
+                            status
+                          )}
+                        >
+                          {status}
+                        </span>
+                      </td>
 
-                        {/* AMOUNT */}
+                      {/* ACTION */}
 
-                        <td>
-                          <p className="cell-strong">
-                            {formatMoney(
-                              amount
-                            )}
-                          </p>
-                        </td>
+                      <td>
+                        <div className="action-stack">
 
-                        {/* METHOD */}
+                          {/* VIEW */}
 
-                        <td>
-                          <p className="payment-method">
-                            {String(
-                              method
-                            ).replace(
-                              /_/g,
-                              " "
-                            )}
-                          </p>
-                        </td>
-
-                        {/* STATUS */}
-
-                        <td>
-                          <span
-                            className={getPaymentStatusStyle(
-                              status
-                            )}
+                          <button
+                            type="button"
+                            className="action-btn view-btn"
+                            onClick={() =>
+                              viewPayment(payment)
+                            }
                           >
-                            {status.replace(
-                              /_/g,
-                              " "
+                            <Eye size={15} />
+                            View
+                          </button>
+
+                          {/* RECEIVE ONLINE PAYMENT */}
+
+                          {isPending &&
+                            isOnline && (
+                              <button
+                                type="button"
+                                className="action-btn confirm-btn"
+                                disabled={isProcessing}
+                                onClick={() =>
+                                  receivePayment(
+                                    payment
+                                  )
+                                }
+                              >
+                                {isProcessing ? (
+                                  <>
+                                    <RefreshCw
+                                      size={15}
+                                      className="spin"
+                                    />
+                                    Receiving...
+                                  </>
+                                ) : (
+                                  <>
+                                    <CheckCircle
+                                      size={15}
+                                    />
+                                    Received
+                                  </>
+                                )}
+                              </button>
                             )}
-                          </span>
-                        </td>
 
-                        {/* ACTION */}
+                        </div>
+                      </td>
 
-                        <td>
-                          <div className="action-stack">
-                            {/* VIEW */}
-
-                            <button
-                              type="button"
-                              className="action-btn view-btn"
-                              onClick={() =>
-                                viewPayment(
-                                  payment
-                                )
-                              }
-                            >
-                              <Eye
-                                size={15}
-                              />
-
-                              View
-                            </button>
-
-                            {/* CONFIRM PAYMENT */}
-
-                            {!isRefundTab &&
-                              isPending && (
-                                <button
-                                  type="button"
-                                  className="action-btn confirm-btn"
-                                  disabled={
-                                    isProcessing
-                                  }
-                                  onClick={() =>
-                                    confirmPayment(
-                                      payment.id
-                                    )
-                                  }
-                                >
-                                  {isProcessing &&
-                                  processingAction ===
-                                    "confirm" ? (
-                                    <>
-                                      <RefreshCw
-                                        size={
-                                          15
-                                        }
-                                        className="spin"
-                                      />
-
-                                      Confirming...
-                                    </>
-                                  ) : (
-                                    <>
-                                      <CheckCircle
-                                        size={
-                                          15
-                                        }
-                                      />
-
-                                      Confirm
-                                    </>
-                                  )}
-                                </button>
-                              )}
-
-                            {/* REFUND */}
-
-                            {!isRefundTab &&
-                              isPaid && (
-                                <button
-                                  type="button"
-                                  className="action-btn refund-btn"
-                                  disabled={
-                                    isProcessing
-                                  }
-                                  onClick={() =>
-                                    refundPayment(
-                                      payment
-                                    )
-                                  }
-                                >
-                                  {isProcessing &&
-                                  processingAction ===
-                                    "refund" ? (
-                                    <>
-                                      <RefreshCw
-                                        size={
-                                          15
-                                        }
-                                        className="spin"
-                                      />
-
-                                      Refunding...
-                                    </>
-                                  ) : (
-                                    <>
-                                      <RotateCcw
-                                        size={
-                                          15
-                                        }
-                                      />
-
-                                      Refund
-                                    </>
-                                  )}
-                                </button>
-                              )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  }
-                )}
+                    </tr>
+                  );
+                })}
               </tbody>
+
             </table>
           </div>
         </div>

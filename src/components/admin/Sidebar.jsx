@@ -3,13 +3,10 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import { useState } from "react";
-
 import {
   Zap,
   LayoutGrid,
   Package,
-  Plus,
   Tag,
   Award,
   Boxes,
@@ -19,15 +16,11 @@ import {
   Wrench,
   Users,
   Settings,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 const nav = [
   {
     label: "Overview",
-    collapsible: false,
     items: [
       {
         label: "Dashboard",
@@ -39,8 +32,6 @@ const nav = [
 
   {
     label: "Catalog",
-    collapsible: true,
-    defaultOpen: true,
     items: [
       {
         label: "All Products",
@@ -48,32 +39,14 @@ const nav = [
         path: "/admin/products",
       },
       {
-        label: "Add Product",
-        icon: Plus,
-        sub: true,
-        path: "/admin/products/create",
-      },
-      {
         label: "All Categories",
         icon: Tag,
         path: "/admin/categories",
       },
       {
-        label: "Add Category",
-        icon: Plus,
-        sub: true,
-        path: "/admin/categories/create",
-      },
-      {
         label: "All Brands",
         icon: Award,
         path: "/admin/brands",
-      },
-      {
-        label: "Add Brand",
-        icon: Plus,
-        sub: true,
-        path: "/admin/brands/create",
       },
       {
         label: "Inventory",
@@ -90,8 +63,6 @@ const nav = [
 
   {
     label: "Sales",
-    collapsible: true,
-    defaultOpen: true,
     items: [
       {
         label: "Orders",
@@ -106,15 +77,13 @@ const nav = [
       {
         label: "Refunds",
         icon: RotateCcw,
-        path: "/admin/payments-refunds?tab=refunds",
+        path: "/admin/refunds",
       },
     ],
   },
 
   {
     label: "Services",
-    collapsible: true,
-    defaultOpen: false,
     items: [
       {
         label: "Service Requests",
@@ -131,7 +100,6 @@ const nav = [
 
   {
     label: "System",
-    collapsible: false,
     items: [
       {
         label: "Settings",
@@ -144,27 +112,6 @@ const nav = [
 
 export default function AdminSidebar() {
   const location = useLocation();
-
-  const [collapsed, setCollapsed] = useState(false);
-
-  const [openGroups, setOpenGroups] = useState(() => {
-    const initial = {};
-
-    nav.forEach((group) => {
-      if (group.collapsible) {
-        initial[group.label] = !!group.defaultOpen;
-      }
-    });
-
-    return initial;
-  });
-
-  const toggleGroup = (label) => {
-    setOpenGroups((prev) => ({
-      ...prev,
-      [label]: !prev[label],
-    }));
-  };
 
   const isActive = (path) => {
     if (!path) {
@@ -192,21 +139,24 @@ export default function AdminSidebar() {
 
   return (
     <div
+      className="admin-sidebar"
       style={{
-        width: collapsed ? "64px" : "256px",
+        width: "256px",
         height: "100vh",
+        minWidth: "256px",
         backgroundColor: "#ffffff",
         borderRight: "1px solid #e2e8f0",
         display: "flex",
         flexDirection: "column",
-        transition: "width 200ms ease",
         boxSizing: "border-box",
         fontFamily: "inherit",
         overflow: "hidden",
+        flexShrink: 0,
       }}
     >
       {/* Header */}
       <div
+        className="admin-sidebar-header"
         style={{
           minHeight: "64px",
           padding: "16px",
@@ -219,6 +169,7 @@ export default function AdminSidebar() {
       >
         {/* Logo */}
         <div
+          className="admin-sidebar-logo"
           style={{
             width: "32px",
             height: "32px",
@@ -240,71 +191,32 @@ export default function AdminSidebar() {
         </div>
 
         {/* Title */}
-        {!collapsed && (
-          <div
-            style={{
-              overflow: "hidden",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: 700,
-                color: "#0f172a",
-              }}
-            >
-              Admin Panel
-            </div>
-
-            <div
-              style={{
-                fontSize: "10px",
-                color: "#94a3b8",
-              }}
-            >
-              Molla IPS & Solar
-            </div>
-          </div>
-        )}
-
-        {/* Collapse */}
-        <button
-          type="button"
-          onClick={() => setCollapsed((prev) => !prev)}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        <div
+          className="admin-sidebar-title"
           style={{
-            marginLeft: "auto",
-            width: "22px",
-            height: "22px",
-            borderRadius: "6px",
-            border: "1px solid #e2e8f0",
-            backgroundColor: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            flexShrink: 0,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
           }}
         >
-          {collapsed ? (
-            <ChevronRight
-              style={{
-                width: "12px",
-                height: "12px",
-                color: "#64748b",
-              }}
-            />
-          ) : (
-            <ChevronLeft
-              style={{
-                width: "12px",
-                height: "12px",
-                color: "#64748b",
-              }}
-            />
-          )}
-        </button>
+          <div
+            style={{
+              fontSize: "14px",
+              fontWeight: 700,
+              color: "#0f172a",
+            }}
+          >
+            Admin Panel
+          </div>
+
+          <div
+            style={{
+              fontSize: "10px",
+              color: "#94a3b8",
+            }}
+          >
+            Molla IPS & Solar
+          </div>
+        </div>
       </div>
 
       {/* Navigation */}
@@ -315,142 +227,90 @@ export default function AdminSidebar() {
           overflowY: "auto",
           overflowX: "hidden",
           padding: "12px 8px",
+          boxSizing: "border-box",
         }}
       >
-        {nav.map((group) => {
-          const groupOpen = group.collapsible
-            ? openGroups[group.label]
-            : true;
-
-          return (
+        {nav.map((group) => (
+          <div
+            key={group.label}
+            className="sidebar-group"
+            style={{
+              marginBottom: "8px",
+            }}
+          >
+            {/* Group title */}
             <div
-              key={group.label}
+              className="sidebar-group-title"
               style={{
-                marginBottom: "8px",
+                padding: "8px 10px",
+                color: "#94a3b8",
+                fontSize: "11px",
+                fontWeight: 800,
+                textTransform: "uppercase",
+                letterSpacing: "0.04em",
               }}
             >
-              {/* Group header */}
-              {group.collapsible ? (
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.label)}
-                  title={collapsed ? group.label : undefined}
-                  style={{
-                    width: "100%",
-                    border: "none",
-                    backgroundColor: "transparent",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: collapsed
-                      ? "center"
-                      : "space-between",
-                    padding: collapsed ? "8px" : "8px 10px",
-                    color: "#64748b",
-                    fontSize: "11px",
-                    fontWeight: 800,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.04em",
-                  }}
-                >
-                  {!collapsed && (
-                    <span>{group.label}</span>
-                  )}
+              {group.label}
+            </div>
 
-                  {!collapsed &&
-                    (groupOpen ? (
-                      <ChevronDown size={14} />
-                    ) : (
-                      <ChevronRight size={14} />
-                    ))}
-                </button>
-              ) : (
-                !collapsed && (
-                  <div
+            {/* Group items */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "3px",
+              }}
+            >
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.path);
+
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.path}
+                    className="nav-item"
+                    title={item.label}
                     style={{
-                      padding: "8px 10px",
-                      color: "#94a3b8",
-                      fontSize: "11px",
-                      fontWeight: 800,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.04em",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                      justifyContent: "flex-start",
+                      padding: "10px",
+                      borderRadius: "8px",
+                      textDecoration: "none",
+                      backgroundColor: active
+                        ? "#eff6ff"
+                        : "transparent",
+                      color: active
+                        ? "#2563eb"
+                        : "#475569",
+                      fontSize: "14px",
+                      fontWeight: active
+                        ? 700
+                        : 600,
+                      transition:
+                        "background-color 120ms ease, color 120ms ease",
+                      whiteSpace: "nowrap",
+                      boxSizing: "border-box",
+                      minHeight: "40px",
                     }}
                   >
-                    {group.label}
-                  </div>
-                )
-              )}
+                    <Icon
+                      className="nav-icon"
+                      size={18}
+                      strokeWidth={active ? 2.5 : 2}
+                    />
 
-              {/* Group items */}
-              {groupOpen && (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "3px",
-                  }}
-                >
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item.path);
-
-                    return (
-                      <Link
-                        key={item.label}
-                        to={item.path}
-                        title={
-                          collapsed
-                            ? item.label
-                            : undefined
-                        }
-                        className="nav-item"
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: collapsed ? "0" : "10px",
-                          justifyContent: collapsed
-                            ? "center"
-                            : "flex-start",
-                          padding: collapsed
-                            ? "10px"
-                            : item.sub
-                            ? "8px 10px 8px 30px"
-                            : "10px",
-                          borderRadius: "8px",
-                          textDecoration: "none",
-                          backgroundColor: active
-                            ? "#eff6ff"
-                            : "transparent",
-                          color: active
-                            ? "#2563eb"
-                            : "#475569",
-                          fontSize: item.sub
-                            ? "13px"
-                            : "14px",
-                          fontWeight: active
-                            ? 700
-                            : 600,
-                          transition:
-                            "background-color 120ms ease, color 120ms ease",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        <Icon
-                          size={item.sub ? 15 : 18}
-                          strokeWidth={active ? 2.5 : 2}
-                        />
-
-                        {!collapsed && (
-                          <span>{item.label}</span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
+                    <span className="nav-label">
+                      {item.label}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
 
       {/* Styles */}
@@ -478,6 +338,84 @@ export default function AdminSidebar() {
 
           .sidebar-scroll::-webkit-scrollbar-track {
             background-color: transparent;
+          }
+
+          /*
+           * Mobile sidebar
+           */
+          @media (max-width: 768px) {
+            .admin-sidebar {
+              width: 72px !important;
+              min-width: 72px !important;
+            }
+
+            .admin-sidebar-header {
+              min-height: 64px !important;
+              height: 64px !important;
+              padding: 12px !important;
+              justify-content: center !important;
+            }
+
+            .admin-sidebar-title {
+              display: none !important;
+            }
+
+            .admin-sidebar-logo {
+              width: 36px !important;
+              height: 36px !important;
+            }
+
+            .sidebar-scroll {
+              padding: 10px 8px !important;
+            }
+
+            .sidebar-group {
+              margin-bottom: 10px !important;
+            }
+
+            .sidebar-group-title {
+              display: none !important;
+            }
+
+            .nav-item {
+              width: 56px !important;
+              height: 48px !important;
+              min-height: 48px !important;
+              padding: 0 !important;
+              margin: 0 auto !important;
+              justify-content: center !important;
+              gap: 0 !important;
+              border-radius: 10px !important;
+            }
+
+            .nav-label {
+              display: none !important;
+            }
+
+            .nav-icon {
+              width: 20px !important;
+              height: 20px !important;
+            }
+          }
+
+          /*
+           * Very small phones
+           */
+          @media (max-width: 480px) {
+            .admin-sidebar {
+              width: 64px !important;
+              min-width: 64px !important;
+            }
+
+            .sidebar-scroll {
+              padding: 8px 5px !important;
+            }
+
+            .nav-item {
+              width: 50px !important;
+              height: 46px !important;
+              min-height: 46px !important;
+            }
           }
         `}
       </style>

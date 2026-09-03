@@ -53,165 +53,19 @@ export default function HeroSection() {
   const navigate = useNavigate();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 hero-section">
-      {/* Raw CSS — replaces the old inline style={{}} attributes, with responsive breakpoints */}
-      <style>{`
-        .hero-container {
-          padding-left: 64px;
-          padding-right: 64px;
-          padding-top: 8px;
-          padding-bottom: 24px;
-        }
-
-        .hero-description {
-          margin-bottom: 40px;
-          font-size: 18px;
-          line-height: 1.6;
-        }
-
-        .hero-buttons {
-          gap: 16px;
-          margin-bottom: 40px;
-        }
-
-        .hero-btn {
-          padding: 16px 32px;
-          font-size: 16px;
-        }
-
-        .hero-stats {
-          gap: 24px;
-          padding-top: 32px;
-          padding-bottom: 8px;
-        }
-
-        .hero-visual-wrapper {
-          display: flex;
-          justify-content: flex-end;
-          align-items: center;
-          padding-top: 12px;
-          padding-right: 8px;
-          padding-bottom: 12px;
-        }
-
-        .hero-visual-grid {
-          max-width: 384px;
-          width: 100%;
-          gap: 20px;
-          margin-right: 0px;
-        }
-
-        /* Tablets / small laptops */
-        @media (max-width: 1024px) {
-          .hero-container {
-            padding-left: 40px;
-            padding-right: 40px;
-          }
-
-          .hero-visual-grid {
-            max-width: 340px;
-          }
-
-          .hero-visual-wrapper {
-            padding-right: 0px;
-          }
-        }
-
-        /* Tablets / large phones */
-        @media (max-width: 768px) {
-          .hero-container {
-            padding-left: 24px;
-            padding-right: 24px;
-            padding-top: 32px;
-          }
-
-          .hero-description {
-            font-size: 16px;
-            margin-bottom: 32px;
-          }
-
-          .hero-buttons {
-            gap: 12px;
-            margin-bottom: 32px;
-          }
-
-          .hero-btn {
-            padding: 14px 24px;
-            font-size: 15px;
-          }
-
-          .hero-stats {
-            gap: 16px;
-            padding-top: 24px;
-            padding-bottom: 0px;
-          }
-
-          .hero-visual-wrapper {
-            justify-content: center;
-            padding-top: 8px;
-            padding-right: 0px;
-            padding-bottom: 8px;
-          }
-
-          .hero-visual-grid {
-            max-width: 320px;
-            margin-right: auto;
-            margin-left: auto;
-            gap: 16px;
-          }
-        }
-
-        /* Mobile phones */
-        @media (max-width: 480px) {
-          .hero-container {
-            padding-left: 16px;
-            padding-right: 16px;
-            padding-top: 24px;
-          }
-
-          .hero-description {
-            font-size: 15px;
-            margin-bottom: 24px;
-          }
-
-          .hero-buttons {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-            margin-bottom: 24px;
-          }
-
-          .hero-btn {
-            width: 100%;
-            justify-content: center;
-            padding: 14px 20px;
-            font-size: 14px;
-          }
-
-          .hero-stats {
-            gap: 12px;
-            padding-top: 20px;
-            padding-bottom: 0px;
-          }
-
-          .hero-visual-wrapper {
-            padding-top: 4px;
-            padding-bottom: 4px;
-          }
-
-          .hero-visual-grid {
-            max-width: 280px;
-            gap: 12px;
-          }
-        }
-      `}</style>
-
+    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 min-h-[88vh] place-content-center">
       {/* Decorative radial gradients */}
       <div className="pointer-events-none absolute -top-40 -left-40 h-[32rem] w-[32rem] rounded-full bg-blue-500/20 blur-3xl" />
 
       <div className="pointer-events-none absolute -bottom-40 -right-20 h-[32rem] w-[32rem] rounded-full bg-emerald-500/20 blur-3xl" />
 
-      <div className="relative mx-auto max-w-[1440px] py-20 lg:py-28 hero-container">
+      <div
+        className="relative mx-auto max-w-[1440px] py-20 lg:py-28"
+        style={{
+          paddingLeft: "64px",
+          paddingRight: "64px",
+        }}
+      >
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           {/* =====================================================
               LEFT COLUMN
@@ -232,7 +86,14 @@ export default function HeroSection() {
               For Homes & Businesses
             </h1>
 
-            <p className="max-w-lg text-slate-300 hero-description">
+            <p
+              className="max-w-lg text-slate-300"
+              style={{
+                marginBottom: "40px",
+                fontSize: "18px",
+                lineHeight: 1.6,
+              }}
+            >
               Bangladesh&apos;s most trusted provider of IPS, battery, and
               solar systems. Official warranty, professional installation,
               AI-powered recommendations.
@@ -242,13 +103,23 @@ export default function HeroSection() {
                 BUTTONS
             ===================================================== */}
 
-            <div className="flex flex-wrap items-center hero-buttons">
+            <div
+              className="flex flex-wrap items-center"
+              style={{
+                gap: "16px",
+                marginBottom: "40px",
+              }}
+            >
               {/* SHOP NOW */}
 
               <button
                 type="button"
                 onClick={() => navigate("/shop")}
-                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer hero-btn"
+                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
+                style={{
+                  padding: "16px 32px",
+                  fontSize: "16px",
+                }}
               >
                 Shop Now
 
@@ -260,7 +131,11 @@ export default function HeroSection() {
               <button
                 type="button"
                 onClick={() => navigate("/ai-recommendation")}
-                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer hero-btn"
+                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer"
+                style={{
+                  padding: "16px 32px",
+                  fontSize: "16px",
+                }}
               >
                 <Sparkles className="h-5 w-5 text-amber-400" />
 
@@ -272,7 +147,13 @@ export default function HeroSection() {
                 STATS
             ===================================================== */}
 
-            <div className="grid grid-cols-3 border-t border-white/10 hero-stats">
+            <div
+              className="grid grid-cols-3 border-t border-white/10"
+              style={{
+                gap: "24px",
+                paddingTop: "32px",
+              }}
+            >
               {stats.map((stat) => (
                 <div key={stat.label}>
                   <p className="text-xl font-bold text-white sm:text-2xl lg:text-3xl">
@@ -291,8 +172,22 @@ export default function HeroSection() {
               RIGHT COLUMN — ILLUSTRATION
           ===================================================== */}
 
-          <div className="mt-10 lg:mt-0 hero-visual-wrapper">
-            <div className="grid grid-cols-2 hero-visual-grid">
+          <div
+            className="mt-10 lg:mt-0"
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+          >
+            <div
+              className="grid grid-cols-2"
+              style={{
+                maxWidth: "384px",
+                width: "100%",
+                gap: "16px",
+                marginRight: "0px",
+              }}
+            >
               {cards.map(
                 ({
                   label,

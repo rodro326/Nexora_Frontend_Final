@@ -22,11 +22,17 @@ const styles = `
     background: #f8fafc;
     padding: 16px;
   }
+
   @media (min-width: 640px) {
-    .od-page { padding: 24px; }
+    .od-page {
+      padding: 24px;
+    }
   }
+
   @media (min-width: 1024px) {
-    .od-page { padding: 32px; }
+    .od-page {
+      padding: 32px;
+    }
   }
 
   /* Loading */
@@ -37,7 +43,11 @@ const styles = `
     justify-content: center;
     background: #f8fafc;
   }
-  .od-loading-inner { text-align: center; }
+
+  .od-loading-inner {
+    text-align: center;
+  }
+
   .od-spinner {
     margin: 0 auto;
     height: 40px;
@@ -47,9 +57,13 @@ const styles = `
     border-top-color: #2563eb;
     animation: od-spin 0.7s linear infinite;
   }
+
   @keyframes od-spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
+
   .od-loading-text {
     margin-top: 16px;
     font-size: 14px;
@@ -63,6 +77,7 @@ const styles = `
     background: #f8fafc;
     padding: 24px;
   }
+
   .od-error-banner {
     margin-bottom: 24px;
     border-radius: 12px;
@@ -70,17 +85,20 @@ const styles = `
     background: #fef2f2;
     padding: 16px;
   }
+
   .od-error-banner p {
     font-size: 14px;
     font-weight: 700;
     color: #b91c1c;
   }
+
   .od-error-box {
     border-radius: 16px;
     border: 1px solid #fecaca;
     background: #fef2f2;
     padding: 24px;
   }
+
   .od-error-box p {
     font-weight: 700;
     color: #b91c1c;
@@ -100,17 +118,30 @@ const styles = `
     padding: 0;
     transition: color 0.15s ease;
   }
-  .od-back-link:hover { color: #2563eb; }
-  .od-back-link--error { margin-bottom: 24px; }
-  .od-back-link--header { margin-bottom: 16px; }
+
+  .od-back-link:hover {
+    color: #2563eb;
+  }
+
+  .od-back-link--error {
+    margin-bottom: 24px;
+  }
+
+  .od-back-link--header {
+    margin-bottom: 16px;
+  }
 
   /* Header */
-  .od-header { margin-bottom: 24px; }
+  .od-header {
+    margin-bottom: 24px;
+  }
+
   .od-header-row {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
+
   @media (min-width: 1024px) {
     .od-header-row {
       flex-direction: row;
@@ -118,11 +149,13 @@ const styles = `
       justify-content: space-between;
     }
   }
+
   .od-header-left {
     display: flex;
     align-items: center;
     gap: 16px;
   }
+
   .od-header-icon {
     display: flex;
     height: 48px;
@@ -133,23 +166,30 @@ const styles = `
     background: #dbeafe;
     flex-shrink: 0;
   }
-  .od-header-icon svg { color: #2563eb; }
+
+  .od-header-icon svg {
+    color: #2563eb;
+  }
+
   .od-header-eyebrow {
     font-size: 14px;
     font-weight: 600;
     color: #94a3b8;
   }
+
   .od-header-title {
     margin-top: 4px;
     font-size: 24px;
     font-weight: 800;
     color: #0f172a;
   }
+
   .od-header-right {
     display: flex;
     align-items: center;
     gap: 12px;
   }
+
   .od-status-badge {
     border-radius: 9999px;
     border: 1px solid;
@@ -158,12 +198,48 @@ const styles = `
     font-weight: 800;
     text-transform: capitalize;
   }
-  .od-status-confirmed { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
-  .od-status-processing { border-color: #c7d2fe; background: #eef2ff; color: #4338ca; }
-  .od-status-assigned { border-color: #e9d5ff; background: #faf5ff; color: #7e22ce; }
-  .od-status-completed { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
-  .od-status-cancelled { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
-  .od-status-pending { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+
+  .od-status-confirmed {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .od-status-processing {
+    border-color: #c7d2fe;
+    background: #eef2ff;
+    color: #4338ca;
+  }
+
+  .od-status-assigned {
+    border-color: #e9d5ff;
+    background: #faf5ff;
+    color: #7e22ce;
+  }
+
+  .od-status-completed {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+  }
+
+  .od-status-cancelled {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .od-status-refunded {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+  }
+
+  .od-status-pending {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+  }
 
   /* Summary cards */
   .od-summary-grid {
@@ -172,12 +248,19 @@ const styles = `
     gap: 16px;
     grid-template-columns: 1fr;
   }
+
   @media (min-width: 640px) {
-    .od-summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .od-summary-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
+
   @media (min-width: 1280px) {
-    .od-summary-grid { grid-template-columns: repeat(4, 1fr); }
+    .od-summary-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
+
   .od-summary-card {
     border-radius: 16px;
     border: 1px solid #e2e8f0;
@@ -185,11 +268,13 @@ const styles = `
     padding: 20px;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   }
+
   .od-summary-row {
     display: flex;
     align-items: center;
     gap: 12px;
   }
+
   .od-summary-icon {
     display: flex;
     height: 40px;
@@ -199,32 +284,63 @@ const styles = `
     justify-content: center;
     border-radius: 12px;
   }
-  .od-summary-icon--blue { background: #eff6ff; }
-  .od-summary-icon--blue svg { color: #2563eb; }
-  .od-summary-icon--green { background: #f0fdf4; }
-  .od-summary-icon--green svg { color: #16a34a; }
-  .od-summary-icon--purple { background: #faf5ff; }
-  .od-summary-icon--purple svg { color: #9333ea; }
-  .od-summary-icon--orange { background: #fff7ed; }
-  .od-summary-icon--orange svg { color: #ea580c; }
+
+  .od-summary-icon--blue {
+    background: #eff6ff;
+  }
+
+  .od-summary-icon--blue svg {
+    color: #2563eb;
+  }
+
+  .od-summary-icon--green {
+    background: #f0fdf4;
+  }
+
+  .od-summary-icon--green svg {
+    color: #16a34a;
+  }
+
+  .od-summary-icon--purple {
+    background: #faf5ff;
+  }
+
+  .od-summary-icon--purple svg {
+    color: #9333ea;
+  }
+
+  .od-summary-icon--orange {
+    background: #fff7ed;
+  }
+
+  .od-summary-icon--orange svg {
+    color: #ea580c;
+  }
+
   .od-summary-label {
     font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
   }
+
   .od-summary-value {
     margin-top: 4px;
     font-size: 14px;
     font-weight: 700;
     color: #1e293b;
   }
+
   .od-summary-value--lg {
     margin-top: 4px;
     font-size: 20px;
     font-weight: 800;
     color: #0f172a;
   }
-  .od-summary-value--cap { text-transform: capitalize; }
+
+  .od-summary-value--cap {
+    text-transform: capitalize;
+  }
+
   .od-summary-sub {
     font-size: 12px;
     font-weight: 700;
@@ -238,9 +354,13 @@ const styles = `
     gap: 24px;
     grid-template-columns: 1fr;
   }
+
   @media (min-width: 1280px) {
-    .od-main-grid { grid-template-columns: 1fr 380px; }
+    .od-main-grid {
+      grid-template-columns: 1fr 380px;
+    }
   }
+
   .od-col {
     display: flex;
     flex-direction: column;
@@ -254,16 +374,22 @@ const styles = `
     background: #ffffff;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   }
-  .od-card--clip { overflow: hidden; }
+
+  .od-card--clip {
+    overflow: hidden;
+  }
+
   .od-card-header {
     border-bottom: 1px solid #f1f5f9;
     padding: 20px;
   }
+
   .od-card-header-row {
     display: flex;
     align-items: center;
     gap: 12px;
   }
+
   .od-card-icon {
     display: flex;
     height: 40px;
@@ -273,23 +399,52 @@ const styles = `
     justify-content: center;
     border-radius: 12px;
   }
-  .od-card-icon--blue { background: #eff6ff; }
-  .od-card-icon--blue svg { color: #2563eb; }
-  .od-card-icon--red { background: #fef2f2; }
-  .od-card-icon--red svg { color: #ef4444; }
-  .od-card-icon--purple { background: #faf5ff; }
-  .od-card-icon--purple svg { color: #9333ea; }
-  .od-card-icon--indigo { background: #eef2ff; }
-  .od-card-icon--indigo svg { color: #4f46e5; }
+
+  .od-card-icon--blue {
+    background: #eff6ff;
+  }
+
+  .od-card-icon--blue svg {
+    color: #2563eb;
+  }
+
+  .od-card-icon--red {
+    background: #fef2f2;
+  }
+
+  .od-card-icon--red svg {
+    color: #ef4444;
+  }
+
+  .od-card-icon--purple {
+    background: #faf5ff;
+  }
+
+  .od-card-icon--purple svg {
+    color: #9333ea;
+  }
+
+  .od-card-icon--indigo {
+    background: #eef2ff;
+  }
+
+  .od-card-icon--indigo svg {
+    color: #4f46e5;
+  }
+
   .od-card-title {
     font-weight: 800;
     color: #0f172a;
   }
+
   .od-card-subtitle {
     font-size: 12px;
     color: #94a3b8;
   }
-  .od-card-body { padding: 20px; }
+
+  .od-card-body {
+    padding: 20px;
+  }
 
   /* Customer info */
   .od-info-grid {
@@ -297,19 +452,25 @@ const styles = `
     gap: 20px;
     grid-template-columns: 1fr;
   }
+
   @media (min-width: 640px) {
-    .od-info-grid { grid-template-columns: repeat(3, 1fr); }
+    .od-info-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
+
   .od-info-label {
     font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
   }
+
   .od-info-value {
     margin-top: 4px;
     font-weight: 700;
     color: #1e293b;
   }
+
   .od-info-value--email {
     margin-top: 4px;
     font-weight: 600;
@@ -322,6 +483,7 @@ const styles = `
     font-weight: 700;
     color: #1e293b;
   }
+
   .od-delivery-meta {
     margin-top: 8px;
     font-size: 14px;
@@ -329,16 +491,21 @@ const styles = `
   }
 
   /* Table */
-  .od-table-wrap { overflow-x: auto; }
+  .od-table-wrap {
+    overflow-x: auto;
+  }
+
   .od-table {
     width: 100%;
     min-width: 650px;
     border-collapse: collapse;
   }
+
   .od-table thead tr {
     border-bottom: 1px solid #f1f5f9;
     background: #f8fafc;
   }
+
   .od-table th {
     padding: 16px 20px;
     text-align: left;
@@ -347,39 +514,56 @@ const styles = `
     text-transform: uppercase;
     color: #64748b;
   }
-  .od-table th.od-th-center { text-align: center; }
-  .od-table th.od-th-right { text-align: right; }
+
+  .od-table th.od-th-center {
+    text-align: center;
+  }
+
+  .od-table th.od-th-right {
+    text-align: right;
+  }
+
   .od-table tbody tr {
     border-bottom: 1px solid #f1f5f9;
   }
-  .od-table tbody tr:last-child { border-bottom: 0; }
+
+  .od-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
   .od-table td {
     padding: 20px;
   }
+
   .od-product-name {
     font-weight: 800;
     color: #1e293b;
   }
+
   .od-product-sku {
     margin-top: 4px;
     font-size: 12px;
     color: #94a3b8;
   }
+
   .od-td-center {
     text-align: center;
     font-weight: 600;
     color: #334155;
   }
+
   .od-td-center--bold {
     text-align: center;
     font-weight: 700;
     color: #334155;
   }
+
   .od-td-right {
     text-align: right;
     font-weight: 800;
     color: #0f172a;
   }
+
   .od-table-footer {
     display: flex;
     align-items: center;
@@ -388,10 +572,12 @@ const styles = `
     background: #f8fafc;
     padding: 20px;
   }
+
   .od-table-total-label {
     font-weight: 700;
     color: #475569;
   }
+
   .od-table-total-value {
     font-size: 20px;
     font-weight: 800;
@@ -403,6 +589,7 @@ const styles = `
     position: relative;
     margin-top: 20px;
   }
+
   .od-select {
     width: 100%;
     appearance: none;
@@ -418,10 +605,18 @@ const styles = `
     outline: none;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
+
   .od-select:focus {
     border-color: #3b82f6;
     background: #ffffff;
   }
+
+  .od-select:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+    background: #f1f5f9;
+  }
+
   .od-select-chevron {
     pointer-events: none;
     position: absolute;
@@ -430,6 +625,7 @@ const styles = `
     transform: translateY(-50%);
     color: #94a3b8;
   }
+
   .od-select-hint {
     margin-top: 12px;
     display: flex;
@@ -439,9 +635,15 @@ const styles = `
     line-height: 1.25rem;
     color: #94a3b8;
   }
+
   .od-select-hint svg {
     margin-top: 2px;
     flex-shrink: 0;
+  }
+
+  .od-select-hint--locked {
+    color: #b45309;
+    font-weight: 700;
   }
 
   /* Current technician */
@@ -451,11 +653,13 @@ const styles = `
     background: #f8fafc;
     padding: 16px;
   }
+
   .od-current-tech-label {
     font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
   }
+
   .od-current-tech-name {
     margin-top: 4px;
     font-weight: 800;
@@ -479,14 +683,17 @@ const styles = `
     color: #334155;
     transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
   }
+
   .od-tech-toggle:hover {
     border-color: #93c5fd;
     background: #eff6ff;
     color: #2563eb;
   }
+
   .od-tech-toggle:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+    background: #f8fafc;
   }
 
   .od-tech-list {
@@ -495,17 +702,20 @@ const styles = `
     flex-direction: column;
     gap: 8px;
   }
+
   .od-tech-empty {
     border-radius: 12px;
     border: 1px solid #e2e8f0;
     background: #f8fafc;
     padding: 16px;
   }
+
   .od-tech-empty p {
     font-size: 14px;
     font-weight: 700;
     color: #64748b;
   }
+
   .od-tech-item {
     width: 100%;
     border-radius: 12px;
@@ -516,10 +726,12 @@ const styles = `
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
+
   .od-tech-item:hover {
     border-color: #93c5fd;
     background: #eff6ff;
   }
+
   .od-tech-item--disabled {
     width: 100%;
     border-radius: 12px;
@@ -530,33 +742,46 @@ const styles = `
     cursor: not-allowed;
     opacity: 0.5;
   }
+
   .od-tech-item-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
+
   .od-tech-name {
     font-weight: 800;
     color: #1e293b;
   }
+
   .od-tech-spec {
     margin-top: 4px;
     font-size: 12px;
     color: #64748b;
   }
+
   .od-tech-phone {
     margin-top: 4px;
     font-size: 12px;
     color: #94a3b8;
   }
+
   .od-tech-status {
     border-radius: 9999px;
     padding: 4px 10px;
     font-size: 11px;
     font-weight: 700;
   }
-  .od-tech-status--active { background: #f0fdf4; color: #15803d; }
-  .od-tech-status--inactive { background: #fef2f2; color: #dc2626; }
+
+  .od-tech-status--active {
+    background: #f0fdf4;
+    color: #15803d;
+  }
+
+  .od-tech-status--inactive {
+    background: #fef2f2;
+    color: #dc2626;
+  }
 
   /* Success box */
   .od-success-box {
@@ -569,11 +794,31 @@ const styles = `
     background: #f0fdf4;
     padding: 12px;
   }
-  .od-success-box svg { color: #16a34a; }
+
+  .od-success-box svg {
+    color: #16a34a;
+  }
+
   .od-success-box p {
     font-size: 12px;
     font-weight: 700;
     color: #15803d;
+  }
+
+  /* Locked box */
+  .od-locked-box {
+    margin-top: 16px;
+    border-radius: 12px;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    padding: 12px 14px;
+  }
+
+  .od-locked-box p {
+    font-size: 12px;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: #b45309;
   }
 `;
 
@@ -597,7 +842,7 @@ export default function OrderDetails() {
   // API URL
   const API_URL =
     import.meta.env.VITE_API_URL ||
-    "http://127.0.0.1:8000/api";
+    "http://127.0.0.1:8003/api";
 
   // Auth headers
   const getHeaders = () => {
@@ -650,9 +895,23 @@ export default function OrderDetails() {
 
       setOrder(fetchedOrder);
 
-      setOrderStatus(
+      const backendOrderStatus = String(
         fetchedOrder?.order_status || "pending"
-      );
+      ).toLowerCase();
+
+      const backendPaymentStatus = String(
+        fetchedOrder?.payment_status || ""
+      ).toLowerCase();
+
+      // Refunded payment should display as Refunded
+      // Cancelled order should display as Cancelled
+      if (backendPaymentStatus === "refunded") {
+        setOrderStatus("refunded");
+      } else if (backendOrderStatus === "cancelled") {
+        setOrderStatus("cancelled");
+      } else {
+        setOrderStatus(backendOrderStatus);
+      }
 
       setTechnician(
         fetchedOrder?.technician || null
@@ -776,15 +1035,29 @@ export default function OrderDetails() {
 
   const notes = getOrderNotes();
 
+  // Lock Cancelled and Refunded orders
+  const isOrderLocked =
+    String(
+      order?.order_status || ""
+    ).toLowerCase() === "cancelled" ||
+    String(
+      order?.order_status || ""
+    ).toLowerCase() === "refunded" ||
+    String(
+      order?.payment_status || ""
+    ).toLowerCase() === "refunded";
+
   // Payment
   const paymentMethod =
     notes.payment_method ||
     order?.payment_method ||
     "N/A";
 
-  // Status style (returns a raw-CSS class name instead of Tailwind classes)
+  // Status style
   const getStatusStyle = (status) => {
-    switch (status) {
+    switch (
+      String(status || "").toLowerCase()
+    ) {
       case "confirmed":
         return "od-status-confirmed";
 
@@ -800,6 +1073,9 @@ export default function OrderDetails() {
       case "cancelled":
         return "od-status-cancelled";
 
+      case "refunded":
+        return "od-status-refunded";
+
       default:
         return "od-status-pending";
     }
@@ -808,6 +1084,11 @@ export default function OrderDetails() {
   // Assign technician
   const handleAssignTechnician =
     async (selectedTechnician) => {
+      // Cancelled / Refunded orders cannot be assigned
+      if (isOrderLocked) {
+        return;
+      }
+
       if (!selectedTechnician) {
         return;
       }
@@ -910,9 +1191,7 @@ export default function OrderDetails() {
         </button>
 
         <div className="od-error-box">
-          <p>
-            {error}
-          </p>
+          <p>{error}</p>
         </div>
       </div>
     );
@@ -946,15 +1225,12 @@ export default function OrderDetails() {
       {/* Error */}
       {error && (
         <div className="od-error-banner">
-          <p>
-            {error}
-          </p>
+          <p>{error}</p>
         </div>
       )}
 
       {/* Header */}
       <div className="od-header">
-
         <button
           type="button"
           onClick={() =>
@@ -968,17 +1244,12 @@ export default function OrderDetails() {
         </button>
 
         <div className="od-header-row">
-
           <div className="od-header-left">
-
             <div className="od-header-icon">
-              <Package
-                size={25}
-              />
+              <Package size={25} />
             </div>
 
             <div>
-
               <p className="od-header-eyebrow">
                 Order Details
               </p>
@@ -987,13 +1258,10 @@ export default function OrderDetails() {
                 {order.order_number ||
                   `Order #${order.id}`}
               </h1>
-
             </div>
-
           </div>
 
           <div className="od-header-right">
-
             <span
               className={`od-status-badge ${getStatusStyle(
                 orderStatus
@@ -1001,28 +1269,20 @@ export default function OrderDetails() {
             >
               {orderStatus}
             </span>
-
           </div>
-
         </div>
       </div>
 
       {/* Order Summary */}
       <div className="od-summary-grid">
-
         {/* Order Date */}
         <div className="od-summary-card">
-
           <div className="od-summary-row">
-
             <div className="od-summary-icon od-summary-icon--blue">
-              <Clock3
-                size={19}
-              />
+              <Clock3 size={19} />
             </div>
 
             <div>
-
               <p className="od-summary-label">
                 Order Date
               </p>
@@ -1032,26 +1292,18 @@ export default function OrderDetails() {
                   order.created_at
                 )}
               </p>
-
             </div>
-
           </div>
-
         </div>
 
         {/* Payment */}
         <div className="od-summary-card">
-
           <div className="od-summary-row">
-
             <div className="od-summary-icon od-summary-icon--green">
-              <CreditCard
-                size={19}
-              />
+              <CreditCard size={19} />
             </div>
 
             <div>
-
               <p className="od-summary-label">
                 Payment
               </p>
@@ -1064,26 +1316,18 @@ export default function OrderDetails() {
                 {order.payment_status ||
                   "N/A"}
               </span>
-
             </div>
-
           </div>
-
         </div>
 
         {/* Total */}
         <div className="od-summary-card">
-
           <div className="od-summary-row">
-
             <div className="od-summary-icon od-summary-icon--purple">
-              <Package
-                size={19}
-              />
+              <Package size={19} />
             </div>
 
             <div>
-
               <p className="od-summary-label">
                 Total Amount
               </p>
@@ -1093,26 +1337,18 @@ export default function OrderDetails() {
                   order.total_amount
                 )}
               </p>
-
             </div>
-
           </div>
-
         </div>
 
         {/* Technician */}
         <div className="od-summary-card">
-
           <div className="od-summary-row">
-
             <div className="od-summary-icon od-summary-icon--orange">
-              <UserRoundCog
-                size={19}
-              />
+              <UserRoundCog size={19} />
             </div>
 
             <div>
-
               <p className="od-summary-label">
                 Technician
               </p>
@@ -1121,36 +1357,24 @@ export default function OrderDetails() {
                 {technician?.name ||
                   "Not Assigned"}
               </p>
-
             </div>
-
           </div>
-
         </div>
-
       </div>
 
       {/* Main Grid */}
       <div className="od-main-grid">
-
         {/* LEFT */}
         <div className="od-col">
-
           {/* Customer Information */}
           <div className="od-card">
-
             <div className="od-card-header">
-
               <div className="od-card-header-row">
-
                 <div className="od-card-icon od-card-icon--blue">
-                  <User
-                    size={20}
-                  />
+                  <User size={20} />
                 </div>
 
                 <div>
-
                   <h2 className="od-card-title">
                     Customer Information
                   </h2>
@@ -1158,17 +1382,12 @@ export default function OrderDetails() {
                   <p className="od-card-subtitle">
                     Customer details
                   </p>
-
                 </div>
-
               </div>
-
             </div>
 
             <div className="od-card-body od-info-grid">
-
               <div>
-
                 <p className="od-info-label">
                   Name
                 </p>
@@ -1177,11 +1396,9 @@ export default function OrderDetails() {
                   {order.customer?.name ||
                     "N/A"}
                 </p>
-
               </div>
 
               <div>
-
                 <p className="od-info-label">
                   Email
                 </p>
@@ -1190,11 +1407,9 @@ export default function OrderDetails() {
                   {order.customer?.email ||
                     "N/A"}
                 </p>
-
               </div>
 
               <div>
-
                 <p className="od-info-label">
                   Phone
                 </p>
@@ -1203,28 +1418,19 @@ export default function OrderDetails() {
                   {order.customer?.phone ||
                     "N/A"}
                 </p>
-
               </div>
-
             </div>
-
           </div>
 
           {/* Delivery Information */}
           <div className="od-card">
-
             <div className="od-card-header">
-
               <div className="od-card-header-row">
-
                 <div className="od-card-icon od-card-icon--red">
-                  <MapPin
-                    size={20}
-                  />
+                  <MapPin size={20} />
                 </div>
 
                 <div>
-
                   <h2 className="od-card-title">
                     Delivery Information
                   </h2>
@@ -1232,15 +1438,11 @@ export default function OrderDetails() {
                   <p className="od-card-subtitle">
                     Customer delivery address
                   </p>
-
                 </div>
-
               </div>
-
             </div>
 
             <div className="od-card-body">
-
               <p className="od-delivery-address">
                 {deliveryAddress}
               </p>
@@ -1248,7 +1450,6 @@ export default function OrderDetails() {
               {(deliveryArea ||
                 deliveryCity) && (
                 <p className="od-delivery-meta">
-
                   {deliveryArea}
 
                   {deliveryArea &&
@@ -1257,27 +1458,20 @@ export default function OrderDetails() {
                     : ""}
 
                   {deliveryCity}
-
                 </p>
               )}
-
             </div>
-
           </div>
 
           {/* Ordered Products */}
           <div className="od-card od-card--clip">
-
             <div className="od-card-header">
-
               <div className="od-card-header-row">
-
                 <div className="od-card-icon od-card-icon--purple">
                   <ShoppingBagIcon />
                 </div>
 
                 <div>
-
                   <h2 className="od-card-title">
                     Ordered Products
                   </h2>
@@ -1285,21 +1479,14 @@ export default function OrderDetails() {
                   <p className="od-card-subtitle">
                     Products included in this order
                   </p>
-
                 </div>
-
               </div>
-
             </div>
 
             <div className="od-table-wrap">
-
               <table className="od-table">
-
                 <thead>
-
                   <tr>
-
                     <th>
                       Product
                     </th>
@@ -1315,19 +1502,15 @@ export default function OrderDetails() {
                     <th className="od-th-right">
                       Subtotal
                     </th>
-
                   </tr>
-
                 </thead>
 
                 <tbody>
-
                   {Array.isArray(
                     order.items
                   ) &&
                     order.items.map(
                       (item) => {
-
                         const product =
                           item.product;
 
@@ -1335,11 +1518,8 @@ export default function OrderDetails() {
                           <tr
                             key={item.id}
                           >
-
                             <td>
-
                               <div>
-
                                 <p className="od-product-name">
                                   {product?.name ||
                                     item.name ||
@@ -1352,9 +1532,7 @@ export default function OrderDetails() {
                                     item.sku ||
                                     "N/A"}
                                 </p>
-
                               </div>
-
                             </td>
 
                             <td className="od-td-center">
@@ -1374,20 +1552,15 @@ export default function OrderDetails() {
                                 item.subtotal
                               )}
                             </td>
-
                           </tr>
                         );
                       }
                     )}
-
                 </tbody>
-
               </table>
-
             </div>
 
             <div className="od-table-footer">
-
               <span className="od-table-total-label">
                 Total
               </span>
@@ -1397,29 +1570,20 @@ export default function OrderDetails() {
                   order.total_amount
                 )}
               </span>
-
             </div>
-
           </div>
-
         </div>
 
         {/* RIGHT */}
         <div className="od-col">
-
           {/* Order Status */}
           <div className="od-card od-card-body">
-
             <div className="od-card-header-row">
-
               <div className="od-card-icon od-card-icon--indigo">
-                <Truck
-                  size={20}
-                />
+                <Truck size={20} />
               </div>
 
               <div>
-
                 <h2 className="od-card-title">
                   Order Status
                 </h2>
@@ -1427,15 +1591,13 @@ export default function OrderDetails() {
                 <p className="od-card-subtitle">
                   Manage order progress
                 </p>
-
               </div>
-
             </div>
 
             <div className="od-select-wrap">
-
               <select
                 value={orderStatus}
+                disabled={isOrderLocked}
                 onChange={(e) =>
                   setOrderStatus(
                     e.target.value
@@ -1443,7 +1605,6 @@ export default function OrderDetails() {
                 }
                 className="od-select"
               >
-
                 <option value="pending">
                   Pending
                 </option>
@@ -1468,41 +1629,44 @@ export default function OrderDetails() {
                   Cancelled
                 </option>
 
+                <option value="refunded">
+                  Refunded
+                </option>
               </select>
 
               <ChevronDown
                 size={18}
                 className="od-select-chevron"
               />
-
             </div>
 
-            <p className="od-select-hint">
+            {isOrderLocked ? (
+              <div className="od-locked-box">
+                <p>
+                  {orderStatus ===
+                  "refunded"
+                    ? "This order has been refunded. Order status and technician assignment are locked."
+                    : "This order has been cancelled. Order status and technician assignment are locked."}
+                </p>
+              </div>
+            ) : (
+              <p className="od-select-hint">
+                <AlertCircle size={15} />
 
-              <AlertCircle
-                size={15}
-              />
-
-              Status is loaded from
-              the backend.
-
-            </p>
-
+                Status is loaded from
+                the backend.
+              </p>
+            )}
           </div>
 
           {/* Assign Technician */}
           <div className="od-card od-card-body">
-
             <div className="od-card-header-row">
-
               <div className="od-card-icon od-card-icon--purple">
-                <UserRoundCog
-                  size={20}
-                />
+                <UserRoundCog size={20} />
               </div>
 
               <div>
-
                 <h2 className="od-card-title">
                   Assign Technician
                 </h2>
@@ -1510,14 +1674,11 @@ export default function OrderDetails() {
                 <p className="od-card-subtitle">
                   Assign this order to a technician
                 </p>
-
               </div>
-
             </div>
 
             {/* Current Technician */}
             <div className="od-current-tech-box">
-
               <p className="od-current-tech-label">
                 Currently Assigned
               </p>
@@ -1526,156 +1687,154 @@ export default function OrderDetails() {
                 {technician?.name ||
                   "No technician assigned"}
               </p>
-
             </div>
 
             {/* Technician Button */}
             <button
               type="button"
-              disabled={assigning}
-              onClick={() =>
+              disabled={
+                assigning ||
+                isOrderLocked
+              }
+              onClick={() => {
+                if (isOrderLocked) {
+                  return;
+                }
+
                 setShowTechnicians(
                   !showTechnicians
-                )
-              }
+                );
+              }}
               className="od-tech-toggle"
             >
-
               <span>
-                {assigning
+                {isOrderLocked
+                  ? orderStatus ===
+                    "refunded"
+                    ? "Technician Assignment Locked"
+                    : "Technician Assignment Locked"
+                  : assigning
                   ? "Assigning..."
                   : "Select Technician"}
               </span>
 
-              <ChevronDown
-                size={18}
-              />
-
+              {!isOrderLocked && (
+                <ChevronDown size={18} />
+              )}
             </button>
 
             {/* Technicians */}
-            {showTechnicians && (
+            {!isOrderLocked &&
+              showTechnicians && (
+                <div className="od-tech-list">
+                  {technicians.length ===
+                  0 ? (
+                    <div className="od-tech-empty">
+                      <p>
+                        No technicians found.
+                      </p>
+                    </div>
+                  ) : (
+                    technicians.map(
+                      (item) => {
+                        const status =
+                          String(
+                            item.status || ""
+                          ).toLowerCase();
 
-              <div className="od-tech-list">
+                        const isActive =
+                          status ===
+                            "active" ||
+                          status ===
+                            "available";
 
-                {technicians.length ===
-                0 ? (
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            disabled={
+                              !isActive ||
+                              assigning
+                            }
+                            onClick={() =>
+                              handleAssignTechnician(
+                                item
+                              )
+                            }
+                            className={
+                              !isActive
+                                ? "od-tech-item--disabled"
+                                : "od-tech-item"
+                            }
+                          >
+                            <div className="od-tech-item-row">
+                              <div>
+                                <p className="od-tech-name">
+                                  {item.name ||
+                                    "Technician"}
+                                </p>
 
-                  <div className="od-tech-empty">
+                                <p className="od-tech-spec">
+                                  {item.specialization ||
+                                    "Technician"}
+                                </p>
 
-                    <p>
-                      No technicians found.
-                    </p>
+                                <p className="od-tech-phone">
+                                  {item.phone ||
+                                    "N/A"}
+                                </p>
+                              </div>
 
-                  </div>
-
-                ) : (
-
-                  technicians.map(
-                    (item) => {
-
-                      const status =
-                        String(
-                          item.status || ""
-                        ).toLowerCase();
-
-                      const isActive =
-                        status ===
-                          "active" ||
-                        status ===
-                          "available";
-
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          disabled={
-                            !isActive ||
-                            assigning
-                          }
-                          onClick={() =>
-                            handleAssignTechnician(
-                              item
-                            )
-                          }
-                          className={
-                            !isActive
-                              ? "od-tech-item--disabled"
-                              : "od-tech-item"
-                          }
-                        >
-
-                          <div className="od-tech-item-row">
-
-                            <div>
-
-                              <p className="od-tech-name">
-                                {item.name ||
-                                  "Technician"}
-                              </p>
-
-                              <p className="od-tech-spec">
-                                {item.specialization ||
-                                  "Technician"}
-                              </p>
-
-                              <p className="od-tech-phone">
-                                {item.phone ||
-                                  "N/A"}
-                              </p>
-
+                              <span
+                                className={`od-tech-status ${
+                                  isActive
+                                    ? "od-tech-status--active"
+                                    : "od-tech-status--inactive"
+                                }`}
+                              >
+                                {item.status ||
+                                  "Unknown"}
+                              </span>
                             </div>
-
-                            <span
-                              className={`od-tech-status ${
-                                isActive
-                                  ? "od-tech-status--active"
-                                  : "od-tech-status--inactive"
-                              }`}
-                            >
-                              {item.status ||
-                                "Unknown"}
-                            </span>
-
-                          </div>
-
-                        </button>
-                      );
-                    }
-                  )
-
-                )}
-
-              </div>
-            )}
+                          </button>
+                        );
+                      }
+                    )
+                  )}
+                </div>
+              )}
 
             {/* Success */}
-            {technician && (
+            {technician &&
+              !isOrderLocked && (
+                <div className="od-success-box">
+                  <CheckCircle2 size={17} />
 
-              <div className="od-success-box">
+                  <p>
+                    Technician assigned successfully.
+                  </p>
+                </div>
+              )}
 
-                <CheckCircle2
-                  size={17}
-                />
-
+            {/* Locked message */}
+            {isOrderLocked && (
+              <div className="od-locked-box">
                 <p>
-                  Technician assigned successfully.
+                  Technician cannot be assigned to a{" "}
+                  {orderStatus ===
+                  "refunded"
+                    ? "refunded"
+                    : "cancelled"}{" "}
+                  order.
                 </p>
-
               </div>
-
             )}
-
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 }
-
 
 // Small shopping bag icon
 function ShoppingBagIcon() {

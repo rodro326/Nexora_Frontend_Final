@@ -58,6 +58,7 @@ import Login from "../pages/auth/Login";
 import VerifyOtp from "../pages/auth/VerifyOtp";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import ResetPassword from "../pages/auth/ResetPassword";
+
 // =====================================================
 // ADMIN
 // =====================================================
@@ -71,6 +72,7 @@ import AdminOrderDetails from "../pages/admin/OrderDetails";
 // =====================================================
 
 import PaymentsRefunds from "../pages/admin/PaymentsRefunds";
+import Refunds from "../pages/admin/Refunds";
 
 // =====================================================
 // CATEGORY
@@ -219,19 +221,6 @@ function ProtectedRoute({ role }) {
     const technicianUser =
       getStoredJson("technician_user");
 
-    // -------------------------------------------------
-    // TECHNICIAN LOGIN CHECK
-    // -------------------------------------------------
-    //
-    // Technician authentication depends on the token
-    // and stored technician user.
-    //
-    // Do NOT check technicianUser.role here because
-    // the backend Technician model may not contain
-    // a role field.
-    //
-    // -------------------------------------------------
-
     if (!technicianToken || !technicianUser) {
       return (
         <Navigate
@@ -243,10 +232,6 @@ function ProtectedRoute({ role }) {
         />
       );
     }
-
-    // -------------------------------------------------
-    // AUTHENTICATED TECHNICIAN
-    // -------------------------------------------------
 
     return <Outlet />;
   }
@@ -530,14 +515,17 @@ function AppRouter() {
           path="/verify-otp"
           element={<VerifyOtp />}
         />
-<Route
-  path="/forgot-password"
-  element={<ForgotPassword />}
-/>
-<Route
-  path="/reset-password"
-  element={<ResetPassword />}
-/>
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
         {/* =================================================
             ADMIN PANEL
         ================================================== */}
@@ -597,12 +585,12 @@ function AppRouter() {
             <Route
               path="/admin/refunds"
               element={
-                <PaymentsRefunds />
+                <Refunds />
               }
             />
 
             {/* =================================================
-                PAYMENTS + REFUNDS
+                OLD PAYMENTS + REFUNDS PAGE
             ================================================== */}
 
             <Route
@@ -791,7 +779,7 @@ function AppRouter() {
 
           {/* =================================================
               MY ASSIGNMENTS
-          ================================================= */}
+          ================================================== */}
 
           <Route
             path="/technician/assignments"

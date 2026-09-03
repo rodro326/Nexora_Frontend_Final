@@ -1,8 +1,5 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronLeft,
-  ChevronRight,
   Bell,
   LogOut,
 } from "lucide-react";
@@ -18,13 +15,17 @@ function getFormattedToday() {
 
 function getAdminUser() {
   try {
-    const adminUser = localStorage.getItem("admin_user");
+    const adminUser =
+      localStorage.getItem("admin_user");
 
     if (adminUser) {
       return JSON.parse(adminUser);
     }
   } catch (error) {
-    console.error("Failed to read admin user:", error);
+    console.error(
+      "Failed to read admin user:",
+      error
+    );
   }
 
   return null;
@@ -36,11 +37,9 @@ export default function AdminTopbar({
 }) {
   const navigate = useNavigate();
 
-  const [collapsed, setCollapsed] = useState(false);
-
   const adminUser = getAdminUser();
 
-  // Get admin name
+  // Admin name
   const adminName =
     adminUser?.name ||
     adminUser?.username ||
@@ -48,13 +47,13 @@ export default function AdminTopbar({
     adminUser?.fullName ||
     "Admin User";
 
-  // Get admin email
+  // Admin email
   const adminEmail =
     adminUser?.email ||
     adminUser?.mail ||
     "";
 
-  // Get first letter for avatar
+  // Avatar letter
   const avatarLetter = (
     adminName !== "Admin User"
       ? adminName
@@ -101,26 +100,39 @@ export default function AdminTopbar({
       style={{
         width: "100%",
         fontFamily: "inherit",
+        backgroundColor: "#ffffff",
       }}
     >
       <style>
         {`
+          .topbar-icon-btn {
+            transition:
+              background-color 150ms ease,
+              color 150ms ease;
+          }
+
           .topbar-icon-btn:hover {
-            background-color: #f1f5f9;
+            background-color: #f8fafc;
+            color: #334155;
           }
 
           .topbar-website-btn:hover {
             background-color: #1d4ed8 !important;
+            transform: translateY(-1px);
           }
 
           .topbar-logout-btn:hover {
             background-color: #fef2f2 !important;
+            border-color: #fecaca !important;
             color: #dc2626 !important;
           }
         `}
       </style>
 
-      {/* Top row */}
+      {/* =================================================
+          TOP ROW
+      ================================================== */}
+
       <div
         style={{
           height: "64px",
@@ -128,55 +140,11 @@ export default function AdminTopbar({
           borderBottom: "1px solid #e2e8f0",
           display: "flex",
           alignItems: "center",
-          gap: "12px",
-          padding: "0 24px",
+          padding: "0 22px",
           boxSizing: "border-box",
           flexShrink: 0,
         }}
       >
-        {/* Sidebar toggle */}
-        <button
-          type="button"
-          onClick={() =>
-            setCollapsed((prev) => !prev)
-          }
-          className="topbar-icon-btn"
-          title={
-            collapsed
-              ? "Expand sidebar"
-              : "Collapse sidebar"
-          }
-          style={{
-            padding: "6px",
-            borderRadius: "8px",
-            border: "none",
-            backgroundColor: "transparent",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            flexShrink: 0,
-          }}
-        >
-          {collapsed ? (
-            <ChevronRight
-              style={{
-                width: "16px",
-                height: "16px",
-                color: "#94a3b8",
-              }}
-            />
-          ) : (
-            <ChevronLeft
-              style={{
-                width: "16px",
-                height: "16px",
-                color: "#94a3b8",
-              }}
-            />
-          )}
-        </button>
-
         {/* Right side */}
         <div
           style={{
@@ -193,10 +161,12 @@ export default function AdminTopbar({
             title="Notifications"
             style={{
               position: "relative",
-              padding: "8px",
-              borderRadius: "8px",
-              border: "none",
+              width: "34px",
+              height: "34px",
+              borderRadius: "9px",
+              border: "1px solid transparent",
               backgroundColor: "transparent",
+              color: "#64748b",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -204,22 +174,22 @@ export default function AdminTopbar({
             }}
           >
             <Bell
-              style={{
-                width: "17px",
-                height: "17px",
-                color: "#64748b",
-              }}
+              size={17}
+              strokeWidth={2}
             />
 
+            {/* Notification dot */}
             <span
               style={{
                 position: "absolute",
-                top: "4px",
-                right: "4px",
-                width: "8px",
-                height: "8px",
+                top: "7px",
+                right: "7px",
+                width: "6px",
+                height: "6px",
                 borderRadius: "50%",
                 backgroundColor: "#ef4444",
+                border: "2px solid #ffffff",
+                boxSizing: "content-box",
               }}
             />
           </button>
@@ -230,11 +200,11 @@ export default function AdminTopbar({
               width: "1px",
               height: "28px",
               backgroundColor: "#e2e8f0",
-              margin: "0 4px",
+              margin: "0 5px",
             }}
           />
 
-          {/* View website */}
+          {/* View Website */}
           <button
             type="button"
             onClick={handleViewWebsite}
@@ -246,25 +216,26 @@ export default function AdminTopbar({
               backgroundColor: "#2563eb",
               color: "#ffffff",
               border: "none",
-              borderRadius: "9px",
-              padding: "9px 14px",
-              fontSize: "13px",
+              borderRadius: "8px",
+              padding: "8px 13px",
+              fontSize: "12px",
               fontWeight: 600,
               cursor: "pointer",
               transition:
-                "background-color 0.15s ease",
+                "background-color 150ms ease, transform 150ms ease",
             }}
           >
             View Website
           </button>
 
-          {/* Admin info */}
+          {/* Admin profile */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "8px",
-              paddingLeft: "12px",
+              gap: "9px",
+              paddingLeft: "8px",
+              marginLeft: "2px",
             }}
           >
             {/* Avatar */}
@@ -272,10 +243,10 @@ export default function AdminTopbar({
               style={{
                 width: "32px",
                 height: "32px",
-                borderRadius: "8px",
+                borderRadius: "9px",
                 backgroundColor: "#2563eb",
                 color: "#ffffff",
-                fontSize: "14px",
+                fontSize: "13px",
                 fontWeight: 700,
                 display: "flex",
                 alignItems: "center",
@@ -290,14 +261,14 @@ export default function AdminTopbar({
             <div
               style={{
                 whiteSpace: "nowrap",
-                maxWidth: "220px",
+                maxWidth: "180px",
                 overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontSize: "12px",
-                  fontWeight: 600,
+                  fontWeight: 700,
                   color: "#1e293b",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -310,6 +281,7 @@ export default function AdminTopbar({
                 style={{
                   fontSize: "10px",
                   color: "#94a3b8",
+                  marginTop: "1px",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                 }}
@@ -338,15 +310,13 @@ export default function AdminTopbar({
               cursor: "pointer",
               fontSize: "12px",
               fontWeight: 600,
-              transition: "all 0.15s ease",
-              marginLeft: "4px",
+              transition: "all 150ms ease",
+              marginLeft: "3px",
             }}
           >
             <LogOut
-              style={{
-                width: "15px",
-                height: "15px",
-              }}
+              size={14}
+              strokeWidth={2}
             />
 
             Logout
@@ -354,26 +324,29 @@ export default function AdminTopbar({
         </div>
       </div>
 
-      {/* Page title */}
+      {/* =================================================
+          PAGE HEADER
+      ================================================== */}
+
       <div
         style={{
           backgroundColor: "#ffffff",
           borderBottom: "1px solid #e2e8f0",
-          padding: "16px 24px",
+          padding: "14px 24px",
           boxSizing: "border-box",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "12px",
+          minHeight: "72px",
         }}
       >
         <div>
           <div
             style={{
-              fontSize: "18px",
+              fontSize: "17px",
               fontWeight: 700,
               color: "#0f172a",
+              letterSpacing: "-0.01em",
             }}
           >
             {pageTitle}
@@ -381,22 +354,14 @@ export default function AdminTopbar({
 
           <div
             style={{
-              fontSize: "14px",
+              fontSize: "12px",
               color: "#64748b",
-              marginTop: "2px",
+              marginTop: "3px",
             }}
           >
             {subtitle}
           </div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-          }}
-        />
       </div>
     </div>
   );

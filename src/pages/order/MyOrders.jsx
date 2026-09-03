@@ -123,14 +123,22 @@ export default function MyOrders() {
     switch (status) {
       case "confirmed":
         return "mo-badge--blue";
+
       case "processing":
         return "mo-badge--indigo";
+
       case "assigned":
         return "mo-badge--purple";
+
       case "completed":
         return "mo-badge--green";
+
       case "cancelled":
         return "mo-badge--red";
+
+      case "refunded":
+        return "mo-badge--purple";
+
       default:
         return "mo-badge--amber";
     }
@@ -150,10 +158,13 @@ export default function MyOrders() {
     switch (status) {
       case "paid":
         return "mo-badge--green";
+
       case "failed":
         return "mo-badge--red";
+
       case "refunded":
         return "mo-badge--purple";
+
       default:
         return "mo-badge--amber";
     }
@@ -164,10 +175,13 @@ export default function MyOrders() {
     switch (status) {
       case "paid":
         return "Paid";
+
       case "failed":
         return "Failed";
+
       case "refunded":
         return "Refunded";
+
       default:
         return "Unpaid";
     }
@@ -191,7 +205,10 @@ export default function MyOrders() {
       return null;
     }
 
-    if (image.startsWith("http://") || image.startsWith("https://")) {
+    if (
+      image.startsWith("http://") ||
+      image.startsWith("https://")
+    ) {
       return image;
     }
 
@@ -236,7 +253,9 @@ export default function MyOrders() {
     const token = localStorage.getItem("token");
 
     if (!token) {
-      setReviewError("Your session has expired. Please login again.");
+      setReviewError(
+        "Your session has expired. Please login again."
+      );
       return;
     }
 
@@ -344,7 +363,10 @@ export default function MyOrders() {
 
         <div className="mo-loadingwrap">
           <div className="mo-loadinginner">
-            <Loader2 size={34} className="mo-spinner" />
+            <Loader2
+              size={34}
+              className="mo-spinner"
+            />
 
             <p className="mo-loadingtext">
               Loading your orders...
@@ -429,18 +451,36 @@ export default function MyOrders() {
 
             const isCod = paymentMethod === "cod";
             const isOnline = paymentMethod === "online";
+
             const isPending =
               order.order_status === "pending";
+
             const isPaid =
               order.payment_status === "paid";
+
             const isCancelled =
               order.order_status === "cancelled";
+
             const isRefunded =
               order.payment_status === "refunded";
+
             const isCompleted =
               order.order_status === "completed";
 
+            /*
+             * IMPORTANT:
+             * If payment is refunded, My Orders Status
+             * should show "Refunded" instead of the
+             * original order_status such as "assigned".
+             *
+             * Actual backend order_status remains unchanged.
+             */
+            const displayOrderStatus = isRefunded
+              ? "refunded"
+              : order.order_status;
+
             const firstItem = order.items?.[0];
+
             const firstProduct =
               firstItem?.product || {};
 
@@ -591,11 +631,11 @@ export default function MyOrders() {
 
                       <span
                         className={`mo-badge ${getOrderStatusStyle(
-                          order.order_status
+                          displayOrderStatus
                         )}`}
                       >
                         {getOrderStatusLabel(
-                          order.order_status
+                          displayOrderStatus
                         )}
                       </span>
                     </div>

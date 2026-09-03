@@ -15,721 +15,6 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-const PAYMENT_STYLES = `
-.payment-page {
-  min-height: 100vh;
-  width: 100%;
-  background-color: #f7f8fa;
-  color: #111827;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-}
-
-.payment-header {
-  border-bottom: 1px solid #e2e8f0;
-  background-color: #ffffff;
-}
-
-.payment-header-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.back-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: none;
-  background: transparent;
-  color: #475569;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.back-button:hover {
-  background-color: #f1f5f9;
-  color: #0f172a;
-}
-
-.back-button svg {
-  transition: transform 0.2s ease;
-}
-
-.back-button:hover svg {
-  transform: translateX(-3px);
-}
-
-.secure-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid #a7f3d0;
-  background-color: #ecfdf5;
-  color: #047857;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.payment-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 28px 24px 48px;
-}
-
-.title-block {
-  margin-bottom: 28px;
-}
-
-.title-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background-color: #ecfdf5;
-  color: #047857;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-
-.payment-title {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0f172a;
-  margin: 0;
-}
-
-.payment-subtitle {
-  margin-top: 8px;
-  max-width: 640px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: #64748b;
-}
-
-.progress-card {
-  margin-bottom: 32px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  padding: 16px 24px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.progress-row {
-  display: flex;
-  align-items: center;
-}
-
-.progress-step {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.progress-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background-color: #059669;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
-}
-
-.progress-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.progress-label.active {
-  color: #047857;
-}
-
-.progress-line {
-  flex: 1;
-  height: 2px;
-  margin: 0 20px;
-  background-color: #34d399;
-}
-
-.payment-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .payment-grid {
-    grid-template-columns: minmax(0, 1fr) 390px;
-  }
-}
-
-.payment-left {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.card {
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  overflow: hidden;
-}
-
-.card--elevated {
-  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
-}
-
-.method-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid #f1f5f9;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.method-header-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background-color: #0f172a;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.method-header-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.method-header-desc {
-  margin-top: 2px;
-  font-size: 14px;
-  color: #64748b;
-}
-
-.method-body {
-  padding: 24px;
-}
-
-.selector-button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  cursor: pointer;
-  text-align: left;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.selector-button:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-.selector-button.open {
-  border-color: #10b981;
-  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.1);
-}
-
-.selector-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background-color: #f1f5f9;
-  color: #64748b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.selector-icon.tone-online {
-  background-color: #e8f5f1;
-  color: #0f6857;
-}
-
-.selector-icon.tone-cod {
-  background-color: #f1f5f9;
-  color: #475569;
-}
-
-.selector-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.selector-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.selector-desc {
-  margin-top: 3px;
-  font-size: 13px;
-  color: #94a3b8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.selector-chevron {
-  flex-shrink: 0;
-  color: #94a3b8;
-  transition: transform 0.2s ease;
-}
-
-.selector-chevron.rotated {
-  transform: rotate(180deg);
-}
-
-.options-list {
-  margin-top: 16px;
-  padding: 8px;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  background-color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.option-button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  border-radius: 14px;
-  border: 1px solid transparent;
-  background-color: #ffffff;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.option-button:hover {
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-}
-
-.option-button.online:hover {
-  border-color: #a7f3d0;
-  background-color: #ecfdf5;
-}
-
-.option-button.cod:hover {
-  border-color: #cbd5e1;
-  background-color: #f8fafc;
-}
-
-.option-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.option-icon.online {
-  background-color: #ecfdf5;
-  color: #047857;
-}
-
-.option-icon.cod {
-  background-color: #f1f5f9;
-  color: #475569;
-}
-
-.option-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.option-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.option-desc {
-  margin-top: 3px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #64748b;
-}
-
-.option-arrow {
-  flex-shrink: 0;
-  color: #94a3b8;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.option-button:hover .option-arrow {
-  transform: translateX(3px);
-}
-
-.refund-card {
-  border-radius: 20px;
-  border: 1px solid #fde68a;
-  background-color: #fffbf2;
-  padding: 22px 24px;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.refund-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background-color: #ffffff;
-  color: #b45309;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-}
-
-.refund-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.refund-desc {
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #92620a;
-}
-
-.refund-link {
-  margin-top: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #047857;
-  cursor: pointer;
-}
-
-.refund-link:hover {
-  text-decoration: underline;
-}
-
-.secure-card {
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  padding: 22px 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.secure-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background-color: #ecfdf5;
-  color: #059669;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.secure-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.secure-desc {
-  margin-top: 4px;
-  font-size: 14px;
-  color: #64748b;
-}
-
-.summary-card {
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  box-shadow: 0 15px 45px rgba(15, 23, 42, 0.08);
-  overflow: hidden;
-}
-
-@media (min-width: 1024px) {
-  .summary-card-wrap {
-    position: sticky;
-    top: 24px;
-  }
-}
-
-.summary-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid #f1f5f9;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.summary-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.summary-subtitle {
-  margin-top: 4px;
-  font-size: 14px;
-  color: #64748b;
-}
-
-.summary-bag-icon {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background-color: #f1f5f9;
-  color: #64748b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.summary-items {
-  max-height: 300px;
-  overflow-y: auto;
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.summary-item {
-  border-radius: 14px;
-  border: 1px solid #f1f5f9;
-  background-color: #f8fafc;
-  padding: 14px 16px;
-}
-
-.summary-item-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.summary-item-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.summary-item-qty {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #64748b;
-}
-
-.summary-item-price {
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  white-space: nowrap;
-}
-
-.summary-breakdown {
-  margin: 0 24px 20px;
-  border-radius: 14px;
-  border: 1px solid #f1f5f9;
-  background-color: #f8fafc;
-  padding: 20px;
-}
-
-.price-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  margin-bottom: 12px;
-}
-
-.price-row:last-of-type {
-  margin-bottom: 0;
-}
-
-.price-label {
-  color: #64748b;
-}
-
-.price-value {
-  font-weight: 500;
-  color: #0f172a;
-}
-
-.price-value-free {
-  font-weight: 600;
-  color: #059669;
-}
-
-.total-row {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.total-label {
-  font-size: 15px;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.total-value {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0f172a;
-}
-
-.summary-footer {
-  border-top: 1px solid #f1f5f9;
-  background-color: rgba(236, 253, 245, 0.7);
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 12px;
-  color: #64748b;
-}
-
-.loading-wrap {
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f7f8fa;
-}
-
-.loading-box {
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  padding: 24px 32px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.loading-box p {
-  font-size: 14px;
-  font-weight: 500;
-  color: #64748b;
-  margin: 0;
-}
-
-@media (max-width: 640px) {
-  .payment-header-inner {
-    padding: 14px 16px;
-  }
-
-  .payment-main {
-    padding: 20px 16px 40px;
-  }
-
-  .payment-title {
-    font-size: 26px;
-  }
-
-  .progress-card {
-    padding: 14px 16px;
-  }
-
-  .progress-line {
-    margin: 0 12px;
-  }
-
-  .method-body {
-    padding: 18px;
-  }
-
-  .method-header {
-    padding: 16px 18px;
-  }
-
-  .refund-card,
-  .secure-card {
-    padding: 18px;
-  }
-
-  .summary-header,
-  .summary-items {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-
-  .summary-breakdown {
-    margin-left: 18px;
-    margin-right: 18px;
-  }
-
-  .summary-footer {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-}
-`;
-
 export default function Payment() {
   const navigate = useNavigate();
 
@@ -764,10 +49,10 @@ export default function Payment() {
 
   if (!checkout) {
     return (
-      <div className="loading-wrap">
+      <div className="pmt-loading-screen">
         <style>{PAYMENT_STYLES}</style>
-        <div className="loading-box">
-          <p>Loading payment...</p>
+        <div className="pmt-loading-card">
+          <p className="pmt-loading-text">Loading payment...</p>
         </div>
       </div>
     );
@@ -789,14 +74,14 @@ export default function Payment() {
           title: "Online Payment",
           description: "bKash, Nagad, Rocket, or card — pay securely.",
           icon: Smartphone,
-          tone: "tone-online",
+          toneClass: "pmt-tone-online",
         }
       : paymentMethod === "cod"
       ? {
           title: "Cash on Delivery",
           description: "Pay when your order is delivered.",
           icon: Truck,
-          tone: "tone-cod",
+          toneClass: "pmt-tone-cod",
         }
       : null;
 
@@ -830,22 +115,22 @@ export default function Payment() {
   // =====================================================
 
   return (
-    <div className="payment-page">
+    <div className="pmt-page">
       <style>{PAYMENT_STYLES}</style>
 
       {/* HEADER */}
-      <header className="payment-header">
-        <div className="payment-header-inner">
+      <header className="pmt-header">
+        <div className="pmt-header-inner">
           <button
             type="button"
             onClick={() => navigate("/checkout")}
-            className="back-button"
+            className="pmt-back-btn"
           >
             <ArrowLeft size={18} />
             <span>Back to checkout</span>
           </button>
 
-          <div className="secure-badge">
+          <div className="pmt-secure-badge">
             <ShieldCheck size={15} />
             Secure Payment
           </div>
@@ -853,70 +138,66 @@ export default function Payment() {
       </header>
 
       {/* MAIN */}
-      <main className="payment-main">
+      <main className="pmt-main">
         {/* TITLE */}
-        <div className="title-block">
-          <div className="title-badge">
+        <div className="pmt-title-block">
+          <div className="pmt-eyebrow">
             <LockKeyhole size={14} />
             Safe &amp; secure checkout
           </div>
 
-          <h1 className="payment-title">Payment</h1>
+          <h1 className="pmt-title">Payment</h1>
 
-          <p className="payment-subtitle">
+          <p className="pmt-subtitle">
             Choose your preferred payment method to complete your order.
           </p>
         </div>
 
         {/* PROGRESS */}
-        <div className="progress-card">
-          <div className="progress-row">
-            <div className="progress-step">
-              <div className="progress-icon">
+        <div className="pmt-progress">
+          <div className="pmt-progress-row">
+            <div className="pmt-progress-step">
+              <div className="pmt-step-icon pmt-step-icon-done">
                 <CheckCircle2 size={18} />
               </div>
-              <span className="progress-label">Delivery</span>
+              <span className="pmt-step-label pmt-step-label-done">Delivery</span>
             </div>
 
-            <div className="progress-line" />
+            <div className="pmt-progress-line" />
 
-            <div className="progress-step">
-              <div className="progress-icon">
+            <div className="pmt-progress-step">
+              <div className="pmt-step-icon pmt-step-icon-done">
                 <CreditCard size={17} />
               </div>
-              <span className="progress-label active">Payment</span>
+              <span className="pmt-step-label pmt-step-label-active">Payment</span>
             </div>
           </div>
         </div>
 
         {/* GRID */}
-        <div className="payment-grid">
+        <div className="pmt-grid">
           {/* LEFT */}
-          <section className="payment-left">
+          <section className="pmt-left-col">
             {/* PAYMENT METHOD */}
-            <div className="card card--elevated">
-              <div className="method-header">
-                <div className="method-header-icon">
+            <div className="pmt-card">
+              <div className="pmt-card-header">
+                <div className="pmt-card-header-icon">
                   <CreditCard size={20} />
                 </div>
                 <div>
-                  <h2 className="method-header-title">Payment method</h2>
-                  <p className="method-header-desc">
-                    Select how you want to pay.
-                  </p>
+                  <h2 className="pmt-card-title">Payment method</h2>
+                  <p className="pmt-card-subtitle">Select how you want to pay.</p>
                 </div>
               </div>
 
-              <div className="method-body">
+              <div className="pmt-card-body">
                 <button
                   type="button"
                   onClick={() => setIsPaymentOpen((prev) => !prev)}
-                  className={`selector-button ${isPaymentOpen ? "open" : ""}`}
+                  className={`pmt-select-btn ${isPaymentOpen ? "pmt-select-btn-open" : ""}`}
                 >
                   <div
-                    className={`selector-icon ${
-                      selectedPayment ? selectedPayment.tone : ""
-                    }`}
+                    className={`pmt-select-icon ${selectedPayment ? selectedPayment.toneClass : ""}`}
                   >
                     {selectedPayment ? (
                       <selectedPayment.icon size={20} />
@@ -925,22 +206,16 @@ export default function Payment() {
                     )}
                   </div>
 
-                  <div className="selector-text">
+                  <div className="pmt-select-text">
                     {selectedPayment ? (
                       <>
-                        <p className="selector-title">
-                          {selectedPayment.title}
-                        </p>
-                        <p className="selector-desc">
-                          {selectedPayment.description}
-                        </p>
+                        <p className="pmt-select-title">{selectedPayment.title}</p>
+                        <p className="pmt-select-desc">{selectedPayment.description}</p>
                       </>
                     ) : (
                       <>
-                        <p className="selector-title">
-                          Select a payment method
-                        </p>
-                        <p className="selector-desc">
+                        <p className="pmt-select-title">Select a payment method</p>
+                        <p className="pmt-select-desc">
                           Choose Online Payment or Cash on Delivery
                         </p>
                       </>
@@ -949,46 +224,44 @@ export default function Payment() {
 
                   <ChevronDown
                     size={20}
-                    className={`selector-chevron ${
-                      isPaymentOpen ? "rotated" : ""
-                    }`}
+                    className={`pmt-chevron ${isPaymentOpen ? "pmt-chevron-open" : ""}`}
                   />
                 </button>
 
                 {isPaymentOpen && (
-                  <div className="options-list">
+                  <div className="pmt-options">
                     <button
                       type="button"
                       onClick={() => handlePaymentSelect("online")}
-                      className="option-button online"
+                      className="pmt-option pmt-option-online"
                     >
-                      <div className="option-icon online">
+                      <div className="pmt-option-icon pmt-option-icon-online">
                         <Smartphone size={20} />
                       </div>
-                      <div className="option-text">
-                        <p className="option-title">Online Payment</p>
-                        <p className="option-desc">
+                      <div className="pmt-option-text">
+                        <p className="pmt-option-title">Online Payment</p>
+                        <p className="pmt-option-desc">
                           bKash, Nagad, Rocket, or card — pay securely.
                         </p>
                       </div>
-                      <ArrowRight size={18} className="option-arrow" />
+                      <ArrowRight size={18} className="pmt-option-arrow" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handlePaymentSelect("cod")}
-                      className="option-button cod"
+                      className="pmt-option pmt-option-cod"
                     >
-                      <div className="option-icon cod">
+                      <div className="pmt-option-icon pmt-option-icon-cod">
                         <Truck size={20} />
                       </div>
-                      <div className="option-text">
-                        <p className="option-title">Cash on Delivery</p>
-                        <p className="option-desc">
+                      <div className="pmt-option-text">
+                        <p className="pmt-option-title">Cash on Delivery</p>
+                        <p className="pmt-option-desc">
                           Pay when your order is delivered.
                         </p>
                       </div>
-                      <ArrowRight size={18} className="option-arrow" />
+                      <ArrowRight size={18} className="pmt-option-arrow" />
                     </button>
                   </div>
                 )}
@@ -996,20 +269,20 @@ export default function Payment() {
             </div>
 
             {/* REFUND POLICY */}
-            <div className="refund-card">
-              <div className="refund-icon">
+            <div className="pmt-refund-box">
+              <div className="pmt-refund-icon">
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <h3 className="refund-title">Refund policy</h3>
-                <p className="refund-desc">
+                <h3 className="pmt-refund-title">Refund policy</h3>
+                <p className="pmt-refund-text">
                   Please review our refund and return guidelines before
                   completing your payment.
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate("/refund-policy")}
-                  className="refund-link"
+                  className="pmt-refund-link"
                 >
                   View refund policy
                   <ArrowRight size={15} />
@@ -1018,13 +291,13 @@ export default function Payment() {
             </div>
 
             {/* SECURE PAYMENT */}
-            <div className="secure-card">
-              <div className="secure-icon">
+            <div className="pmt-secure-box">
+              <div className="pmt-secure-icon">
                 <CheckCircle2 size={20} />
               </div>
               <div>
-                <h3 className="secure-title">Your payment is secure</h3>
-                <p className="secure-desc">
+                <h3 className="pmt-secure-title">Your payment is secure</h3>
+                <p className="pmt-secure-text">
                   Your payment information is handled securely.
                 </p>
               </div>
@@ -1032,22 +305,22 @@ export default function Payment() {
           </section>
 
           {/* ORDER SUMMARY */}
-          <aside className="summary-card-wrap">
-            <div className="summary-card">
-              <div className="summary-header">
+          <aside className="pmt-aside">
+            <div className="pmt-summary-card">
+              <div className="pmt-summary-header">
                 <div>
-                  <h2 className="summary-title">Order summary</h2>
-                  <p className="summary-subtitle">
+                  <h2 className="pmt-summary-title">Order summary</h2>
+                  <p className="pmt-summary-subtitle">
                     {items.length} {items.length === 1 ? "item" : "items"} in
                     your order
                   </p>
                 </div>
-                <div className="summary-bag-icon">
+                <div className="pmt-summary-bag">
                   <ShoppingBag size={18} />
                 </div>
               </div>
 
-              <div className="summary-items">
+              <div className="pmt-summary-items">
                 {items.map((item, index) => {
                   const price = Number(
                     item.discount_price ??
@@ -1060,16 +333,16 @@ export default function Payment() {
                   return (
                     <div
                       key={item.id || item.product_id || index}
-                      className="summary-item"
+                      className="pmt-summary-item"
                     >
-                      <div className="summary-item-row">
+                      <div className="pmt-summary-item-row">
                         <div>
-                          <p className="summary-item-name">
+                          <p className="pmt-summary-item-name">
                             {item.name || item.title || "Product"}
                           </p>
-                          <p className="summary-item-qty">Qty: {quantity}</p>
+                          <p className="pmt-summary-item-qty">Qty: {quantity}</p>
                         </div>
-                        <p className="summary-item-price">
+                        <p className="pmt-summary-item-price">
                           {formatMoney(price * quantity)}
                         </p>
                       </div>
@@ -1078,29 +351,27 @@ export default function Payment() {
                 })}
               </div>
 
-              <div className="summary-breakdown">
-                <div className="price-row">
-                  <span className="price-label">Subtotal</span>
-                  <span className="price-value">{formatMoney(subtotal)}</span>
+              <div className="pmt-summary-totals">
+                <div className="pmt-total-row">
+                  <span className="pmt-total-label">Subtotal</span>
+                  <span className="pmt-total-value">{formatMoney(subtotal)}</span>
                 </div>
-                <div className="price-row">
-                  <span className="price-label">Delivery</span>
-                  <span className="price-value">
-                    {formatMoney(deliveryFee)}
-                  </span>
+                <div className="pmt-total-row">
+                  <span className="pmt-total-label">Delivery</span>
+                  <span className="pmt-total-value">{formatMoney(deliveryFee)}</span>
                 </div>
-                <div className="price-row">
-                  <span className="price-label">Installation</span>
-                  <span className="price-value-free">Free</span>
+                <div className="pmt-total-row pmt-total-row-last">
+                  <span className="pmt-total-label">Installation</span>
+                  <span className="pmt-total-free">Free</span>
                 </div>
 
-                <div className="total-row">
-                  <span className="total-label">Total</span>
-                  <span className="total-value">{formatMoney(total)}</span>
+                <div className="pmt-grand-total-row">
+                  <span className="pmt-grand-total-label">Total</span>
+                  <span className="pmt-grand-total-value">{formatMoney(total)}</span>
                 </div>
               </div>
 
-              <div className="summary-footer">
+              <div className="pmt-summary-footer">
                 <CheckCircle2 size={15} />
                 <span>Your payment information is handled securely.</span>
               </div>
@@ -1111,3 +382,771 @@ export default function Payment() {
     </div>
   );
 }
+
+// =====================================================
+// RAW CSS (no Tailwind) — same design, fully responsive
+// =====================================================
+
+const PAYMENT_STYLES = `
+  * {
+    box-sizing: border-box;
+  }
+
+  .pmt-page {
+    min-height: 100vh;
+    width: 100%;
+    background: #f7f8fa;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0f172a;
+  }
+
+  .pmt-loading-screen {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #f7f8fa;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  .pmt-loading-card {
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    padding: 24px 32px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .pmt-loading-text {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  /* HEADER */
+  .pmt-header {
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+  }
+
+  .pmt-header-inner {
+    margin: 0 auto;
+    max-width: 1280px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-header-inner {
+      padding: 16px 24px;
+    }
+  }
+
+  .pmt-back-btn {
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 0;
+    background: transparent;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pmt-back-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  .pmt-back-btn:hover svg {
+    transform: translateX(-2px);
+  }
+
+  .pmt-back-btn svg {
+    transition: transform 0.2s ease;
+  }
+
+  .pmt-secure-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  /* MAIN */
+  .pmt-main {
+    margin: 0 auto;
+    max-width: 1280px;
+    padding: 20px 16px 40px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-main {
+      padding: 28px 24px 48px;
+    }
+  }
+
+  /* TITLE */
+  .pmt-title-block {
+    margin-bottom: 28px;
+  }
+
+  .pmt-eyebrow {
+    margin-bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    background: #ecfdf5;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  .pmt-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-title {
+      font-size: 32px;
+    }
+  }
+
+  .pmt-subtitle {
+    margin-top: 8px;
+    max-width: 640px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #64748b;
+  }
+
+  /* PROGRESS */
+  .pmt-progress {
+    margin-bottom: 32px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  @media (min-width: 640px) {
+    .pmt-progress {
+      padding: 16px 24px;
+    }
+  }
+
+  .pmt-progress-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .pmt-progress-step {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pmt-step-icon {
+    display: flex;
+    height: 36px;
+    width: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: #fff;
+  }
+
+  .pmt-step-icon-done {
+    background: #059669;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+  }
+
+  .pmt-step-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .pmt-step-label-done {
+    color: #334155;
+  }
+
+  .pmt-step-label-active {
+    color: #047857;
+  }
+
+  .pmt-progress-line {
+    margin: 0 12px;
+    height: 2px;
+    flex: 1;
+    background: #34d399;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-progress-line {
+      margin: 0 20px;
+    }
+  }
+
+  /* GRID */
+  .pmt-grid {
+    display: grid;
+    align-items: start;
+    gap: 28px;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 1024px) {
+    .pmt-grid {
+      grid-template-columns: minmax(0, 1fr) 390px;
+    }
+  }
+
+  .pmt-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* CARD */
+  .pmt-card {
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+  }
+
+  .pmt-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 16px 18px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-card-header {
+      padding: 20px 24px;
+    }
+  }
+
+  .pmt-card-header-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #fff;
+  }
+
+  .pmt-card-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-card-subtitle {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  .pmt-card-body {
+    padding: 18px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-card-body {
+      padding: 24px;
+    }
+  }
+
+  /* SELECT BUTTON */
+  .pmt-select-btn {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    gap: 16px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    padding: 16px 20px;
+    text-align: left;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .pmt-select-btn:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .pmt-select-btn-open {
+    border-color: #10b981;
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.1);
+  }
+
+  .pmt-select-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #f1f5f9;
+    color: #64748b;
+  }
+
+  .pmt-tone-online {
+    background: #e8f5f1;
+    color: #0f6857;
+  }
+
+  .pmt-tone-cod {
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .pmt-select-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .pmt-select-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-select-desc {
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .pmt-chevron {
+    flex-shrink: 0;
+    color: #94a3b8;
+    transition: transform 0.2s ease;
+  }
+
+  .pmt-chevron-open {
+    transform: rotate(180deg);
+  }
+
+  /* OPTIONS DROPDOWN */
+  .pmt-options {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    padding: 8px;
+  }
+
+  .pmt-option {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    gap: 16px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: #fff;
+    padding: 16px 20px;
+    text-align: left;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .pmt-option-online:hover {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .pmt-option-cod:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .pmt-option:hover .pmt-option-arrow {
+    transform: translateX(2px);
+  }
+
+  .pmt-option-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+  }
+
+  .pmt-option-icon-online {
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .pmt-option-icon-cod {
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .pmt-option-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .pmt-option-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-option-desc {
+    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+  }
+
+  .pmt-option-arrow {
+    flex-shrink: 0;
+    color: #94a3b8;
+    transition: transform 0.2s ease;
+  }
+
+  /* REFUND POLICY */
+  .pmt-refund-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border-radius: 20px;
+    border: 1px solid #fde68a;
+    background: #fffbf2;
+    padding: 18px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-refund-box {
+      padding: 22px 24px;
+    }
+  }
+
+  .pmt-refund-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #fff;
+    color: #b45309;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
+  .pmt-refund-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-refund-text {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #92620a;
+  }
+
+  .pmt-refund-link {
+    margin-top: 12px;
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  .pmt-refund-link:hover {
+    text-decoration: underline;
+  }
+
+  /* SECURE PAYMENT BOX */
+  .pmt-secure-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    padding: 18px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-secure-box {
+      padding: 22px 24px;
+    }
+  }
+
+  .pmt-secure-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #ecfdf5;
+    color: #059669;
+  }
+
+  .pmt-secure-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-secure-text {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  /* ASIDE / ORDER SUMMARY */
+  .pmt-aside {
+    position: static;
+  }
+
+  @media (min-width: 1024px) {
+    .pmt-aside {
+      position: sticky;
+      top: 24px;
+    }
+  }
+
+  .pmt-summary-card {
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.08);
+  }
+
+  .pmt-summary-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 20px 18px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-summary-header {
+      padding: 20px 24px;
+    }
+  }
+
+  .pmt-summary-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-summary-subtitle {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  .pmt-summary-bag {
+    display: flex;
+    height: 40px;
+    width: 40px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #64748b;
+  }
+
+  .pmt-summary-items {
+    display: flex;
+    max-height: 300px;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    padding: 20px 18px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-summary-items {
+      padding: 20px 24px;
+    }
+  }
+
+  .pmt-summary-item {
+    border-radius: 14px;
+    border: 1px solid #f1f5f9;
+    background: #f8fafc;
+    padding: 14px 16px;
+  }
+
+  .pmt-summary-item-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .pmt-summary-item-name {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-summary-item-qty {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .pmt-summary-item-price {
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-summary-totals {
+    margin: 0 18px 20px;
+    border-radius: 14px;
+    border: 1px solid #f1f5f9;
+    background: #f8fafc;
+    padding: 20px;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-summary-totals {
+      margin: 0 24px 20px;
+    }
+  }
+
+  .pmt-total-row {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+
+  .pmt-total-row-last {
+    margin-bottom: 0;
+  }
+
+  .pmt-total-label {
+    color: #64748b;
+  }
+
+  .pmt-total-value {
+    font-weight: 500;
+    color: #0f172a;
+  }
+
+  .pmt-total-free {
+    font-weight: 600;
+    color: #059669;
+  }
+
+  .pmt-grand-total-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 16px;
+  }
+
+  .pmt-grand-total-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .pmt-grand-total-value {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+
+  .pmt-summary-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-top: 1px solid #f1f5f9;
+    background: rgba(236, 253, 245, 0.7);
+    padding: 14px 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (min-width: 640px) {
+    .pmt-summary-footer {
+      padding: 14px 24px;
+    }
+  }
+`;
