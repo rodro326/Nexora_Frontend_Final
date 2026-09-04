@@ -3,10 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import {
   FiArrowLeft,
-  FiCalendar,
   FiCheck,
   FiClipboard,
-  FiClock,
   FiMapPin,
   FiPackage,
   FiPhone,
@@ -22,24 +20,23 @@ export default function MyAssignmentView() {
   const API_BASE_URL = "http://127.0.0.1:8000/api";
 
   const [assignment, setAssignment] = useState(null);
-
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // ============================================================
+  // =========================================================
   // TOKEN
-  // ============================================================
+  // =========================================================
 
   const getToken = () => {
     return localStorage.getItem("technician_token");
   };
 
-  // ============================================================
-  // NORMALIZE BOOLEAN
-  // ============================================================
+  // =========================================================
+  // BOOLEAN
+  // =========================================================
 
   const toBoolean = (value) => {
     if (typeof value === "boolean") {
@@ -75,9 +72,9 @@ export default function MyAssignmentView() {
     return Boolean(value);
   };
 
-  // ============================================================
-  // NORMALIZE STATUS
-  // ============================================================
+  // =========================================================
+  // STATUS
+  // =========================================================
 
   const normalizeStatus = (status) => {
     if (!status) {
@@ -90,9 +87,9 @@ export default function MyAssignmentView() {
       .replace(/\s+/g, "_");
   };
 
-  // ============================================================
-  // GET ASSIGNMENT FROM API RESPONSE
-  // ============================================================
+  // =========================================================
+  // EXTRACT ASSIGNMENT
+  // =========================================================
 
   const extractAssignment = (data) => {
     if (!data) {
@@ -122,9 +119,9 @@ export default function MyAssignmentView() {
     return data;
   };
 
-  // ============================================================
+  // =========================================================
   // FETCH ASSIGNMENT
-  // ============================================================
+  // =========================================================
 
   const fetchAssignment = async () => {
     try {
@@ -170,25 +167,7 @@ export default function MyAssignmentView() {
         throw new Error("Assignment details not found.");
       }
 
-      console.log(
-        "FULL ASSIGNMENT RESPONSE:",
-        assignmentData
-      );
-
-      console.log(
-        "technician_received:",
-        assignmentData.technician_received
-      );
-
-      console.log(
-        "order_status:",
-        assignmentData.order_status
-      );
-
-      console.log(
-        "status:",
-        assignmentData.status
-      );
+      console.log("FULL ASSIGNMENT RESPONSE:", assignmentData);
 
       setAssignment(assignmentData);
     } catch (err) {
@@ -206,17 +185,13 @@ export default function MyAssignmentView() {
     }
   };
 
-  // ============================================================
-  // INITIAL FETCH
-  // ============================================================
-
   useEffect(() => {
     fetchAssignment();
   }, [id]);
 
-  // ============================================================
-  // STATUS
-  // ============================================================
+  // =========================================================
+  // CURRENT STATUS
+  // =========================================================
 
   const currentStatus = normalizeStatus(
     assignment?.order_status ||
@@ -225,9 +200,9 @@ export default function MyAssignmentView() {
       "assigned"
   );
 
-  // ============================================================
+  // =========================================================
   // TECHNICIAN RECEIVED
-  // ============================================================
+  // =========================================================
 
   const technicianReceived = toBoolean(
     assignment?.technician_received ??
@@ -237,9 +212,51 @@ export default function MyAssignmentView() {
       false
   );
 
-  // ============================================================
+  // =========================================================
+  // PAYMENT METHOD
+  // =========================================================
+
+  const getPaymentMethod = () => {
+    const method =
+      assignment?.payment_method ||
+      assignment?.paymentMethod ||
+      assignment?.order?.payment_method ||
+      "";
+
+    const normalized = String(method)
+      .trim()
+      .toLowerCase();
+
+    if (
+      normalized === "cod" ||
+      normalized === "cash" ||
+      normalized === "cash_on_delivery" ||
+      normalized === "cash on delivery"
+    ) {
+      return "cod";
+    }
+
+    if (
+      normalized === "online" ||
+      normalized === "online_payment" ||
+      normalized === "online banking" ||
+      normalized === "online_banking" ||
+      normalized === "card"
+    ) {
+      return "online";
+    }
+
+    return normalized;
+  };
+
+  const paymentMethod = getPaymentMethod();
+
+  const isCOD = paymentMethod === "cod";
+  const isOnline = paymentMethod === "online";
+
+  // =========================================================
   // STATUS LABEL
-  // ============================================================
+  // =========================================================
 
   const getStatusLabel = (status) => {
     if (!status) {
@@ -253,9 +270,9 @@ export default function MyAssignmentView() {
       );
   };
 
-  // ============================================================
+  // =========================================================
   // STATUS COLOR
-  // ============================================================
+  // =========================================================
 
   const getStatusColor = (status) => {
     switch (normalizeStatus(status)) {
@@ -303,9 +320,9 @@ export default function MyAssignmentView() {
     }
   };
 
-  // ============================================================
+  // =========================================================
   // DATE
-  // ============================================================
+  // =========================================================
 
   const formatDate = (date) => {
     if (!date) {
@@ -325,9 +342,9 @@ export default function MyAssignmentView() {
     });
   };
 
-  // ============================================================
+  // =========================================================
   // DATE TIME
-  // ============================================================
+  // =========================================================
 
   const formatDateTime = (date) => {
     if (!date) {
@@ -349,9 +366,9 @@ export default function MyAssignmentView() {
     });
   };
 
-  // ============================================================
+  // =========================================================
   // CUSTOMER
-  // ============================================================
+  // =========================================================
 
   const getCustomerName = () => {
     return (
@@ -383,9 +400,9 @@ export default function MyAssignmentView() {
     );
   };
 
-  // ============================================================
+  // =========================================================
   // ORDER NUMBER
-  // ============================================================
+  // =========================================================
 
   const getOrderNumber = () => {
     return (
@@ -398,9 +415,9 @@ export default function MyAssignmentView() {
     );
   };
 
-  // ============================================================
+  // =========================================================
   // ADDRESS
-  // ============================================================
+  // =========================================================
 
   const getAddress = () => {
     if (assignment?.address) {
@@ -426,23 +443,21 @@ export default function MyAssignmentView() {
     return "Address not available";
   };
 
-  // ============================================================
+  // =========================================================
   // ITEMS
-  // ============================================================
+  // =========================================================
 
   const getItems = () => {
-    if (
-      !Array.isArray(assignment?.items)
-    ) {
+    if (!Array.isArray(assignment?.items)) {
       return [];
     }
 
     return assignment.items;
   };
 
-  // ============================================================
+  // =========================================================
   // PRODUCT NAME
-  // ============================================================
+  // =========================================================
 
   const getProductName = (item) => {
     return (
@@ -455,9 +470,9 @@ export default function MyAssignmentView() {
     );
   };
 
-  // ============================================================
+  // =========================================================
   // PRODUCT PRICE
-  // ============================================================
+  // =========================================================
 
   const getProductPrice = (item) => {
     return (
@@ -468,21 +483,17 @@ export default function MyAssignmentView() {
     );
   };
 
-  // ============================================================
+  // =========================================================
   // QUANTITY
-  // ============================================================
+  // =========================================================
 
   const getQuantity = (item) => {
-    return (
-      item?.quantity ??
-      item?.qty ??
-      1
-    );
+    return item?.quantity ?? item?.qty ?? 1;
   };
 
-  // ============================================================
+  // =========================================================
   // TOTAL
-  // ============================================================
+  // =========================================================
 
   const getTotalAmount = () => {
     if (!assignment) {
@@ -520,9 +531,9 @@ export default function MyAssignmentView() {
     return null;
   };
 
-  // ============================================================
+  // =========================================================
   // UPDATE STATUS
-  // ============================================================
+  // =========================================================
 
   const updateStatus = async (newStatus) => {
     try {
@@ -560,9 +571,7 @@ export default function MyAssignmentView() {
         );
       }
 
-      if (
-        currentStatus === normalizedNewStatus
-      ) {
+      if (currentStatus === normalizedNewStatus) {
         setSuccess(
           `Order is already ${getStatusLabel(
             normalizedNewStatus
@@ -571,11 +580,6 @@ export default function MyAssignmentView() {
 
         return;
       }
-
-      console.log(
-        "UPDATING STATUS:",
-        normalizedNewStatus
-      );
 
       const response = await fetch(
         `${API_BASE_URL}/technician/orders/${id}/status`,
@@ -593,11 +597,6 @@ export default function MyAssignmentView() {
       );
 
       const data = await response.json();
-
-      console.log(
-        "STATUS UPDATE RESPONSE:",
-        data
-      );
 
       if (!response.ok) {
         throw new Error(
@@ -620,12 +619,8 @@ export default function MyAssignmentView() {
 
           return {
             ...previous,
-
-            order_status:
-              normalizedNewStatus,
-
-            status:
-              normalizedNewStatus,
+            order_status: normalizedNewStatus,
+            status: normalizedNewStatus,
           };
         });
       }
@@ -636,7 +631,6 @@ export default function MyAssignmentView() {
         )}.`
       );
 
-      // Get latest database state
       await fetchAssignment();
     } catch (err) {
       console.error(
@@ -653,9 +647,16 @@ export default function MyAssignmentView() {
     }
   };
 
-  // ============================================================
+  // =========================================================
   // RECEIVE ASSIGNMENT
-  // ============================================================
+  //
+  // IMPORTANT:
+  // This works for BOTH:
+  // - Cash on Delivery
+  // - Online Banking
+  //
+  // Payment method does NOT block receiving.
+  // =========================================================
 
   const handleReceived = async () => {
     try {
@@ -671,10 +672,23 @@ export default function MyAssignmentView() {
         );
       }
 
-      console.log(
-        "RECEIVING ASSIGNMENT:",
-        id
-      );
+      if (currentStatus !== "assigned") {
+        throw new Error(
+          `Assignment cannot be received while status is ${getStatusLabel(
+            currentStatus
+          )}.`
+        );
+      }
+
+      if (technicianReceived) {
+        setSuccess(
+          "Assignment was already received."
+        );
+
+        await fetchAssignment();
+
+        return;
+      }
 
       const response = await fetch(
         `${API_BASE_URL}/technician/orders/${id}/received`,
@@ -690,21 +704,7 @@ export default function MyAssignmentView() {
 
       const data = await response.json();
 
-      console.log(
-        "RECEIVED RESPONSE:",
-        data
-      );
-
       if (!response.ok) {
-        /*
-         * Backend may say:
-         * "You have already received this task."
-         *
-         * That means database is already received.
-         * So instead of keeping frontend stale,
-         * fetch latest assignment.
-         */
-
         const message =
           data?.message ||
           data?.error ||
@@ -751,10 +751,6 @@ export default function MyAssignmentView() {
           "Unable to mark assignment as received."
       );
 
-      /*
-       * Even if receive endpoint gives an error,
-       * refresh backend state.
-       */
       try {
         await fetchAssignment();
       } catch (refreshError) {
@@ -768,22 +764,13 @@ export default function MyAssignmentView() {
     }
   };
 
-  // ============================================================
+  // =========================================================
   // START WORK
-  // ============================================================
+  // =========================================================
 
   const handleStartWork = async () => {
     setError("");
     setSuccess("");
-
-    console.log(
-      "START WORK CLICKED",
-      {
-        currentStatus,
-        technicianReceived,
-        assignment,
-      }
-    );
 
     if (!technicianReceived) {
       setError(
@@ -806,22 +793,13 @@ export default function MyAssignmentView() {
     await updateStatus("processing");
   };
 
-  // ============================================================
+  // =========================================================
   // COMPLETE
-  // ============================================================
+  // =========================================================
 
   const handleComplete = async () => {
     setError("");
     setSuccess("");
-
-    console.log(
-      "COMPLETE CLICKED",
-      {
-        currentStatus,
-        technicianReceived,
-        assignment,
-      }
-    );
 
     if (currentStatus !== "processing") {
       setError(
@@ -836,9 +814,9 @@ export default function MyAssignmentView() {
     await updateStatus("completed");
   };
 
-  // ============================================================
+  // =========================================================
   // CANCEL
-  // ============================================================
+  // =========================================================
 
   const handleCancel = () => {
     setError(
@@ -846,44 +824,34 @@ export default function MyAssignmentView() {
     );
   };
 
-  // ============================================================
+  // =========================================================
   // WORKFLOW
-  // ============================================================
+  // =========================================================
 
   const workflowSteps = [
     {
       key: "assigned",
       label: "Assigned",
-      description:
-        "Order assigned to technician.",
+      description: "Order assigned to technician.",
     },
     {
       key: "received",
       label: "Received",
-      description:
-        "Technician received the assignment.",
+      description: "Technician received the assignment.",
     },
     {
       key: "processing",
       label: "Processing",
-      description:
-        "Technician is working on the order.",
+      description: "Technician is working on the order.",
     },
     {
       key: "completed",
       label: "Completed",
-      description:
-        "Order work has been completed.",
+      description: "Order work has been completed.",
     },
   ];
 
-  // ============================================================
-  // WORKFLOW STATE
-  // ============================================================
-
-  const getWorkflowStepState = (
-    stepKey
-  ) => {
+  const getWorkflowStepState = (stepKey) => {
     if (stepKey === "assigned") {
       if (
         currentStatus === "assigned" ||
@@ -931,9 +899,9 @@ export default function MyAssignmentView() {
     return "pending";
   };
 
-  // ============================================================
+  // =========================================================
   // LOADING
-  // ============================================================
+  // =========================================================
 
   if (loading) {
     return (
@@ -947,11 +915,7 @@ export default function MyAssignmentView() {
           padding: "30px",
         }}
       >
-        <div
-          style={{
-            textAlign: "center",
-          }}
-        >
+        <div style={{ textAlign: "center" }}>
           <div
             style={{
               width: "42px",
@@ -960,8 +924,7 @@ export default function MyAssignmentView() {
               border: "4px solid #dbeafe",
               borderTopColor: "#2563eb",
               margin: "0 auto 15px",
-              animation:
-                "spin 0.8s linear infinite",
+              animation: "spin 0.8s linear infinite",
             }}
           />
 
@@ -993,9 +956,9 @@ export default function MyAssignmentView() {
     );
   }
 
-  // ============================================================
+  // =========================================================
   // ERROR WITHOUT ASSIGNMENT
-  // ============================================================
+  // =========================================================
 
   if (error && !assignment) {
     return (
@@ -1056,9 +1019,9 @@ export default function MyAssignmentView() {
     );
   }
 
-  // ============================================================
-  // NOT FOUND
-  // ============================================================
+  // =========================================================
+  // NO ASSIGNMENT
+  // =========================================================
 
   if (!assignment) {
     return (
@@ -1121,37 +1084,18 @@ export default function MyAssignmentView() {
     );
   }
 
-  // ============================================================
-  // PAGE DATA
-  // ============================================================
+  // =========================================================
+  // DERIVED DATA
+  // =========================================================
 
   const statusStyle =
     getStatusColor(currentStatus);
 
   const items = getItems();
-
   const totalAmount = getTotalAmount();
 
-  // ============================================================
-  // BUTTON AVAILABILITY
-  // ============================================================
-
-  /*
-   * IMPORTANT WORKFLOW
-   *
-   * assigned + not received
-   *      => Receive active
-   *
-   * assigned + received
-   *      => Start Work active
-   *
-   * processing
-   *      => Complete active
-   *
-   * completed
-   *      => all workflow action buttons disabled
-   */
-
+  // IMPORTANT:
+  // Receive works for BOTH COD and Online Banking.
   const canReceive =
     currentStatus === "assigned" &&
     !technicianReceived;
@@ -1166,18 +1110,9 @@ export default function MyAssignmentView() {
   const isCompleted =
     currentStatus === "completed";
 
-  console.log("BUTTON STATE:", {
-    currentStatus,
-    technicianReceived,
-    canReceive,
-    canStart,
-    canComplete,
-    actionLoading,
-  });
-
-  // ============================================================
-  // RENDER
-  // ============================================================
+  // =========================================================
+  // UI
+  // =========================================================
 
   return (
     <div
@@ -1188,10 +1123,7 @@ export default function MyAssignmentView() {
         boxSizing: "border-box",
       }}
     >
-      {/* ======================================================
-          BACK
-      ====================================================== */}
-
+      {/* BACK */}
       <button
         type="button"
         onClick={() =>
@@ -1215,10 +1147,7 @@ export default function MyAssignmentView() {
         Back to My Assignments
       </button>
 
-      {/* ======================================================
-          SUCCESS
-      ====================================================== */}
-
+      {/* SUCCESS */}
       {success && (
         <div
           style={{
@@ -1255,10 +1184,7 @@ export default function MyAssignmentView() {
         </div>
       )}
 
-      {/* ======================================================
-          ERROR
-      ====================================================== */}
-
+      {/* ERROR */}
       {error && assignment && (
         <div
           style={{
@@ -1301,15 +1227,8 @@ export default function MyAssignmentView() {
         </div>
       )}
 
-      {/* ======================================================
-          HEADER
-      ====================================================== */}
-
-      <div
-        style={{
-          marginBottom: "24px",
-        }}
-      >
+      {/* HEADER */}
+      <div style={{ marginBottom: "24px" }}>
         <div
           style={{
             display: "flex",
@@ -1358,10 +1277,7 @@ export default function MyAssignmentView() {
         </div>
       </div>
 
-      {/* ======================================================
-          ORDER HEADER
-      ====================================================== */}
-
+      {/* ORDER HEADER */}
       <div
         style={{
           backgroundColor: "#ffffff",
@@ -1443,18 +1359,13 @@ export default function MyAssignmentView() {
                 color: "#334155",
               }}
             >
-              {formatDate(
-                assignment.created_at
-              )}
+              {formatDate(assignment.created_at)}
             </div>
           </div>
         </div>
       </div>
 
-      {/* ======================================================
-          TECHNICIAN ACTIONS
-      ====================================================== */}
-
+      {/* TECHNICIAN ACTIONS */}
       <div
         style={{
           backgroundColor: "#ffffff",
@@ -1492,10 +1403,7 @@ export default function MyAssignmentView() {
             flexWrap: "wrap",
           }}
         >
-          {/* ==================================================
-              RECEIVE
-          ================================================== */}
-
+          {/* RECEIVE ASSIGNMENT */}
           <button
             type="button"
             onClick={handleReceived}
@@ -1533,14 +1441,11 @@ export default function MyAssignmentView() {
             {actionLoading && canReceive
               ? "Receiving..."
               : technicianReceived
-              ? "Already Received"
+              ? "Received"
               : "Receive Assignment"}
           </button>
 
-          {/* ==================================================
-              START WORK
-          ================================================== */}
-
+          {/* START WORK */}
           <button
             type="button"
             onClick={handleStartWork}
@@ -1580,10 +1485,7 @@ export default function MyAssignmentView() {
               : "Start Work"}
           </button>
 
-          {/* ==================================================
-              COMPLETE
-          ================================================== */}
-
+          {/* COMPLETE */}
           <button
             type="button"
             onClick={handleComplete}
@@ -1623,10 +1525,7 @@ export default function MyAssignmentView() {
               : "Complete"}
           </button>
 
-          {/* ==================================================
-              CANCEL
-          ================================================== */}
-
+          {/* CANCEL */}
           <button
             type="button"
             onClick={handleCancel}
@@ -1646,9 +1545,7 @@ export default function MyAssignmentView() {
               cursor: actionLoading
                 ? "not-allowed"
                 : "pointer",
-              opacity: actionLoading
-                ? 0.7
-                : 1,
+              opacity: actionLoading ? 0.7 : 1,
             }}
           >
             <FiX size={16} />
@@ -1656,10 +1553,48 @@ export default function MyAssignmentView() {
           </button>
         </div>
 
-        {/* ====================================================
-            RECEIVED MESSAGE
-        ==================================================== */}
+        {/* COD MESSAGE */}
+        {isCOD &&
+          technicianReceived &&
+          currentStatus === "assigned" && (
+            <div
+              style={{
+                marginTop: "16px",
+                padding: "12px 14px",
+                borderRadius: "10px",
+                backgroundColor: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                color: "#15803d",
+                fontSize: "13px",
+                fontWeight: 700,
+              }}
+            >
+              Cash received. You can now start work.
+            </div>
+          )}
 
+        {/* ONLINE MESSAGE */}
+        {isOnline &&
+          currentStatus === "assigned" &&
+          !technicianReceived && (
+            <div
+              style={{
+                marginTop: "16px",
+                padding: "12px 14px",
+                borderRadius: "10px",
+                backgroundColor: "#eff6ff",
+                border: "1px solid #bfdbfe",
+                color: "#1d4ed8",
+                fontSize: "13px",
+                fontWeight: 700,
+              }}
+            >
+              Online Banking payment. No cash collection is required.
+              Receive the assignment and then start work.
+            </div>
+          )}
+
+        {/* RECEIVED MESSAGE */}
         {technicianReceived &&
           currentStatus === "assigned" && (
             <div
@@ -1674,14 +1609,11 @@ export default function MyAssignmentView() {
                 fontWeight: 700,
               }}
             >
-              Assignment received. You can now start work.
+              Assignment received successfully. You can now start work.
             </div>
           )}
 
-        {/* ====================================================
-            PROCESSING MESSAGE
-        ==================================================== */}
-
+        {/* PROCESSING MESSAGE */}
         {currentStatus === "processing" && (
           <div
             style={{
@@ -1699,10 +1631,7 @@ export default function MyAssignmentView() {
           </div>
         )}
 
-        {/* ====================================================
-            COMPLETED MESSAGE
-        ==================================================== */}
-
+        {/* COMPLETED MESSAGE */}
         {isCompleted && (
           <div
             style={{
@@ -1721,10 +1650,7 @@ export default function MyAssignmentView() {
         )}
       </div>
 
-      {/* ======================================================
-          CUSTOMER + ORDER
-      ====================================================== */}
-
+      {/* CUSTOMER + ORDER INFORMATION */}
       <div
         style={{
           display: "grid",
@@ -1735,7 +1661,6 @@ export default function MyAssignmentView() {
         }}
       >
         {/* CUSTOMER */}
-
         <div
           style={{
             backgroundColor: "#ffffff",
@@ -1762,16 +1687,14 @@ export default function MyAssignmentView() {
               gap: "18px",
             }}
           >
+            {/* NAME */}
             <div
               style={{
                 display: "flex",
                 gap: "11px",
               }}
             >
-              <FiUser
-                size={17}
-                color="#64748b"
-              />
+              <FiUser size={17} color="#64748b" />
 
               <div>
                 <div
@@ -1796,16 +1719,14 @@ export default function MyAssignmentView() {
               </div>
             </div>
 
+            {/* PHONE */}
             <div
               style={{
                 display: "flex",
                 gap: "11px",
               }}
             >
-              <FiPhone
-                size={17}
-                color="#64748b"
-              />
+              <FiPhone size={17} color="#64748b" />
 
               <div>
                 <div
@@ -1830,16 +1751,14 @@ export default function MyAssignmentView() {
               </div>
             </div>
 
+            {/* EMAIL */}
             <div
               style={{
                 display: "flex",
                 gap: "11px",
               }}
             >
-              <FiUser
-                size={17}
-                color="#64748b"
-              />
+              <FiUser size={17} color="#64748b" />
 
               <div>
                 <div
@@ -1865,16 +1784,14 @@ export default function MyAssignmentView() {
               </div>
             </div>
 
+            {/* ADDRESS */}
             <div
               style={{
                 display: "flex",
                 gap: "11px",
               }}
             >
-              <FiMapPin
-                size={17}
-                color="#64748b"
-              />
+              <FiMapPin size={17} color="#64748b" />
 
               <div>
                 <div
@@ -1902,8 +1819,7 @@ export default function MyAssignmentView() {
           </div>
         </div>
 
-        {/* ORDER INFORMATION */}
-
+        {/* ORDER INFO */}
         <div
           style={{
             backgroundColor: "#ffffff",
@@ -1930,6 +1846,7 @@ export default function MyAssignmentView() {
               gap: "18px",
             }}
           >
+            {/* ORDER NUMBER */}
             <div>
               <div
                 style={{
@@ -1952,6 +1869,42 @@ export default function MyAssignmentView() {
               </div>
             </div>
 
+            {/* PAYMENT METHOD */}
+            <div>
+              <div
+                style={{
+                  fontSize: "11px",
+                  color: "#94a3b8",
+                  marginBottom: "5px",
+                }}
+              >
+                Payment Method
+              </div>
+
+              <span
+                style={{
+                  display: "inline-flex",
+                  padding: "7px 12px",
+                  borderRadius: "999px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  color: isCOD
+                    ? "#b45309"
+                    : "#1d4ed8",
+                  backgroundColor: isCOD
+                    ? "#fef3c7"
+                    : "#dbeafe",
+                }}
+              >
+                {isCOD
+                  ? "Cash on Delivery"
+                  : isOnline
+                  ? "Online Banking"
+                  : "Not Available"}
+              </span>
+            </div>
+
+            {/* CREATED */}
             <div>
               <div
                 style={{
@@ -1970,12 +1923,11 @@ export default function MyAssignmentView() {
                   color: "#334155",
                 }}
               >
-                {formatDate(
-                  assignment.created_at
-                )}
+                {formatDate(assignment.created_at)}
               </div>
             </div>
 
+            {/* UPDATED */}
             <div>
               <div
                 style={{
@@ -2000,6 +1952,7 @@ export default function MyAssignmentView() {
               </div>
             </div>
 
+            {/* TECHNICIAN RECEIVED */}
             <div>
               <div
                 style={{
@@ -2033,6 +1986,7 @@ export default function MyAssignmentView() {
               </span>
             </div>
 
+            {/* CURRENT STATUS */}
             <div>
               <div
                 style={{
@@ -2056,19 +2010,14 @@ export default function MyAssignmentView() {
                     statusStyle.backgroundColor,
                 }}
               >
-                {getStatusLabel(
-                  currentStatus
-                )}
+                {getStatusLabel(currentStatus)}
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ======================================================
-          ORDER ITEMS
-      ====================================================== */}
-
+      {/* ORDER ITEMS */}
       <div
         style={{
           backgroundColor: "#ffffff",
@@ -2086,10 +2035,7 @@ export default function MyAssignmentView() {
             marginBottom: "18px",
           }}
         >
-          <FiPackage
-            size={19}
-            color="#2563eb"
-          />
+          <FiPackage size={19} color="#2563eb" />
 
           <div
             style={{
@@ -2124,8 +2070,7 @@ export default function MyAssignmentView() {
             }}
           >
             {items.map((item, index) => {
-              const price =
-                getProductPrice(item);
+              const price = getProductPrice(item);
 
               return (
                 <div
@@ -2137,12 +2082,10 @@ export default function MyAssignmentView() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    justifyContent:
-                      "space-between",
+                    justifyContent: "space-between",
                     gap: "15px",
                     padding: "14px",
-                    backgroundColor:
-                      "#f8fafc",
+                    backgroundColor: "#f8fafc",
                     borderRadius: "10px",
                   }}
                 >
@@ -2159,12 +2102,10 @@ export default function MyAssignmentView() {
                         width: "34px",
                         height: "34px",
                         borderRadius: "8px",
-                        backgroundColor:
-                          "#ffffff",
+                        backgroundColor: "#ffffff",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent:
-                          "center",
+                        justifyContent: "center",
                       }}
                     >
                       <FiPackage
@@ -2173,26 +2114,18 @@ export default function MyAssignmentView() {
                       />
                     </div>
 
-                    <div
-                      style={{
-                        minWidth: 0,
-                      }}
-                    >
+                    <div style={{ minWidth: 0 }}>
                       <div
                         style={{
                           fontSize: "13px",
                           fontWeight: 700,
                           color: "#334155",
                           overflow: "hidden",
-                          textOverflow:
-                            "ellipsis",
-                          whiteSpace:
-                            "nowrap",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
                         }}
                       >
-                        {getProductName(
-                          item
-                        )}
+                        {getProductName(item)}
                       </div>
 
                       {price !== null && (
@@ -2204,9 +2137,7 @@ export default function MyAssignmentView() {
                           }}
                         >
                           Unit Price:{" "}
-                          {Number(
-                            price
-                          ).toLocaleString(
+                          {Number(price).toLocaleString(
                             "en-BD",
                             {
                               minimumFractionDigits: 2,
@@ -2223,15 +2154,13 @@ export default function MyAssignmentView() {
                       flexShrink: 0,
                       padding: "6px 10px",
                       borderRadius: "8px",
-                      backgroundColor:
-                        "#ffffff",
+                      backgroundColor: "#ffffff",
                       fontSize: "12px",
                       fontWeight: 700,
                       color: "#64748b",
                     }}
                   >
-                    Qty:{" "}
-                    {getQuantity(item)}
+                    Qty: {getQuantity(item)}
                   </span>
                 </div>
               );
@@ -2243,19 +2172,13 @@ export default function MyAssignmentView() {
           <div
             style={{
               display: "flex",
-              justifyContent:
-                "flex-end",
+              justifyContent: "flex-end",
               marginTop: "20px",
               paddingTop: "18px",
-              borderTop:
-                "1px solid #e2e8f0",
+              borderTop: "1px solid #e2e8f0",
             }}
           >
-            <div
-              style={{
-                textAlign: "right",
-              }}
-            >
+            <div style={{ textAlign: "right" }}>
               <div
                 style={{
                   fontSize: "11px",
@@ -2273,9 +2196,7 @@ export default function MyAssignmentView() {
                   color: "#0f172a",
                 }}
               >
-                {Number(
-                  totalAmount
-                ).toLocaleString(
+                {Number(totalAmount).toLocaleString(
                   "en-BD",
                   {
                     minimumFractionDigits: 2,
@@ -2288,10 +2209,7 @@ export default function MyAssignmentView() {
         )}
       </div>
 
-      {/* ======================================================
-          ASSIGNMENT INFORMATION
-      ====================================================== */}
-
+      {/* ASSIGNMENT INFORMATION */}
       <div
         style={{
           backgroundColor: "#ffffff",
@@ -2319,6 +2237,7 @@ export default function MyAssignmentView() {
             gap: "18px",
           }}
         >
+          {/* ASSIGNMENT ID */}
           <div>
             <div
               style={{
@@ -2341,6 +2260,7 @@ export default function MyAssignmentView() {
             </div>
           </div>
 
+          {/* ORDER STATUS */}
           <div>
             <div
               style={{
@@ -2359,12 +2279,40 @@ export default function MyAssignmentView() {
                 color: "#334155",
               }}
             >
-              {getStatusLabel(
-                currentStatus
-              )}
+              {getStatusLabel(currentStatus)}
             </div>
           </div>
 
+          {/* PAYMENT */}
+          <div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#94a3b8",
+                marginBottom: "5px",
+              }}
+            >
+              Payment Method
+            </div>
+
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: 700,
+                color: isCOD
+                  ? "#b45309"
+                  : "#1d4ed8",
+              }}
+            >
+              {isCOD
+                ? "Cash on Delivery"
+                : isOnline
+                ? "Online Banking"
+                : "Not Available"}
+            </div>
+          </div>
+
+          {/* RECEIVED */}
           <div>
             <div
               style={{
@@ -2391,6 +2339,7 @@ export default function MyAssignmentView() {
             </div>
           </div>
 
+          {/* CREATED */}
           <div>
             <div
               style={{
@@ -2409,12 +2358,11 @@ export default function MyAssignmentView() {
                 color: "#334155",
               }}
             >
-              {formatDate(
-                assignment.created_at
-              )}
+              {formatDate(assignment.created_at)}
             </div>
           </div>
 
+          {/* UPDATED */}
           <div>
             <div
               style={{

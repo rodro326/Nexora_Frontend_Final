@@ -99,23 +99,69 @@ export default function MyOrders() {
     });
   };
 
-  // Payment method
-  const getPaymentMethod = (order) => {
+  // Get notes
+  const getOrderNotes = (order) => {
     if (!order?.notes) {
-      return null;
+      return {};
     }
 
     try {
-      const notes =
-        typeof order.notes === "string"
-          ? JSON.parse(order.notes)
-          : order.notes;
-
-      return notes?.payment_method || null;
+      return typeof order.notes === "string"
+        ? JSON.parse(order.notes)
+        : order.notes;
     } catch (error) {
-      console.error("Payment method parse error:", error);
-      return null;
+      console.error("Order notes parse error:", error);
+      return {};
     }
+  };
+
+  // Payment method
+  const getPaymentMethod = (order) => {
+    const notes = getOrderNotes(order);
+
+    return notes?.payment_method || null;
+  };
+
+  // Check payment complete
+  const isPaymentComplete = (order) => {
+    if (!order) {
+      return false;
+    }
+
+    const notes = getOrderNotes(order);
+
+    const paymentStatus = String(
+      order.payment_status || ""
+    ).toLowerCase();
+
+    const adminReceived =
+      notes?.admin_received === true ||
+      notes?.admin_received === 1 ||
+      notes?.admin_received === "1" ||
+      notes?.admin_received === "true";
+
+    const technicianReceived =
+      order.technician_received === true ||
+      order.technician_received === 1 ||
+      order.technician_received === "1" ||
+      order.technician_received === "true" ||
+      notes?.technician_received === true ||
+      notes?.technician_received === 1 ||
+      notes?.technician_received === "1" ||
+      notes?.technician_received === "true";
+
+    if (
+      paymentStatus === "paid" ||
+      paymentStatus === "received"
+    ) {
+      return true;
+    }
+
+    if (adminReceived || technicianReceived) {
+      return true;
+    }
+
+    return false;
   };
 
   // Order status style
@@ -154,37 +200,45 @@ export default function MyOrders() {
   };
 
   // Payment status style
-  const getPaymentStatusStyle = (status) => {
-    switch (status) {
-      case "paid":
-        return "mo-badge--green";
+  const getPaymentStatusStyle = (order) => {
+    const paymentStatus = String(
+      order?.payment_status || ""
+    ).toLowerCase();
 
-      case "failed":
-        return "mo-badge--red";
-
-      case "refunded":
-        return "mo-badge--purple";
-
-      default:
-        return "mo-badge--amber";
+    if (paymentStatus === "refunded") {
+      return "mo-badge--purple";
     }
+
+    if (isPaymentComplete(order)) {
+      return "mo-badge--green";
+    }
+
+    if (paymentStatus === "failed") {
+      return "mo-badge--red";
+    }
+
+    return "mo-badge--amber";
   };
 
   // Payment status label
-  const getPaymentStatusLabel = (status) => {
-    switch (status) {
-      case "paid":
-        return "Paid";
+  const getPaymentStatusLabel = (order) => {
+    const paymentStatus = String(
+      order?.payment_status || ""
+    ).toLowerCase();
 
-      case "failed":
-        return "Failed";
-
-      case "refunded":
-        return "Refunded";
-
-      default:
-        return "Unpaid";
+    if (paymentStatus === "refunded") {
+      return "Refunded";
     }
+
+    if (isPaymentComplete(order)) {
+      return "Complete";
+    }
+
+    if (paymentStatus === "failed") {
+      return "Failed";
+    }
+
+    return "Unpaid";
   };
 
   // Icon theme
@@ -455,8 +509,8 @@ export default function MyOrders() {
             const isPending =
               order.order_status === "pending";
 
-            const isPaid =
-              order.payment_status === "paid";
+            const isPaymentCompleteValue =
+              isPaymentComplete(order);
 
             const isCancelled =
               order.order_status === "cancelled";
@@ -468,13 +522,38 @@ export default function MyOrders() {
               order.order_status === "completed";
 
             /*
-             * IMPORTANT:
-             * If payment is refunded, My Orders Status
-             * should show "Refunded" instead of the
-             * original order_status such as "assigned".
-             *
-             * Actual backend order_status remains unchanged.
-             */
+            |--------------------------------------------------------------------------
+            | REFUND ELIGIBILITY
+            |--------------------------------------------------------------------------
+            |
+            | Refund button is available only while the order
+            | has NOT entered the technician/delivery workflow.
+            |
+            | Allowed:
+            | - pending
+            | - confirmed
+            |
+            | Not allowed:
+            | - assigned
+            | - started
+            | - processing
+            | - completed
+            | - cancelled
+            | - refunded
+            |
+            |--------------------------------------------------------------------------
+            */
+
+            const canRequestRefund =
+              isOnline &&
+              isPaymentCompleteValue &&
+              !isCancelled &&
+              !isRefunded &&
+              ["pending", "confirmed"].includes(
+                order.order_status
+              );
+
+            // Refunded should show first
             const displayOrderStatus = isRefunded
               ? "refunded"
               : order.order_status;
@@ -610,11 +689,11 @@ export default function MyOrders() {
 
                       <span
                         className={`mo-badge ${getPaymentStatusStyle(
-                          order.payment_status
+                          order
                         )}`}
                       >
                         {getPaymentStatusLabel(
-                          order.payment_status
+                          order
                         )}
                       </span>
                     </div>
@@ -687,23 +766,20 @@ export default function MyOrders() {
                           </button>
                         )}
 
-                      {isOnline &&
-                        isPaid &&
-                        !isCancelled &&
-                        !isRefunded && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              navigate(
-                                `/orders/${order.id}/refund`
-                              )
-                            }
-                            className="mo-btn mo-btn--refund"
-                          >
-                            <RotateCcw size={16} />
-                            Request Refund
-                          </button>
-                        )}
+                      {canRequestRefund && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              `/orders/${order.id}/refund`
+                            )
+                          }
+                          className="mo-btn mo-btn--refund"
+                        >
+                          <RotateCcw size={16} />
+                          Request Refund
+                        </button>
+                      )}
 
                       {isCompleted &&
                         firstProduct.id && (

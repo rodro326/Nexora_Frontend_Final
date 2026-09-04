@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   FiClipboard,
@@ -6,6 +6,8 @@ import {
   FiMapPin,
   FiEye,
   FiPackage,
+  FiDollarSign,
+  FiCheckCircle,
 } from "react-icons/fi";
 
 import { useNavigate } from "react-router-dom";
@@ -16,11 +18,10 @@ export default function MyAssignments() {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [receivingId, setReceivingId] = useState(null);
 
-  // =========================================================
-  // GET STATUS
-  // =========================================================
-
+  // Status
   const getAssignmentStatus = (assignment) => {
     return String(
       assignment?.order_status ??
@@ -34,10 +35,7 @@ export default function MyAssignments() {
       .toLowerCase();
   };
 
-  // =========================================================
-  // CHECK COMPLETED
-  // =========================================================
-
+  // Completed
   const isCompleted = (assignment) => {
     const status = getAssignmentStatus(assignment);
 
@@ -48,13 +46,7 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // GET ASSIGNMENT DATE
-  //
-  // IMPORTANT:
-  // updated_at is intentionally NOT used.
-  // =========================================================
-
+  // Date
   const getAssignmentDate = (assignment) => {
     return (
       assignment?.assigned_at ||
@@ -68,10 +60,16 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // GET SORT TIME
-  // =========================================================
+  // Received date
+  const getReceivedDate = (assignment) => {
+    return (
+      assignment?.technician_received_at ||
+      assignment?.technicianReceivedAt ||
+      null
+    );
+  };
 
+  // Sort time
   const getSortTime = (assignment) => {
     const date = getAssignmentDate(assignment);
 
@@ -88,30 +86,11 @@ export default function MyAssignments() {
     return time;
   };
 
-  // =========================================================
-  // SORT ASSIGNMENTS
-  //
-  // RULE:
-  //
-  // ACTIVE TASKS
-  //       ↓
-  //       ↓ newest first
-  //
-  // COMPLETED TASKS
-  //       ↓
-  //       ↓ newest completed first
-  //
-  // NEVER mix completed with active.
-  // =========================================================
-
+  // Sort
   const sortAssignments = (list) => {
     return [...list].sort((a, b) => {
       const aCompleted = isCompleted(a);
       const bCompleted = isCompleted(b);
-
-      // -----------------------------------------------------
-      // 1. ACTIVE ALWAYS COMES BEFORE COMPLETED
-      // -----------------------------------------------------
 
       if (!aCompleted && bCompleted) {
         return -1;
@@ -121,22 +100,12 @@ export default function MyAssignments() {
         return 1;
       }
 
-      // -----------------------------------------------------
-      // 2. SAME GROUP:
-      // NEWEST FIRST
-      // -----------------------------------------------------
-
       const aTime = getSortTime(a);
       const bTime = getSortTime(b);
 
       if (aTime !== bTime) {
         return bTime - aTime;
       }
-
-      // -----------------------------------------------------
-      // 3. FINAL FALLBACK:
-      // HIGHER ID = NEWER
-      // -----------------------------------------------------
 
       const aId = Number(a?.id) || 0;
       const bId = Number(b?.id) || 0;
@@ -145,18 +114,77 @@ export default function MyAssignments() {
     });
   };
 
-  // =========================================================
-  // FETCH ASSIGNMENTS
-  // =========================================================
+  // Payment method
+  const getPaymentMethod = (assignment) => {
+    const method = String(
+      assignment?.payment_method ??
+        assignment?.paymentMethod ??
+        assignment?.payment_type ??
+        assignment?.paymentType ??
+        assignment?.order?.payment_method ??
+        ""
+    )
+      .trim()
+      .toLowerCase();
 
+    if (
+      method === "cod" ||
+      method === "cash" ||
+      method === "cash_on_delivery" ||
+      method === "cash-on-delivery" ||
+      method === "cash on delivery"
+    ) {
+      return "cod";
+    }
+
+    if (
+      method === "online" ||
+      method === "online_banking" ||
+      method === "online-banking" ||
+      method === "online banking" ||
+      method === "card"
+    ) {
+      return "online";
+    }
+
+    return method;
+  };
+
+  // COD
+  const isCOD = (assignment) => {
+    return getPaymentMethod(assignment) === "cod";
+  };
+
+  // Online
+  const isOnline = (assignment) => {
+    return getPaymentMethod(assignment) === "online";
+  };
+
+  // Received
+  const isTechnicianReceived = (assignment) => {
+    const value =
+      assignment?.technician_received ??
+      assignment?.technicianReceived ??
+      false;
+
+    return (
+      value === true ||
+      value === 1 ||
+      value === "1" ||
+      value === "true"
+    );
+  };
+
+  // Fetch assignments
   useEffect(() => {
     const fetchAssignments = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const token =
-          localStorage.getItem("technician_token");
+        const token = localStorage.getItem(
+          "technician_token"
+        );
 
         if (!token) {
           setError(
@@ -192,10 +220,6 @@ export default function MyAssignments() {
           );
         }
 
-        // ===================================================
-        // GET ARRAY FROM API
-        // ===================================================
-
         let receivedAssignments = [];
 
         if (Array.isArray(data?.assignments)) {
@@ -206,77 +230,8 @@ export default function MyAssignments() {
           receivedAssignments = data;
         }
 
-        console.log(
-          "TECHNICIAN ASSIGNMENTS BEFORE SORT:",
-          receivedAssignments
-        );
-
-        // ===================================================
-        // DEBUG EACH TASK
-        // ===================================================
-
-        receivedAssignments.forEach(
-          (assignment, index) => {
-            console.log(
-              `TASK ${index + 1}:`,
-              assignment
-            );
-
-            console.log(
-              `TASK ${index + 1} STATUS:`,
-              getAssignmentStatus(assignment)
-            );
-
-            console.log(
-              `TASK ${index + 1} DATE:`,
-              getAssignmentDate(assignment)
-            );
-
-            console.log(
-              `TASK ${index + 1} COMPLETED:`,
-              isCompleted(assignment)
-            );
-          }
-        );
-
-        // ===================================================
-        // SORT
-        //
-        // ACTIVE FIRST
-        // COMPLETED LAST
-        // NEWEST FIRST INSIDE EACH GROUP
-        // ===================================================
-
         const sortedAssignments =
           sortAssignments(receivedAssignments);
-
-        console.log(
-          "TECHNICIAN ASSIGNMENTS AFTER SORT:",
-          sortedAssignments
-        );
-
-        // ===================================================
-        // DEBUG FINAL ORDER
-        // ===================================================
-
-        sortedAssignments.forEach(
-          (assignment, index) => {
-            console.log(
-              `FINAL POSITION ${index + 1}:`,
-              {
-                id: assignment?.id,
-                order_number:
-                  assignment?.order_number,
-                status:
-                  getAssignmentStatus(assignment),
-                date:
-                  getAssignmentDate(assignment),
-                completed:
-                  isCompleted(assignment),
-              }
-            );
-          }
-        );
 
         setAssignments(sortedAssignments);
       } catch (err) {
@@ -297,31 +252,27 @@ export default function MyAssignments() {
     fetchAssignments();
   }, []);
 
-  // =========================================================
-  // STATISTICS
-  // =========================================================
+  // Statistics
+  const totalAssignments = assignments.length;
 
-  const totalAssignments =
-    assignments.length;
-
-  const pendingAssignments =
-    assignments.filter((item) => {
-      const status =
-        getAssignmentStatus(item);
+  const pendingAssignments = assignments.filter(
+    (item) => {
+      const status = getAssignmentStatus(item);
 
       return (
         status === "assigned" ||
         status === "pending"
       );
-    }).length;
+    }
+  ).length;
 
   const inProgressAssignments =
     assignments.filter((item) => {
-      const status =
-        getAssignmentStatus(item);
+      const status = getAssignmentStatus(item);
 
       return (
         status === "confirmed" ||
+        status === "started" ||
         status === "processing" ||
         status === "in_progress" ||
         status === "in-progress"
@@ -333,10 +284,96 @@ export default function MyAssignments() {
       isCompleted(item)
     ).length;
 
-  // =========================================================
-  // STATUS LABEL
-  // =========================================================
+  // Total
+  const getTotal = (assignment) => {
+    const value =
+      assignment?.total_amount ??
+      assignment?.grand_total ??
+      assignment?.total ??
+      assignment?.order?.total_amount ??
+      assignment?.order?.grand_total ??
+      assignment?.order?.total ??
+      0;
 
+    const number = Number(value);
+
+    return Number.isNaN(number) ? 0 : number;
+  };
+
+  // Check today
+  const isToday = (date) => {
+    if (!date) {
+      return false;
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return false;
+    }
+
+    const today = new Date();
+
+    return (
+      parsedDate.getFullYear() ===
+        today.getFullYear() &&
+      parsedDate.getMonth() ===
+        today.getMonth() &&
+      parsedDate.getDate() ===
+        today.getDate()
+    );
+  };
+
+  // Collection
+  const collection = useMemo(() => {
+    let today = 0;
+    let total = 0;
+
+    assignments.forEach((assignment) => {
+      if (!isCOD(assignment)) {
+        return;
+      }
+
+      if (!isTechnicianReceived(assignment)) {
+        return;
+      }
+
+      const amount = getTotal(assignment);
+
+      total += amount;
+
+      const receivedDate =
+        getReceivedDate(assignment);
+
+      if (isToday(receivedDate)) {
+        today += amount;
+      }
+    });
+
+    return {
+      today,
+      total,
+    };
+  }, [assignments]);
+
+  // Filter
+  const filteredAssignments = useMemo(() => {
+    if (activeFilter === "cod") {
+      return assignments.filter((item) =>
+        isCOD(item)
+      );
+    }
+
+    if (activeFilter === "online") {
+      return assignments.filter((item) =>
+        isOnline(item)
+      );
+    }
+
+    return assignments;
+  }, [assignments, activeFilter]);
+
+  // Status label
   const getStatusLabel = (status) => {
     if (!status) {
       return "Unknown";
@@ -350,15 +387,11 @@ export default function MyAssignments() {
       );
   };
 
-  // =========================================================
-  // STATUS COLOR
-  // =========================================================
-
+  // Status color
   const getStatusColor = (status) => {
-    const normalizedStatus =
-      String(status || "")
-        .trim()
-        .toLowerCase();
+    const normalizedStatus = String(status || "")
+      .trim()
+      .toLowerCase();
 
     if (
       normalizedStatus === "pending" ||
@@ -372,6 +405,7 @@ export default function MyAssignments() {
 
     if (
       normalizedStatus === "confirmed" ||
+      normalizedStatus === "started" ||
       normalizedStatus === "processing" ||
       normalizedStatus === "in_progress" ||
       normalizedStatus === "in-progress"
@@ -409,10 +443,7 @@ export default function MyAssignments() {
     };
   };
 
-  // =========================================================
-  // DATE FORMAT
-  // =========================================================
-
+  // Date format
   const formatDate = (date) => {
     if (!date) {
       return "Not available";
@@ -421,9 +452,7 @@ export default function MyAssignments() {
     const parsedDate = new Date(date);
 
     if (
-      Number.isNaN(
-        parsedDate.getTime()
-      )
+      Number.isNaN(parsedDate.getTime())
     ) {
       return String(date);
     }
@@ -438,10 +467,7 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // CUSTOMER NAME
-  // =========================================================
-
+  // Customer name
   const getCustomerName = (assignment) => {
     return (
       assignment?.customer?.name ||
@@ -453,10 +479,7 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // CUSTOMER PHONE
-  // =========================================================
-
+  // Customer phone
   const getCustomerPhone = (assignment) => {
     return (
       assignment?.customer?.phone ||
@@ -468,10 +491,7 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // ORDER NUMBER
-  // =========================================================
-
+  // Order number
   const getOrderNumber = (assignment) => {
     return (
       assignment?.order_number ||
@@ -484,10 +504,7 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // ADDRESS
-  // =========================================================
-
+  // Address
   const getAddress = (assignment) => {
     if (assignment?.address) {
       return assignment.address;
@@ -516,14 +533,9 @@ export default function MyAssignments() {
     return "Address not available";
   };
 
-  // =========================================================
-  // ITEMS
-  // =========================================================
-
+  // Items
   const getItems = (assignment) => {
-    if (
-      Array.isArray(assignment?.items)
-    ) {
+    if (Array.isArray(assignment?.items)) {
       return assignment.items;
     }
 
@@ -538,10 +550,7 @@ export default function MyAssignments() {
     return [];
   };
 
-  // =========================================================
-  // PRODUCT NAME
-  // =========================================================
-
+  // Product name
   const getProductName = (item) => {
     return (
       item?.product?.name ||
@@ -553,10 +562,7 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // QUANTITY
-  // =========================================================
-
+  // Quantity
   const getQuantity = (item) => {
     return (
       item?.quantity ??
@@ -565,43 +571,103 @@ export default function MyAssignments() {
     );
   };
 
-  // =========================================================
-  // TOTAL
-  // =========================================================
-
-  const getTotal = (assignment) => {
-    return (
-      assignment?.total_amount ??
-      assignment?.grand_total ??
-      assignment?.total ??
-      assignment?.order?.total_amount ??
-      assignment?.order?.grand_total ??
-      assignment?.order?.total ??
-      null
-    );
-  };
-
-  // =========================================================
-  // VIEW DETAILS
-  // =========================================================
-
-  const handleViewDetails = (
-    assignment
-  ) => {
+  // View details
+  const handleViewDetails = (assignment) => {
     navigate(
       `/technician/assignments/view/${assignment.id}`
     );
   };
 
-  // =========================================================
-  // PAGE
-  // =========================================================
+  // Receive cash
+  const handleReceiveCash = async (assignment) => {
+    if (!isCOD(assignment)) {
+      return;
+    }
+
+    if (
+      isTechnicianReceived(assignment)
+    ) {
+      return;
+    }
+
+    try {
+      setReceivingId(assignment.id);
+      setError("");
+
+      const token = localStorage.getItem(
+        "technician_token"
+      );
+
+      if (!token) {
+        throw new Error(
+          "Technician authentication token not found."
+        );
+      }
+
+      const response = await fetch(
+        `http://127.0.0.1:8000/api/technician/orders/${assignment.id}/received`,
+        {
+          method: "PATCH",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data?.message ||
+            "Unable to receive cash."
+        );
+      }
+
+      console.log(
+        "CASH RECEIVED RESPONSE:",
+        data
+      );
+
+      // Update assignment
+      setAssignments((previous) => {
+        const updated = previous.map(
+          (item) => {
+            if (item.id !== assignment.id) {
+              return item;
+            }
+
+            return {
+              ...item,
+              technician_received: true,
+              technician_received_at:
+                data?.technician_received_at ||
+                new Date().toISOString(),
+            };
+          }
+        );
+
+        return sortAssignments(updated);
+      });
+    } catch (err) {
+      console.error(
+        "Unable to receive cash:",
+        err
+      );
+
+      setError(
+        err?.message ||
+          "Unable to receive cash."
+      );
+    } finally {
+      setReceivingId(null);
+    }
+  };
 
   return (
     <>
-      {/* =====================================================
-          PAGE HEADER
-      ===================================================== */}
+      {/* Header */}
 
       <div
         style={{
@@ -630,9 +696,141 @@ export default function MyAssignments() {
         </p>
       </div>
 
-      {/* =====================================================
-          STATISTICS
-      ===================================================== */}
+      {/* Collection Cards */}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: "20px",
+          marginBottom: "24px",
+        }}
+      >
+        {/* Today's Collection */}
+
+        <div
+          style={{
+            backgroundColor: "#ffffff",
+            border: "1px solid #e2e8f0",
+            borderRadius: "16px",
+            padding: "22px",
+            boxShadow:
+              "0 2px 8px rgba(15, 23, 42, 0.04)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                width: "42px",
+                height: "42px",
+                borderRadius: "11px",
+                backgroundColor: "#ecfdf5",
+                color: "#16a34a",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <FiDollarSign size={21} />
+            </div>
+
+            <div>
+              <div
+                style={{
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  color: "#64748b",
+                }}
+              >
+                Today's Collection
+              </div>
+
+              <div
+                style={{
+                  marginTop: "4px",
+                  fontSize: "28px",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                }}
+              >
+                ৳ {collection.today.toLocaleString(
+                  "en-BD"
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Total Collection */}
+
+        <div
+          style={{
+            backgroundColor: "#ffffff",
+            border: "1px solid #e2e8f0",
+            borderRadius: "16px",
+            padding: "22px",
+            boxShadow:
+              "0 2px 8px rgba(15, 23, 42, 0.04)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                width: "42px",
+                height: "42px",
+                borderRadius: "11px",
+                backgroundColor: "#eff6ff",
+                color: "#2563eb",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <FiCheckCircle size={21} />
+            </div>
+
+            <div>
+              <div
+                style={{
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  color: "#64748b",
+                }}
+              >
+                Total Collection
+              </div>
+
+              <div
+                style={{
+                  marginTop: "4px",
+                  fontSize: "28px",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                }}
+              >
+                ৳ {collection.total.toLocaleString(
+                  "en-BD"
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Statistics */}
 
       <div
         style={{
@@ -643,7 +841,7 @@ export default function MyAssignments() {
           marginBottom: "30px",
         }}
       >
-        {/* TOTAL */}
+        {/* Total */}
 
         <div
           style={{
@@ -700,7 +898,7 @@ export default function MyAssignments() {
           </div>
         </div>
 
-        {/* PENDING */}
+        {/* Pending */}
 
         <div
           style={{
@@ -734,7 +932,7 @@ export default function MyAssignments() {
           </div>
         </div>
 
-        {/* IN PROGRESS */}
+        {/* In Progress */}
 
         <div
           style={{
@@ -768,7 +966,7 @@ export default function MyAssignments() {
           </div>
         </div>
 
-        {/* COMPLETED */}
+        {/* Completed */}
 
         <div
           style={{
@@ -803,9 +1001,7 @@ export default function MyAssignments() {
         </div>
       </div>
 
-      {/* =====================================================
-          ASSIGNED ORDERS
-      ===================================================== */}
+      {/* Assigned Orders */}
 
       <div
         style={{
@@ -815,7 +1011,7 @@ export default function MyAssignments() {
           padding: "24px",
         }}
       >
-        {/* HEADER */}
+        {/* Header */}
 
         <div
           style={{
@@ -840,14 +1036,98 @@ export default function MyAssignments() {
               color: "#64748b",
             }}
           >
-            Active assignments appear first, followed by
-            completed assignments.
+            Active assignments appear first,
+            followed by completed assignments.
           </p>
         </div>
 
-        {/* ===================================================
-            ERROR
-        =================================================== */}
+        {/* Filters */}
+
+        <div
+          style={{
+            display: "flex",
+            gap: "8px",
+            flexWrap: "wrap",
+            marginBottom: "20px",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() =>
+              setActiveFilter("all")
+            }
+            style={{
+              padding: "9px 16px",
+              border: "none",
+              borderRadius: "9px",
+              backgroundColor:
+                activeFilter === "all"
+                  ? "#2563eb"
+                  : "#f1f5f9",
+              color:
+                activeFilter === "all"
+                  ? "#ffffff"
+                  : "#475569",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            All
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setActiveFilter("cod")
+            }
+            style={{
+              padding: "9px 16px",
+              border: "none",
+              borderRadius: "9px",
+              backgroundColor:
+                activeFilter === "cod"
+                  ? "#16a34a"
+                  : "#f1f5f9",
+              color:
+                activeFilter === "cod"
+                  ? "#ffffff"
+                  : "#475569",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            COD
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setActiveFilter("online")
+            }
+            style={{
+              padding: "9px 16px",
+              border: "none",
+              borderRadius: "9px",
+              backgroundColor:
+                activeFilter === "online"
+                  ? "#7c3aed"
+                  : "#f1f5f9",
+              color:
+                activeFilter === "online"
+                  ? "#ffffff"
+                  : "#475569",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Online Banking
+          </button>
+        </div>
+
+        {/* Error */}
 
         {error && (
           <div
@@ -866,9 +1146,7 @@ export default function MyAssignments() {
           </div>
         )}
 
-        {/* ===================================================
-            LOADING
-        =================================================== */}
+        {/* Loading */}
 
         {loading && (
           <div
@@ -886,13 +1164,11 @@ export default function MyAssignments() {
           </div>
         )}
 
-        {/* ===================================================
-            EMPTY
-        =================================================== */}
+        {/* Empty */}
 
         {!loading &&
           !error &&
-          assignments.length === 0 && (
+          filteredAssignments.length === 0 && (
             <div
               style={{
                 minHeight: "180px",
@@ -918,8 +1194,7 @@ export default function MyAssignments() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    margin:
-                      "0 auto 12px",
+                    margin: "0 auto 12px",
                   }}
                 >
                   <FiClipboard size={22} />
@@ -933,7 +1208,7 @@ export default function MyAssignments() {
                     marginBottom: "7px",
                   }}
                 >
-                  No assignments yet
+                  No assignments found
                 </div>
 
                 <div
@@ -942,19 +1217,18 @@ export default function MyAssignments() {
                     color: "#94a3b8",
                   }}
                 >
-                  Orders assigned to you will appear here.
+                  Orders assigned to you will
+                  appear here.
                 </div>
               </div>
             </div>
           )}
 
-        {/* ===================================================
-            ASSIGNMENT LIST
-        =================================================== */}
+        {/* Assignment List */}
 
         {!loading &&
           !error &&
-          assignments.length > 0 && (
+          filteredAssignments.length > 0 && (
             <div
               style={{
                 display: "flex",
@@ -962,7 +1236,7 @@ export default function MyAssignments() {
                 gap: "14px",
               }}
             >
-              {assignments.map(
+              {filteredAssignments.map(
                 (assignment) => {
                   const status =
                     getAssignmentStatus(
@@ -978,25 +1252,31 @@ export default function MyAssignments() {
                   const total =
                     getTotal(assignment);
 
+                  const cod =
+                    isCOD(assignment);
+
+                  const online =
+                    isOnline(assignment);
+
+                  const received =
+                    isTechnicianReceived(
+                      assignment
+                    );
+
                   return (
                     <div
-                      key={
-                        assignment.id
-                      }
+                      key={assignment.id}
                       style={{
                         border:
                           "1px solid #e2e8f0",
                         borderRadius:
                           "14px",
-                        padding:
-                          "20px",
+                        padding: "20px",
                         backgroundColor:
                           "#ffffff",
                       }}
                     >
-                      {/* =================================================
-                          HEADER
-                      ================================================= */}
+                      {/* Header */}
 
                       <div
                         style={{
@@ -1042,9 +1322,7 @@ export default function MyAssignments() {
                             }}
                           >
                             <FiClipboard
-                              size={
-                                20
-                              }
+                              size={20}
                             />
                           </div>
 
@@ -1082,38 +1360,74 @@ export default function MyAssignments() {
                           </div>
                         </div>
 
-                        {/* STATUS */}
-
-                        <span
+                        <div
                           style={{
-                            padding:
-                              "6px 11px",
-                            borderRadius:
-                              "999px",
-                            fontSize:
-                              "12px",
-                            fontWeight:
-                              700,
-                            color:
-                              statusStyle.color,
-                            backgroundColor:
-                              statusStyle.backgroundColor,
+                            display: "flex",
+                            alignItems:
+                              "center",
+                            gap: "8px",
+                            flexWrap:
+                              "wrap",
                           }}
                         >
-                          {getStatusLabel(
-                            status
-                          )}
-                        </span>
+                          {/* Payment */}
+
+                          <span
+                            style={{
+                              padding:
+                                "6px 11px",
+                              borderRadius:
+                                "999px",
+                              fontSize:
+                                "12px",
+                              fontWeight:
+                                700,
+                              color: cod
+                                ? "#166534"
+                                : "#6d28d9",
+                              backgroundColor:
+                                cod
+                                  ? "#dcfce7"
+                                  : "#ede9fe",
+                            }}
+                          >
+                            {cod
+                              ? "Cash on Delivery"
+                              : online
+                              ? "Online Banking"
+                              : "Payment"}
+                          </span>
+
+                          {/* Status */}
+
+                          <span
+                            style={{
+                              padding:
+                                "6px 11px",
+                              borderRadius:
+                                "999px",
+                              fontSize:
+                                "12px",
+                              fontWeight:
+                                700,
+                              color:
+                                statusStyle.color,
+                              backgroundColor:
+                                statusStyle.backgroundColor,
+                            }}
+                          >
+                            {getStatusLabel(
+                              status
+                            )}
+                          </span>
+                        </div>
                       </div>
 
-                      {/* =================================================
-                          INFORMATION
-                      ================================================= */}
+                      {/* Information */}
 
                       <div
                         style={{
-                          display:
-                            "grid",
+                          display: "grid",
                           gridTemplateColumns:
                             "repeat(auto-fit, minmax(180px, 1fr))",
                           gap: "18px",
@@ -1123,7 +1437,7 @@ export default function MyAssignments() {
                             "1px solid #f1f5f9",
                         }}
                       >
-                        {/* CUSTOMER */}
+                        {/* Customer */}
 
                         <div>
                           <div
@@ -1155,7 +1469,7 @@ export default function MyAssignments() {
                           </div>
                         </div>
 
-                        {/* PHONE */}
+                        {/* Phone */}
 
                         <div>
                           <div
@@ -1187,7 +1501,7 @@ export default function MyAssignments() {
                           </div>
                         </div>
 
-                        {/* CREATED */}
+                        {/* Created */}
 
                         <div>
                           <div
@@ -1219,9 +1533,7 @@ export default function MyAssignments() {
                             }}
                           >
                             <FiCalendar
-                              size={
-                                15
-                              }
+                              size={15}
                             />
 
                             {formatDate(
@@ -1232,7 +1544,7 @@ export default function MyAssignments() {
                           </div>
                         </div>
 
-                        {/* LOCATION */}
+                        {/* Location */}
 
                         <div>
                           <div
@@ -1266,9 +1578,7 @@ export default function MyAssignments() {
                             }}
                           >
                             <FiMapPin
-                              size={
-                                15
-                              }
+                              size={15}
                               style={{
                                 flexShrink:
                                   0,
@@ -1286,12 +1596,181 @@ export default function MyAssignments() {
                         </div>
                       </div>
 
-                      {/* =================================================
-                          ORDER ITEMS
-                      ================================================= */}
+                      {/* Collection */}
 
-                      {items.length >
-                        0 && (
+                      {cod && (
+                        <div
+                          style={{
+                            marginTop:
+                              "18px",
+                            padding:
+                              "14px",
+                            borderRadius:
+                              "10px",
+                            backgroundColor:
+                              received
+                                ? "#ecfdf5"
+                                : "#fffbeb",
+                            border:
+                              received
+                                ? "1px solid #bbf7d0"
+                                : "1px solid #fde68a",
+                            display:
+                              "flex",
+                            alignItems:
+                              "center",
+                            justifyContent:
+                              "space-between",
+                            gap: "12px",
+                            flexWrap:
+                              "wrap",
+                          }}
+                        >
+                          <div>
+                            <div
+                              style={{
+                                fontSize:
+                                  "11px",
+                                color:
+                                  "#64748b",
+                                marginBottom:
+                                  "4px",
+                              }}
+                            >
+                              COD Amount
+                            </div>
+
+                            <div
+                              style={{
+                                fontSize:
+                                  "17px",
+                                fontWeight:
+                                  800,
+                                color:
+                                  "#0f172a",
+                              }}
+                            >
+                              ৳{" "}
+                              {total.toLocaleString(
+                                "en-BD"
+                              )}
+                            </div>
+                          </div>
+
+                          {received ? (
+                            <div
+                              style={{
+                                display:
+                                  "flex",
+                                alignItems:
+                                  "center",
+                                gap: "7px",
+                                padding:
+                                  "9px 13px",
+                                borderRadius:
+                                  "9px",
+                                backgroundColor:
+                                  "#dcfce7",
+                                color:
+                                  "#15803d",
+                                fontSize:
+                                  "12px",
+                                fontWeight:
+                                  700,
+                              }}
+                            >
+                              <FiCheckCircle
+                                size={15}
+                              />
+
+                              Cash Received
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleReceiveCash(
+                                  assignment
+                                )
+                              }
+                              disabled={
+                                receivingId ===
+                                assignment.id
+                              }
+                              style={{
+                                display:
+                                  "flex",
+                                alignItems:
+                                  "center",
+                                gap: "7px",
+                                padding:
+                                  "9px 14px",
+                                border:
+                                  "none",
+                                borderRadius:
+                                  "9px",
+                                backgroundColor:
+                                  "#16a34a",
+                                color:
+                                  "#ffffff",
+                                fontSize:
+                                  "12px",
+                                fontWeight:
+                                  700,
+                                cursor:
+                                  receivingId ===
+                                  assignment.id
+                                    ? "not-allowed"
+                                    : "pointer",
+                                opacity:
+                                  receivingId ===
+                                  assignment.id
+                                    ? 0.7
+                                    : 1,
+                              }}
+                            >
+                              <FiDollarSign
+                                size={15}
+                              />
+
+                              {receivingId ===
+                              assignment.id
+                                ? "Receiving..."
+                                : "Received Cash"}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Online Info */}
+
+                      {online && (
+                        <div
+                          style={{
+                            marginTop:
+                              "18px",
+                            padding:
+                              "12px 14px",
+                            borderRadius:
+                              "9px",
+                            backgroundColor:
+                              "#f5f3ff",
+                            color:
+                              "#6d28d9",
+                            fontSize:
+                              "12px",
+                            fontWeight:
+                              600,
+                          }}
+                        >
+                          Online payment. No cash
+                          collection required.
+                        </div>
+                      )}
+
+                      {/* Items */}
+
+                      {items.length > 0 && (
                         <div
                           style={{
                             marginTop:
@@ -1415,43 +1894,38 @@ export default function MyAssignments() {
                         </div>
                       )}
 
-                      {/* =================================================
-                          TOTAL
-                      ================================================= */}
+                      {/* Total */}
 
-                      {total !==
-                        null &&
-                        total !==
-                          undefined && (
+                      {total > 0 && (
+                        <div
+                          style={{
+                            display:
+                              "flex",
+                            justifyContent:
+                              "flex-end",
+                            marginTop:
+                              "14px",
+                          }}
+                        >
                           <div
                             style={{
-                              display:
-                                "flex",
-                              justifyContent:
-                                "flex-end",
-                              marginTop:
+                              fontSize:
                                 "14px",
+                              fontWeight:
+                                800,
+                              color:
+                                "#0f172a",
                             }}
                           >
-                            <div
-                              style={{
-                                fontSize:
-                                  "14px",
-                                fontWeight:
-                                  800,
-                                color:
-                                  "#0f172a",
-                              }}
-                            >
-                              Total:{" "}
-                              {total}
-                            </div>
+                            Total: ৳{" "}
+                            {total.toLocaleString(
+                              "en-BD"
+                            )}
                           </div>
-                        )}
+                        </div>
+                      )}
 
-                      {/* =================================================
-                          VIEW DETAILS
-                      ================================================= */}
+                      {/* Buttons */}
 
                       <div
                         style={{
@@ -1499,9 +1973,7 @@ export default function MyAssignments() {
                           }}
                         >
                           <FiEye
-                            size={
-                              15
-                            }
+                            size={15}
                           />
 
                           View Details

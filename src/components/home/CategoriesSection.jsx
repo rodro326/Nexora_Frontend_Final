@@ -268,63 +268,7 @@ return (
   })}
         </div>
 
-        {/* Flash sale banner */}
-        <div
-          style={{
-            background: "linear-gradient(90deg, #dc2626, #ef4444)",
-            borderRadius: "18px",
-            padding: "28px 40px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "24px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "24px", flexWrap: "wrap" }}>
-            <div>
-              <div
-                style={{
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  letterSpacing: "1.5px",
-                  color: "rgba(255,255,255,0.85)",
-                  marginBottom: "6px",
-                }}
-              >
-                LIMITED TIME
-              </div>
-              <div style={{ fontSize: "30px", fontWeight: 700, color: "#ffffff" }}>
-                Flash Sale
-              </div>
-            </div>
-
-            <div style={{ display: "flex", gap: "10px" }}>
-              <TimeBox value={hours} label="Hours" />
-              <TimeBox value={mins} label="Mins" />
-              <TimeBox value={secs} label="Secs" />
-            </div>
-          </div>
-
-          <button
-            style={{
-              backgroundColor: "#ffffff",
-              color: "#dc2626",
-              fontWeight: 700,
-              fontSize: "16px",
-              border: "none",
-              borderRadius: "12px",
-              padding: "14px 28px",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              cursor: "pointer",
-            }}
-          >
-            Shop Flash Sale
-            <ArrowRight style={{ width: "18px", height: "18px" }} />
-          </button>
-        </div>
+       
       </div>
     </section>
   );

@@ -15,7 +15,6 @@ import {
   RotateCcw,
   Wrench,
   Users,
-  Settings,
 } from "lucide-react";
 
 const nav = [
@@ -94,17 +93,6 @@ const nav = [
         label: "Technicians",
         icon: Users,
         path: "/admin/technicians",
-      },
-    ],
-  },
-
-  {
-    label: "System",
-    items: [
-      {
-        label: "Settings",
-        icon: Settings,
-        path: "/admin/settings",
       },
     ],
   },
@@ -340,9 +328,6 @@ export default function AdminSidebar() {
             background-color: transparent;
           }
 
-          /*
-           * Mobile sidebar
-           */
           @media (max-width: 768px) {
             .admin-sidebar {
               width: 72px !important;
@@ -398,9 +383,6 @@ export default function AdminSidebar() {
             }
           }
 
-          /*
-           * Very small phones
-           */
           @media (max-width: 480px) {
             .admin-sidebar {
               width: 64px !important;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Sparkles,
   Send,
@@ -158,6 +158,21 @@ export default function AiView() {
     },
   ]);
 
+  // NEW: Chat body reference for automatic scrolling
+  const chatBodyRef = useRef(null);
+
+  // NEW: Automatically scroll to the latest message
+  useEffect(() => {
+    if (!chatBodyRef.current) {
+      return;
+    }
+
+    chatBodyRef.current.scrollTo({
+      top: chatBodyRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [chatMessages, isSending]);
+
   /* =========================================================
      POWER CALCULATION
   ========================================================= */
@@ -215,11 +230,11 @@ export default function AiView() {
 
   /* =========================================================
      SEND CHAT MESSAGE
-     
+
      THIS IS CONNECTED TO:
-     
+
      POST /api/ai/chat
-========================================================= */
+  ========================================================= */
 
   const sendMessage = async () => {
     const trimmedMessage = message.trim();
@@ -519,7 +534,10 @@ export default function AiView() {
 
             {/* CHAT BODY */}
 
-            <div className="pw-chat-body">
+            <div
+              className="pw-chat-body"
+              ref={chatBodyRef}
+            >
 
               {chatMessages.map((chat) => (
 

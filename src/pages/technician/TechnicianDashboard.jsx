@@ -21,6 +21,7 @@ import {
 } from "react-icons/fi";
 
 import MyAssignments from "./assignments/MyAssignments";
+import ServiceRequests from "./ServiceRequests";
 import MySchedule from "./schedule/MySchedule";
 import ServiceHistory from "./service-history/ServiceHistory";
 import Notifications from "./notifications/Notifications";
@@ -42,9 +43,9 @@ const technicianLinks = [
     icon: FiClipboard,
   },
   {
-    name: "My Schedule",
-    path: "/technician/schedule",
-    icon: FiCalendar,
+    name: "Service Requests",
+    path: "/technician/service-requests",
+    icon: FiTool,
   },
   {
     name: "Service History",
@@ -78,14 +79,11 @@ const normalizeStatus = (status) => {
     .replace(/[\s-]+/g, "_");
 };
 
-// =====================================================
-// GET LOGGED-IN TECHNICIAN
-// =====================================================
-
 const getLoggedInTechnician = () => {
   try {
-    const storedUser =
-      localStorage.getItem("technician_user");
+    const storedUser = localStorage.getItem(
+      "technician_user"
+    );
 
     if (!storedUser) {
       return null;
@@ -101,10 +99,6 @@ const getLoggedInTechnician = () => {
     return null;
   }
 };
-
-// =====================================================
-// GET VALUE FROM NESTED OBJECT
-// =====================================================
 
 const getNestedValue = (object, paths) => {
   if (!object || typeof object !== "object") {
@@ -141,81 +135,6 @@ const getNestedValue = (object, paths) => {
   return null;
 };
 
-// =====================================================
-// RECURSIVELY FIND VALUE BY KEY
-// =====================================================
-
-const findValueByKeyNames = (
-  object,
-  keyNames,
-  maxDepth = 8
-) => {
-  if (
-    object === null ||
-    object === undefined ||
-    maxDepth < 0
-  ) {
-    return null;
-  }
-
-  if (typeof object !== "object") {
-    return null;
-  }
-
-  const normalizedKeyNames = keyNames.map((key) =>
-    String(key).toLowerCase()
-  );
-
-  // First check direct keys
-  for (const key of Object.keys(object)) {
-    const normalizedKey = key.toLowerCase();
-
-    if (
-      normalizedKeyNames.includes(normalizedKey)
-    ) {
-      const value = object[key];
-
-      if (
-        value !== null &&
-        value !== undefined &&
-        value !== ""
-      ) {
-        return value;
-      }
-    }
-  }
-
-  // Then search nested objects
-  for (const key of Object.keys(object)) {
-    const value = object[key];
-
-    if (
-      value &&
-      typeof value === "object"
-    ) {
-      const found = findValueByKeyNames(
-        value,
-        keyNames,
-        maxDepth - 1
-      );
-
-      if (
-        found !== null &&
-        found !== undefined &&
-        found !== ""
-      ) {
-        return found;
-      }
-    }
-  }
-
-  return null;
-};
-
-// =====================================================
-// RECURSIVELY FIND VALUE WHERE KEY CONTAINS WORD
-// =====================================================
-
 const findValueByKeyContains = (
   object,
   words,
@@ -224,12 +143,9 @@ const findValueByKeyContains = (
   if (
     object === null ||
     object === undefined ||
-    maxDepth < 0
+    maxDepth < 0 ||
+    typeof object !== "object"
   ) {
-    return null;
-  }
-
-  if (typeof object !== "object") {
     return null;
   }
 
@@ -237,7 +153,6 @@ const findValueByKeyContains = (
     String(word).toLowerCase()
   );
 
-  // Direct keys first
   for (const key of Object.keys(object)) {
     const normalizedKey = key.toLowerCase();
 
@@ -259,7 +174,6 @@ const findValueByKeyContains = (
     }
   }
 
-  // Nested search
   for (const key of Object.keys(object)) {
     const value = object[key];
 
@@ -286,109 +200,91 @@ const findValueByKeyContains = (
   return null;
 };
 
-// =====================================================
-// GET ASSIGNMENT STATUS
-// =====================================================
-
 const getAssignmentStatus = (assignment) => {
-  const exactStatus = getNestedValue(
-    assignment,
-    [
-      "status",
-      "assignment_status",
-      "assignmentStatus",
-      "job_status",
-      "jobStatus",
-      "task_status",
-      "taskStatus",
-      "service_status",
-      "serviceStatus",
-      "work_status",
-      "workStatus",
+  const status = getNestedValue(assignment, [
+    "status",
+    "assignment_status",
+    "assignmentStatus",
+    "job_status",
+    "jobStatus",
+    "task_status",
+    "taskStatus",
+    "service_status",
+    "serviceStatus",
+    "work_status",
+    "workStatus",
+    "booking_status",
+    "bookingStatus",
 
-      "assignment.status",
-      "assignment.assignment_status",
-      "assignment.assignmentStatus",
+    "assignment.status",
+    "assignment.assignment_status",
+    "assignment.assignmentStatus",
 
-      "job.status",
-      "job.job_status",
-      "job.jobStatus",
+    "job.status",
+    "job.job_status",
+    "job.jobStatus",
 
-      "task.status",
-      "task.task_status",
-      "task.taskStatus",
+    "task.status",
+    "task.task_status",
+    "task.taskStatus",
 
-      "order.status",
-      "order.job_status",
-      "order.jobStatus",
+    "order.status",
+    "order.job_status",
+    "order.jobStatus",
 
-      "booking.status",
-      "booking.job_status",
-      "booking.jobStatus",
-    ]
-  );
+    "booking.status",
+    "booking.booking_status",
+    "booking.job_status",
+    "booking.jobStatus",
+  ]);
 
   if (
-    exactStatus !== null &&
-    exactStatus !== undefined &&
-    exactStatus !== ""
+    status !== null &&
+    status !== undefined &&
+    status !== ""
   ) {
-    return exactStatus;
+    return status;
   }
 
-  const recursiveStatus =
+  return (
     findValueByKeyContains(
       assignment,
       ["status"],
       8
-    );
-
-  return recursiveStatus || "";
+    ) || ""
+  );
 };
 
-// =====================================================
-// GET ASSIGNMENT DATE
-// =====================================================
-
 const getAssignmentDate = (assignment) => {
-  const directDateTime =
-    getNestedValue(
-      assignment,
-      [
-        "scheduled_at",
-        "scheduledAt",
+  const directDateTime = getNestedValue(
+    assignment,
+    [
+      "scheduled_at",
+      "scheduledAt",
+      "scheduled_datetime",
+      "scheduledDateTime",
+      "service_datetime",
+      "serviceDateTime",
+      "appointment_datetime",
+      "appointmentDateTime",
+      "booking_datetime",
+      "bookingDateTime",
+      "date_time",
+      "dateTime",
 
-        "scheduled_datetime",
-        "scheduledDateTime",
+      "assignment.scheduled_at",
+      "assignment.scheduledAt",
 
-        "service_datetime",
-        "serviceDateTime",
+      "job.scheduled_at",
+      "job.scheduledAt",
 
-        "appointment_datetime",
-        "appointmentDateTime",
+      "task.scheduled_at",
+      "task.scheduledAt",
 
-        "booking_datetime",
-        "bookingDateTime",
-
-        "date_time",
-        "dateTime",
-
-        "assignment.scheduled_at",
-        "assignment.scheduledAt",
-
-        "job.scheduled_at",
-        "job.scheduledAt",
-
-        "task.scheduled_at",
-        "task.scheduledAt",
-
-        "order.scheduled_at",
-        "order.scheduledAt",
-
-        "booking.scheduled_at",
-        "booking.scheduledAt",
-      ]
-    );
+      "booking.scheduled_at",
+      "booking.scheduledAt",
+    ]
+  );
 
   if (
     directDateTime !== null &&
@@ -398,146 +294,57 @@ const getAssignmentDate = (assignment) => {
     return directDateTime;
   }
 
-  const dateValue =
-    getNestedValue(
-      assignment,
-      [
-        "scheduled_date",
-        "scheduledDate",
+  const dateValue = getNestedValue(
+    assignment,
+    [
+      "scheduled_date",
+      "scheduledDate",
+      "service_date",
+      "serviceDate",
+      "appointment_date",
+      "appointmentDate",
+      "booking_date",
+      "bookingDate",
+      "date",
+    ]
+  );
 
-        "service_date",
-        "serviceDate",
+  const timeValue = getNestedValue(
+    assignment,
+    [
+      "scheduled_time",
+      "scheduledTime",
+      "service_time",
+      "serviceTime",
+      "appointment_time",
+      "appointmentTime",
+      "booking_time",
+      "bookingTime",
+      "time",
+    ]
+  );
 
-        "appointment_date",
-        "appointmentDate",
-
-        "booking_date",
-        "bookingDate",
-
-        "task_date",
-        "taskDate",
-
-        "date",
-
-        "assignment.scheduled_date",
-        "assignment.scheduledDate",
-
-        "assignment.service_date",
-        "assignment.serviceDate",
-
-        "assignment.appointment_date",
-        "assignment.appointmentDate",
-
-        "job.scheduled_date",
-        "job.scheduledDate",
-
-        "job.service_date",
-        "job.serviceDate",
-
-        "job.appointment_date",
-        "job.appointmentDate",
-
-        "task.scheduled_date",
-        "task.scheduledDate",
-
-        "task.service_date",
-        "task.serviceDate",
-
-        "order.scheduled_date",
-        "order.scheduledDate",
-
-        "order.service_date",
-        "order.serviceDate",
-
-        "booking.scheduled_date",
-        "booking.scheduledDate",
-
-        "booking.service_date",
-        "booking.serviceDate",
-      ]
-    );
-
-  const timeValue =
-    getNestedValue(
-      assignment,
-      [
-        "scheduled_time",
-        "scheduledTime",
-
-        "service_time",
-        "serviceTime",
-
-        "appointment_time",
-        "appointmentTime",
-
-        "booking_time",
-        "bookingTime",
-
-        "time",
-
-        "assignment.scheduled_time",
-        "assignment.scheduledTime",
-
-        "assignment.service_time",
-        "assignment.serviceTime",
-
-        "job.scheduled_time",
-        "job.scheduledTime",
-
-        "job.service_time",
-        "job.serviceTime",
-
-        "task.scheduled_time",
-        "task.scheduledTime",
-
-        "order.scheduled_time",
-        "order.scheduledTime",
-
-        "booking.scheduled_time",
-        "booking.scheduledTime",
-      ]
-    );
-
-  if (
-    dateValue !== null &&
-    dateValue !== undefined &&
-    dateValue !== ""
-  ) {
-    if (
-      timeValue !== null &&
-      timeValue !== undefined &&
-      timeValue !== ""
-    ) {
+  if (dateValue) {
+    if (timeValue) {
       return `${dateValue} ${timeValue}`;
     }
 
     return dateValue;
   }
 
-  const recursiveDate =
-    findValueByKeyContains(
-      assignment,
-      [
-        "scheduled_at",
-        "scheduled_date",
-        "service_date",
-        "appointment_date",
-        "booking_date",
-        "datetime",
-      ],
-      8
-    );
-
-  if (recursiveDate) {
-    return recursiveDate;
-  }
-
-  return null;
+  return findValueByKeyContains(
+    assignment,
+    [
+      "scheduled_at",
+      "scheduled_date",
+      "service_date",
+      "appointment_date",
+      "booking_date",
+      "datetime",
+    ],
+    8
+  );
 };
-
-// =====================================================
-// VALID DATE
-// =====================================================
 
 const getValidDate = (dateValue) => {
   if (
@@ -560,7 +367,6 @@ const getValidDate = (dateValue) => {
     return null;
   }
 
-  // Timestamp
   if (/^\d{10,13}$/.test(value)) {
     const numericValue = Number(value);
 
@@ -576,109 +382,6 @@ const getValidDate = (dateValue) => {
     }
   }
 
-  // YYYY-MM-DD / YYYY/MM/DD
-  const yyyyMmDd = value.match(
-    /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(.*)$/
-  );
-
-  if (yyyyMmDd) {
-    const year = Number(yyyyMmDd[1]);
-    const month = Number(yyyyMmDd[2]);
-    const day = Number(yyyyMmDd[3]);
-    const rest = yyyyMmDd[4] || "";
-
-    let hours = 0;
-    let minutes = 0;
-    let seconds = 0;
-
-    const timeMatch = rest.match(
-      /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i
-    );
-
-    if (timeMatch) {
-      hours = Number(timeMatch[1]);
-      minutes = Number(timeMatch[2]);
-      seconds = Number(timeMatch[3] || 0);
-
-      const ampm = timeMatch[4]
-        ? timeMatch[4].toUpperCase()
-        : "";
-
-      if (ampm === "PM" && hours < 12) {
-        hours += 12;
-      }
-
-      if (ampm === "AM" && hours === 12) {
-        hours = 0;
-      }
-    }
-
-    const date = new Date(
-      year,
-      month - 1,
-      day,
-      hours,
-      minutes,
-      seconds
-    );
-
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
-  }
-
-  // DD-MM-YYYY / DD/MM/YYYY
-  const ddMmYyyy = value.match(
-    /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(.*)$/
-  );
-
-  if (ddMmYyyy) {
-    const day = Number(ddMmYyyy[1]);
-    const month = Number(ddMmYyyy[2]);
-    const year = Number(ddMmYyyy[3]);
-    const rest = ddMmYyyy[4] || "";
-
-    let hours = 0;
-    let minutes = 0;
-    let seconds = 0;
-
-    const timeMatch = rest.match(
-      /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i
-    );
-
-    if (timeMatch) {
-      hours = Number(timeMatch[1]);
-      minutes = Number(timeMatch[2]);
-      seconds = Number(timeMatch[3] || 0);
-
-      const ampm = timeMatch[4]
-        ? timeMatch[4].toUpperCase()
-        : "";
-
-      if (ampm === "PM" && hours < 12) {
-        hours += 12;
-      }
-
-      if (ampm === "AM" && hours === 12) {
-        hours = 0;
-      }
-    }
-
-    const date = new Date(
-      year,
-      month - 1,
-      day,
-      hours,
-      minutes,
-      seconds
-    );
-
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
-  }
-
-  // Native parser
   const parsed = new Date(value);
 
   if (!Number.isNaN(parsed.getTime())) {
@@ -688,51 +391,40 @@ const getValidDate = (dateValue) => {
   return null;
 };
 
-// =====================================================
-// GET JOB TITLE
-// =====================================================
-
 const getJobTitle = (job, index) => {
-  const title = getNestedValue(
-    job,
-    [
-      "title",
-      "job_title",
-      "jobTitle",
-      "task_title",
-      "taskTitle",
-      "service_name",
-      "serviceName",
-      "service_type",
-      "serviceType",
+  const title = getNestedValue(job, [
+    "title",
+    "job_title",
+    "jobTitle",
+    "task_title",
+    "taskTitle",
+    "service_name",
+    "serviceName",
+    "service_type",
+    "serviceType",
 
-      "assignment.title",
-      "assignment.job_title",
-      "assignment.jobTitle",
+    "assignment.title",
+    "assignment.job_title",
+    "assignment.jobTitle",
 
-      "job.title",
-      "job.job_title",
-      "job.jobTitle",
-      "job.service_name",
-      "job.serviceName",
+    "job.title",
+    "job.job_title",
+    "job.jobTitle",
 
-      "task.title",
-      "task.task_title",
-      "task.taskTitle",
-      "task.service_name",
-      "task.serviceName",
+    "task.title",
+    "task.task_title",
+    "task.taskTitle",
 
-      "order.service_name",
-      "order.serviceName",
-      "order.service_type",
-      "order.serviceType",
+    "order.service_name",
+    "order.serviceName",
+    "order.service_type",
+    "order.serviceType",
 
-      "booking.service_name",
-      "booking.serviceName",
-      "booking.service_type",
-      "booking.serviceType",
-    ]
-  );
+    "booking.service_name",
+    "booking.serviceName",
+    "booking.service_type",
+    "booking.serviceType",
+  ]);
 
   return (
     title ||
@@ -740,49 +432,33 @@ const getJobTitle = (job, index) => {
   );
 };
 
-// =====================================================
-// GET CUSTOMER NAME
-// =====================================================
-
 const getCustomerName = (job) => {
-  const customerName =
-    getNestedValue(
-      job,
-      [
-        "customer.name",
-        "customer.full_name",
-        "customer.fullName",
+  const customerName = getNestedValue(job, [
+    "customer.name",
+    "customer.full_name",
+    "customer.fullName",
 
-        "customer_name",
-        "customerName",
+    "customer_name",
+    "customerName",
 
-        "client.name",
-        "client.full_name",
-        "client.fullName",
+    "client.name",
+    "client.full_name",
+    "client.fullName",
 
-        "client_name",
-        "clientName",
+    "client_name",
+    "clientName",
 
-        "user.name",
-        "user.full_name",
-        "user.fullName",
+    "user.name",
+    "user.full_name",
+    "user.fullName",
 
-        "order.customer.name",
-        "order.customer.full_name",
-        "order.customer.fullName",
-
-        "booking.customer.name",
-        "booking.customer.full_name",
-        "booking.customer.fullName",
-      ]
-    );
+    "booking.customer.name",
+    "booking.customer.full_name",
+    "booking.customer.fullName",
+  ]);
 
   return customerName || "Customer";
 };
-
-// =====================================================
-// STATUS CHECKS
-// =====================================================
 
 const isPendingStatus = (status) => {
   const normalized = normalizeStatus(status);
@@ -810,6 +486,7 @@ const isInProgressStatus = (status) => {
     "ongoing",
     "working",
     "active",
+    "on_the_way",
   ].includes(normalized);
 };
 
@@ -835,7 +512,7 @@ export default function TechnicianDashboard() {
   const navigate = useNavigate();
 
   // =====================================================
-  // LOGGED-IN TECHNICIAN
+  // TECHNICIAN
   // =====================================================
 
   const technicianUser = getLoggedInTechnician();
@@ -858,20 +535,27 @@ export default function TechnicianDashboard() {
   // LOGOUT
   // =====================================================
 
-  const [showLogoutConfirm, setShowLogoutConfirm] =
-    useState(false);
+  const [
+    showLogoutConfirm,
+    setShowLogoutConfirm,
+  ] = useState(false);
 
   // =====================================================
   // ASSIGNMENTS
   // =====================================================
 
-  const [assignments, setAssignments] = useState([]);
+  const [assignments, setAssignments] =
+    useState([]);
 
-  const [loadingAssignments, setLoadingAssignments] =
-    useState(true);
+  const [
+    loadingAssignments,
+    setLoadingAssignments,
+  ] = useState(true);
 
-  const [assignmentError, setAssignmentError] =
-    useState("");
+  const [
+    assignmentError,
+    setAssignmentError,
+  ] = useState("");
 
   // =====================================================
   // CURRENT TIME
@@ -894,7 +578,12 @@ export default function TechnicianDashboard() {
     "/technician/assignments";
 
   const isSchedule =
-    location.pathname === "/technician/schedule";
+    location.pathname ===
+    "/technician/schedule";
+
+  const isServiceRequests =
+    location.pathname ===
+    "/technician/service-requests";
 
   const isServiceHistory =
     location.pathname ===
@@ -955,18 +644,6 @@ export default function TechnicianDashboard() {
 
         const data = await response.json();
 
-        console.log(
-          "========== TECHNICIAN ASSIGNMENTS API RESPONSE =========="
-        );
-
-        console.log(
-          JSON.stringify(data, null, 2)
-        );
-
-        console.log(
-          "=========================================================="
-        );
-
         if (!response.ok) {
           console.error(
             "Technician Assignments API Error:",
@@ -1000,53 +677,11 @@ export default function TechnicianDashboard() {
             ? data
             : [];
 
-        console.log(
-          "========== TECHNICIAN ASSIGNMENTS =========="
-        );
-
-        console.log(
-          JSON.stringify(
-            fetchedAssignments,
-            null,
-            2
-          )
-        );
-
-        fetchedAssignments.forEach(
-          (task, index) => {
-            console.log(
-              `TASK ${index + 1} RAW:`,
-              JSON.stringify(task, null, 2)
-            );
-
-            console.log(
-              `TASK ${index + 1} STATUS:`,
-              getAssignmentStatus(task)
-            );
-
-            console.log(
-              `TASK ${
-                index + 1
-              } NORMALIZED STATUS:`,
-              normalizeStatus(
-                getAssignmentStatus(task)
-              )
-            );
-
-            console.log(
-              `TASK ${index + 1} DATE:`,
-              getAssignmentDate(task)
-            );
-          }
-        );
-
-        console.log(
-          "============================================"
-        );
-
         if (!isMounted) return;
 
-        setAssignments(fetchedAssignments);
+        setAssignments(
+          fetchedAssignments
+        );
       } catch (error) {
         console.error(
           "Failed to fetch technician assignments:",
@@ -1069,9 +704,11 @@ export default function TechnicianDashboard() {
 
     fetchAssignments();
 
-    const refreshInterval = setInterval(() => {
-      fetchAssignments();
-    }, 30 * 1000);
+    const refreshInterval =
+      setInterval(
+        fetchAssignments,
+        30000
+      );
 
     return () => {
       isMounted = false;
@@ -1080,7 +717,7 @@ export default function TechnicianDashboard() {
   }, [isDashboard]);
 
   // =====================================================
-  // UPDATE CURRENT TIME
+  // CURRENT TIME
   // =====================================================
 
   useEffect(() => {
@@ -1088,9 +725,10 @@ export default function TechnicianDashboard() {
       return;
     }
 
-    const timeInterval = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60 * 1000);
+    const timeInterval =
+      setInterval(() => {
+        setCurrentTime(new Date());
+      }, 60000);
 
     return () => {
       clearInterval(timeInterval);
@@ -1098,111 +736,107 @@ export default function TechnicianDashboard() {
   }, [isDashboard]);
 
   // =====================================================
-  // TOTAL ASSIGNMENTS
+  // STATS
   // =====================================================
 
   const totalAssignments =
     assignments.length;
 
-  // =====================================================
-  // PENDING
-  // =====================================================
-
-  const pendingAssignments = useMemo(() => {
-    return assignments.filter((item) => {
-      const status =
-        getAssignmentStatus(item);
-
-      return isPendingStatus(status);
-    }).length;
-  }, [assignments]);
-
-  // =====================================================
-  // IN PROGRESS
-  // =====================================================
+  const pendingAssignments =
+    useMemo(() => {
+      return assignments.filter(
+        (item) =>
+          isPendingStatus(
+            getAssignmentStatus(item)
+          )
+      ).length;
+    }, [assignments]);
 
   const inProgressAssignments =
     useMemo(() => {
-      return assignments.filter((item) => {
-        const status =
-          getAssignmentStatus(item);
-
-        return isInProgressStatus(status);
-      }).length;
+      return assignments.filter(
+        (item) =>
+          isInProgressStatus(
+            getAssignmentStatus(item)
+          )
+      ).length;
     }, [assignments]);
-
-  // =====================================================
-  // COMPLETED
-  // =====================================================
 
   const completedAssignments =
     useMemo(() => {
-      return assignments.filter((item) => {
-        const status =
-          getAssignmentStatus(item);
-
-        return isCompletedStatus(status);
-      }).length;
+      return assignments.filter(
+        (item) =>
+          isCompletedStatus(
+            getAssignmentStatus(item)
+          )
+      ).length;
     }, [assignments]);
 
   // =====================================================
   // NEXT 24 HOURS
   // =====================================================
 
-  const next24HoursJobs = useMemo(() => {
-    const now = currentTime;
+  const next24HoursJobs =
+    useMemo(() => {
+      const now = currentTime;
 
-    const twentyFourHoursLater =
-      new Date(
-        now.getTime() +
-          24 * 60 * 60 * 1000
-      );
+      const twentyFourHoursLater =
+        new Date(
+          now.getTime() +
+            24 * 60 * 60 * 1000
+        );
 
-    return assignments
-      .map((assignment, originalIndex) => {
-        const dateValue =
-          getAssignmentDate(
-            assignment
+      return assignments
+        .map(
+          (
+            assignment,
+            originalIndex
+          ) => {
+            const dateValue =
+              getAssignmentDate(
+                assignment
+              );
+
+            const validDate =
+              getValidDate(
+                dateValue
+              );
+
+            return {
+              assignment,
+              originalIndex,
+              dateValue,
+              validDate,
+            };
+          }
+        )
+        .filter((item) => {
+          if (!item.validDate) {
+            return false;
+          }
+
+          return (
+            item.validDate >= now &&
+            item.validDate <=
+              twentyFourHoursLater
           );
-
-        const validDate =
-          getValidDate(dateValue);
-
-        return {
-          assignment,
-          originalIndex,
-          dateValue,
-          validDate,
-        };
-      })
-      .filter((item) => {
-        if (!item.validDate) {
-          return false;
-        }
-
-        return (
-          item.validDate >= now &&
-          item.validDate <=
-            twentyFourHoursLater
-        );
-      })
-      .sort((a, b) => {
-        return (
-          a.validDate.getTime() -
-          b.validDate.getTime()
-        );
-      });
-  }, [assignments, currentTime]);
+        })
+        .sort((a, b) => {
+          return (
+            a.validDate.getTime() -
+            b.validDate.getTime()
+          );
+        });
+    }, [
+      assignments,
+      currentTime,
+    ]);
 
   // =====================================================
   // LOGOUT
   // =====================================================
 
   const handleLogout = () => {
-    console.log(
-      "Technician logout clicked"
-    );
-
     localStorage.removeItem(
       "technician_token"
     );
@@ -1223,7 +857,7 @@ export default function TechnicianDashboard() {
   };
 
   // =====================================================
-  // RENDER PAGE CONTENT
+  // PAGE CONTENT
   // =====================================================
 
   const renderPageContent = () => {
@@ -1236,11 +870,19 @@ export default function TechnicianDashboard() {
     }
 
     // =================================================
-    // MY SCHEDULE
+    // SCHEDULE
     // =================================================
 
     if (isSchedule) {
       return <MySchedule />;
+    }
+
+    // =================================================
+    // SERVICE REQUESTS
+    // =================================================
+
+    if (isServiceRequests) {
+      return <ServiceRequests />;
     }
 
     // =================================================
@@ -1273,9 +915,7 @@ export default function TechnicianDashboard() {
 
     return (
       <>
-        {/* =============================================
-            PAGE HEADER
-        ============================================== */}
+        {/* HEADER */}
 
         <div
           style={{
@@ -1306,9 +946,7 @@ export default function TechnicianDashboard() {
           </p>
         </div>
 
-        {/* =============================================
-            STAT CARDS
-        ============================================== */}
+        {/* STATS */}
 
         <div
           className="technician-stat-grid"
@@ -1320,162 +958,48 @@ export default function TechnicianDashboard() {
             marginBottom: "32px",
           }}
         >
-          {/* TOTAL */}
-
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              border:
-                "1px solid #e2e8f0",
-              borderRadius: "16px",
-              padding: "24px",
-              minHeight: "124px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: 700,
-                color: "#64748b",
-                marginBottom: "18px",
-              }}
-            >
-              Total Assigned Jobs
-            </div>
-
-            <div
-              style={{
-                fontSize: "32px",
-                lineHeight: 1,
-                fontWeight: 800,
-                color: "#0f172a",
-              }}
-            >
-              {loadingAssignments
+          <StatCard
+            title="Total Assigned Jobs"
+            value={
+              loadingAssignments
                 ? "..."
-                : totalAssignments}
-            </div>
-          </div>
+                : totalAssignments
+            }
+            color="#0f172a"
+          />
 
-          {/* PENDING */}
-
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              border:
-                "1px solid #e2e8f0",
-              borderRadius: "16px",
-              padding: "24px",
-              minHeight: "124px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: 700,
-                color: "#64748b",
-                marginBottom: "18px",
-              }}
-            >
-              Pending Jobs
-            </div>
-
-            <div
-              style={{
-                fontSize: "32px",
-                lineHeight: 1,
-                fontWeight: 800,
-                color: "#f59e0b",
-              }}
-            >
-              {loadingAssignments
+          <StatCard
+            title="Pending Jobs"
+            value={
+              loadingAssignments
                 ? "..."
-                : pendingAssignments}
-            </div>
-          </div>
+                : pendingAssignments
+            }
+            color="#f59e0b"
+          />
 
-          {/* IN PROGRESS */}
-
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              border:
-                "1px solid #e2e8f0",
-              borderRadius: "16px",
-              padding: "24px",
-              minHeight: "124px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: 700,
-                color: "#64748b",
-                marginBottom: "18px",
-              }}
-            >
-              In Progress
-            </div>
-
-            <div
-              style={{
-                fontSize: "32px",
-                lineHeight: 1,
-                fontWeight: 800,
-                color: "#2563eb",
-              }}
-            >
-              {loadingAssignments
+          <StatCard
+            title="In Progress"
+            value={
+              loadingAssignments
                 ? "..."
-                : inProgressAssignments}
-            </div>
-          </div>
+                : inProgressAssignments
+            }
+            color="#2563eb"
+          />
 
-          {/* COMPLETED */}
-
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              border:
-                "1px solid #e2e8f0",
-              borderRadius: "16px",
-              padding: "24px",
-              minHeight: "124px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: 700,
-                color: "#64748b",
-                marginBottom: "18px",
-              }}
-            >
-              Completed Jobs
-            </div>
-
-            <div
-              style={{
-                fontSize: "32px",
-                lineHeight: 1,
-                fontWeight: 800,
-                color: "#16a34a",
-              }}
-            >
-              {loadingAssignments
+          <StatCard
+            title="Completed Jobs"
+            value={
+              loadingAssignments
                 ? "..."
-                : completedAssignments}
-            </div>
-          </div>
+                : completedAssignments
+            }
+            color="#16a34a"
+          />
         </div>
 
-        {/* =============================================
-            API ERROR
-        ============================================== */}
+        {/* ERROR */}
 
         {assignmentError && (
           <div
@@ -1483,7 +1007,8 @@ export default function TechnicianDashboard() {
               marginBottom: "24px",
               border:
                 "1px solid #fecaca",
-              backgroundColor: "#fef2f2",
+              backgroundColor:
+                "#fef2f2",
               color: "#dc2626",
               borderRadius: "12px",
               padding: "14px 16px",
@@ -1495,9 +1020,7 @@ export default function TechnicianDashboard() {
           </div>
         )}
 
-        {/* =============================================
-            NEXT 24 HOURS
-        ============================================== */}
+        {/* NEXT 24 HOURS */}
 
         <div
           style={{
@@ -1509,13 +1032,12 @@ export default function TechnicianDashboard() {
             boxSizing: "border-box",
           }}
         >
-          {/* HEADER */}
-
           <div
             style={{
               marginBottom: "26px",
               display: "flex",
-              alignItems: "flex-start",
+              alignItems:
+                "flex-start",
               justifyContent:
                 "space-between",
               gap: "20px",
@@ -1541,8 +1063,8 @@ export default function TechnicianDashboard() {
                 }}
               >
                 Your upcoming service jobs
-                scheduled within the next 24
-                hours.
+                scheduled within the next
+                24 hours.
               </p>
             </div>
 
@@ -1559,7 +1081,8 @@ export default function TechnicianDashboard() {
                   color: "#2563eb",
                   fontSize: "12px",
                   fontWeight: 700,
-                  whiteSpace: "nowrap",
+                  whiteSpace:
+                    "nowrap",
                 }}
               >
                 <FiClock size={14} />
@@ -1573,72 +1096,26 @@ export default function TechnicianDashboard() {
             )}
           </div>
 
-          {/* LOADING */}
-
           {loadingAssignments ? (
-            <div
-              style={{
-                minHeight: "184px",
-                border:
-                  "1px dashed #cbd5e1",
-                borderRadius: "14px",
-                backgroundColor:
-                  "#f8fafc",
-                display: "flex",
-                alignItems: "center",
-                justifyContent:
-                  "center",
-                textAlign: "center",
-                padding: "30px",
-                boxSizing:
-                  "border-box",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "14px",
-                  fontWeight: 600,
-                  color: "#64748b",
-                }}
-              >
-                Loading upcoming jobs...
-              </div>
-            </div>
+            <EmptyBox>
+              Loading upcoming jobs...
+            </EmptyBox>
           ) : next24HoursJobs.length ===
             0 ? (
-            /* =========================================
-               NO UPCOMING JOBS
-            ========================================== */
-
-            <div
-              style={{
-                minHeight: "184px",
-                border:
-                  "1px dashed #cbd5e1",
-                borderRadius: "14px",
-                backgroundColor:
-                  "#f8fafc",
-                display: "flex",
-                alignItems: "center",
-                justifyContent:
-                  "center",
-                textAlign: "center",
-                padding: "30px",
-                boxSizing:
-                  "border-box",
-              }}
-            >
+            <EmptyBox>
               <div>
                 <div
                   style={{
                     width: "48px",
                     height: "48px",
-                    borderRadius: "14px",
+                    borderRadius:
+                      "14px",
                     backgroundColor:
                       "#eff6ff",
                     color: "#2563eb",
                     display: "flex",
-                    alignItems: "center",
+                    alignItems:
+                      "center",
                     justifyContent:
                       "center",
                     margin:
@@ -1655,11 +1132,12 @@ export default function TechnicianDashboard() {
                     fontSize: "16px",
                     fontWeight: 700,
                     color: "#475569",
-                    marginBottom: "8px",
+                    marginBottom:
+                      "8px",
                   }}
                 >
-                  No jobs scheduled in the
-                  next 24 hours
+                  No jobs scheduled in
+                  the next 24 hours
                 </div>
 
                 <div
@@ -1668,16 +1146,13 @@ export default function TechnicianDashboard() {
                     color: "#94a3b8",
                   }}
                 >
-                  Upcoming service jobs will
-                  appear here automatically.
+                  Upcoming service jobs
+                  will appear here
+                  automatically.
                 </div>
               </div>
-            </div>
+            </EmptyBox>
           ) : (
-            /* =========================================
-               JOB LIST
-            ========================================== */
-
             <div
               style={{
                 display: "flex",
@@ -1712,8 +1187,24 @@ export default function TechnicianDashboard() {
                       job
                     );
 
-                  const scheduledDate =
-                    item.dateValue;
+                  const validDate =
+                    getValidDate(
+                      item.dateValue
+                    );
+
+                  const formattedDate =
+                    validDate
+                      ? validDate.toLocaleString(
+                          [],
+                          {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          }
+                        )
+                      : "";
 
                   let StatusIcon =
                     FiClock;
@@ -1734,13 +1225,10 @@ export default function TechnicianDashboard() {
                   ) {
                     StatusIcon =
                       FiPlay;
-
                     statusColor =
                       "#2563eb";
-
                     statusBackground =
                       "#eff6ff";
-
                     statusText =
                       "In Progress";
                   }
@@ -1752,35 +1240,13 @@ export default function TechnicianDashboard() {
                   ) {
                     StatusIcon =
                       FiCheckCircle;
-
                     statusColor =
                       "#16a34a";
-
                     statusBackground =
                       "#f0fdf4";
-
                     statusText =
                       "Completed";
                   }
-
-                  const validDate =
-                    getValidDate(
-                      scheduledDate
-                    );
-
-                  const formattedScheduledDate =
-                    validDate
-                      ? validDate.toLocaleString(
-                          [],
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                          }
-                        )
-                      : "";
 
                   return (
                     <div
@@ -1788,7 +1254,7 @@ export default function TechnicianDashboard() {
                         job.id ||
                         job.assignment_id ||
                         job.assignmentId ||
-                        `next-24-job-${index}`
+                        `next-job-${index}`
                       }
                       style={{
                         display: "flex",
@@ -1806,8 +1272,6 @@ export default function TechnicianDashboard() {
                           "#ffffff",
                       }}
                     >
-                      {/* LEFT */}
-
                       <div
                         style={{
                           display:
@@ -1876,12 +1340,10 @@ export default function TechnicianDashboard() {
                                 "#64748b",
                             }}
                           >
-                            {
-                              customerName
-                            }
+                            {customerName}
                           </div>
 
-                          {formattedScheduledDate && (
+                          {formattedDate && (
                             <div
                               style={{
                                 marginTop:
@@ -1904,14 +1366,12 @@ export default function TechnicianDashboard() {
                               />
 
                               {
-                                formattedScheduledDate
+                                formattedDate
                               }
                             </div>
                           )}
                         </div>
                       </div>
-
-                      {/* STATUS */}
 
                       <div
                         style={{
@@ -1948,30 +1408,23 @@ export default function TechnicianDashboard() {
             </div>
           )}
 
-          {/* WINDOW INFO */}
-
           {!loadingAssignments &&
             next24HoursJobs.length >
               0 && (
               <div
                 style={{
-                  marginTop:
-                    "18px",
-                  paddingTop:
-                    "16px",
+                  marginTop: "18px",
+                  paddingTop: "16px",
                   borderTop:
                     "1px solid #f1f5f9",
-                  fontSize:
-                    "12px",
-                  color:
-                    "#94a3b8",
-                  textAlign:
-                    "center",
+                  fontSize: "12px",
+                  color: "#94a3b8",
+                  textAlign: "center",
                 }}
               >
-                Showing scheduled jobs from
-                now through the next 24
-                hours.
+                Showing scheduled jobs
+                from now through the
+                next 24 hours.
               </div>
             )}
         </div>
@@ -1994,28 +1447,23 @@ export default function TechnicianDashboard() {
         width: "100vw",
         height: "100vh",
         display: "flex",
-        backgroundColor:
-          "#f8fafc",
+        backgroundColor: "#f8fafc",
         fontFamily: "inherit",
         zIndex: 99999,
         overflow: "hidden",
       }}
     >
-      {/* =================================================
-          SIDEBAR
-      ================================================== */}
+      {/* SIDEBAR */}
 
       <aside
         style={{
           width: "250px",
           height: "100vh",
-          backgroundColor:
-            "#ffffff",
+          backgroundColor: "#ffffff",
           borderRight:
             "1px solid #e2e8f0",
           display: "flex",
-          flexDirection:
-            "column",
+          flexDirection: "column",
           flexShrink: 0,
         }}
       >
@@ -2026,26 +1474,22 @@ export default function TechnicianDashboard() {
             height: "72px",
             padding: "0 20px",
             display: "flex",
-            alignItems:
-              "center",
+            alignItems: "center",
             gap: "12px",
             borderBottom:
               "1px solid #e2e8f0",
-            boxSizing:
-              "border-box",
+            boxSizing: "border-box",
           }}
         >
           <div
             style={{
               width: "40px",
               height: "40px",
-              borderRadius:
-                "12px",
+              borderRadius: "12px",
               backgroundColor:
                 "#2563eb",
               display: "flex",
-              alignItems:
-                "center",
+              alignItems: "center",
               justifyContent:
                 "center",
               color: "#ffffff",
@@ -2058,12 +1502,9 @@ export default function TechnicianDashboard() {
           <div>
             <div
               style={{
-                fontSize:
-                  "16px",
-                fontWeight:
-                  800,
-                color:
-                  "#0f172a",
+                fontSize: "16px",
+                fontWeight: 800,
+                color: "#0f172a",
                 lineHeight: 1.2,
               }}
             >
@@ -2072,12 +1513,9 @@ export default function TechnicianDashboard() {
 
             <div
               style={{
-                marginTop:
-                  "3px",
-                fontSize:
-                  "11px",
-                color:
-                  "#94a3b8",
+                marginTop: "3px",
+                fontSize: "11px",
+                color: "#94a3b8",
               }}
             >
               Technician Panel
@@ -2090,28 +1528,20 @@ export default function TechnicianDashboard() {
         <div
           style={{
             flex: 1,
-            padding:
-              "24px 14px",
-            boxSizing:
-              "border-box",
-            overflowY:
-              "auto",
+            padding: "24px 14px",
+            boxSizing: "border-box",
+            overflowY: "auto",
           }}
         >
           <div
             style={{
-              padding:
-                "0 10px",
-              marginBottom:
-                "12px",
-              fontSize:
-                "11px",
-              fontWeight:
-                800,
+              padding: "0 10px",
+              marginBottom: "12px",
+              fontSize: "11px",
+              fontWeight: 800,
               letterSpacing:
                 "0.08em",
-              color:
-                "#94a3b8",
+              color: "#94a3b8",
             }}
           >
             MENU
@@ -2119,8 +1549,7 @@ export default function TechnicianDashboard() {
 
           <nav
             style={{
-              display:
-                "flex",
+              display: "flex",
               flexDirection:
                 "column",
               gap: "5px",
@@ -2133,12 +1562,8 @@ export default function TechnicianDashboard() {
 
                 return (
                   <NavLink
-                    key={
-                      item.name
-                    }
-                    to={
-                      item.path
-                    }
+                    key={item.name}
+                    to={item.path}
                     style={({
                       isActive,
                     }) => ({
@@ -2174,9 +1599,7 @@ export default function TechnicianDashboard() {
                     <Icon size={18} />
 
                     <span>
-                      {
-                        item.name
-                      }
+                      {item.name}
                     </span>
                   </NavLink>
                 );
@@ -2191,44 +1614,33 @@ export default function TechnicianDashboard() {
           style={{
             borderTop:
               "1px solid #e2e8f0",
-            padding:
-              "18px 16px",
-            boxSizing:
-              "border-box",
+            padding: "18px 16px",
+            boxSizing: "border-box",
             flexShrink: 0,
           }}
         >
           <div
             style={{
-              display:
-                "flex",
-              alignItems:
-                "center",
+              display: "flex",
+              alignItems: "center",
               gap: "10px",
-              marginBottom:
-                "14px",
+              marginBottom: "14px",
             }}
           >
             <div
               style={{
                 width: "38px",
                 height: "38px",
-                borderRadius:
-                  "10px",
+                borderRadius: "10px",
                 backgroundColor:
                   "#2563eb",
-                color:
-                  "#ffffff",
-                display:
-                  "flex",
-                alignItems:
-                  "center",
+                color: "#ffffff",
+                display: "flex",
+                alignItems: "center",
                 justifyContent:
                   "center",
-                fontSize:
-                  "15px",
-                fontWeight:
-                  800,
+                fontSize: "15px",
+                fontWeight: 800,
                 flexShrink: 0,
               }}
             >
@@ -2244,29 +1656,20 @@ export default function TechnicianDashboard() {
             >
               <div
                 style={{
-                  fontSize:
-                    "13px",
-                  fontWeight:
-                    700,
-                  color:
-                    "#1e293b",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  color: "#1e293b",
                 }}
               >
                 {technicianName}
               </div>
 
-              {/* REAL LOGGED-IN EMAIL */}
-
               <div
                 style={{
-                  marginTop:
-                    "2px",
-                  fontSize:
-                    "11px",
-                  color:
-                    "#94a3b8",
-                  overflow:
-                    "hidden",
+                  marginTop: "2px",
+                  fontSize: "11px",
+                  color: "#94a3b8",
+                  overflow: "hidden",
                   textOverflow:
                     "ellipsis",
                   whiteSpace:
@@ -2288,66 +1691,37 @@ export default function TechnicianDashboard() {
             }
             style={{
               width: "100%",
-              display:
-                "flex",
-              alignItems:
-                "center",
+              display: "flex",
+              alignItems: "center",
               gap: "10px",
-              padding:
-                "10px 12px",
+              padding: "10px 12px",
               border: "none",
-              borderRadius:
-                "10px",
+              borderRadius: "10px",
               backgroundColor:
                 "transparent",
-              color:
-                "#ef4444",
-              fontSize:
-                "14px",
-              fontWeight:
-                600,
-              cursor:
-                "pointer",
-              transition:
-                "background-color 0.2s ease",
-            }}
-            onMouseEnter={(
-              e
-            ) => {
-              e.currentTarget.style.backgroundColor =
-                "#fef2f2";
-            }}
-            onMouseLeave={(
-              e
-            ) => {
-              e.currentTarget.style.backgroundColor =
-                "transparent";
+              color: "#ef4444",
+              fontSize: "14px",
+              fontWeight: 600,
+              cursor: "pointer",
             }}
           >
-            <FiLogOut
-              size={18}
-            />
+            <FiLogOut size={18} />
 
             Logout
           </button>
         </div>
       </aside>
 
-      {/* =================================================
-          MAIN AREA
-      ================================================== */}
+      {/* MAIN AREA */}
 
       <div
         style={{
           flex: 1,
           minWidth: 0,
           height: "100vh",
-          display:
-            "flex",
-          flexDirection:
-            "column",
-          overflow:
-            "hidden",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
         }}
       >
         {/* TOPBAR */}
@@ -2356,32 +1730,24 @@ export default function TechnicianDashboard() {
           style={{
             height: "64px",
             minHeight: "64px",
-            backgroundColor:
-              "#ffffff",
+            backgroundColor: "#ffffff",
             borderBottom:
               "1px solid #e2e8f0",
-            display:
-              "flex",
-            alignItems:
-              "center",
+            display: "flex",
+            alignItems: "center",
             justifyContent:
               "space-between",
-            padding:
-              "0 24px",
-            boxSizing:
-              "border-box",
+            padding: "0 24px",
+            boxSizing: "border-box",
             flexShrink: 0,
           }}
         >
           <div>
             <div
               style={{
-                fontSize:
-                  "17px",
-                fontWeight:
-                  800,
-                color:
-                  "#0f172a",
+                fontSize: "17px",
+                fontWeight: 800,
+                color: "#0f172a",
               }}
             >
               Technician Panel
@@ -2389,26 +1755,20 @@ export default function TechnicianDashboard() {
 
             <div
               style={{
-                marginTop:
-                  "2px",
-                fontSize:
-                  "12px",
-                color:
-                  "#94a3b8",
+                marginTop: "2px",
+                fontSize: "12px",
+                color: "#94a3b8",
               }}
             >
-              Manage your service activities
+              Manage your service
+              activities
             </div>
           </div>
 
-          {/* RIGHT */}
-
           <div
             style={{
-              display:
-                "flex",
-              alignItems:
-                "center",
+              display: "flex",
+              alignItems: "center",
               gap: "16px",
             }}
           >
@@ -2420,40 +1780,30 @@ export default function TechnicianDashboard() {
                 )
               }
               style={{
-                position:
-                  "relative",
+                position: "relative",
                 width: "40px",
                 height: "40px",
                 border: "none",
                 backgroundColor:
                   "transparent",
-                display:
-                  "flex",
-                alignItems:
-                  "center",
+                display: "flex",
+                alignItems: "center",
                 justifyContent:
                   "center",
-                cursor:
-                  "pointer",
-                color:
-                  "#64748b",
+                cursor: "pointer",
+                color: "#64748b",
               }}
-              title="Notifications"
             >
-              <FiBell
-                size={20}
-              />
+              <FiBell size={20} />
 
               <span
                 style={{
-                  position:
-                    "absolute",
+                  position: "absolute",
                   top: "7px",
                   right: "7px",
                   width: "7px",
                   height: "7px",
-                  borderRadius:
-                    "50%",
+                  borderRadius: "50%",
                   backgroundColor:
                     "#ef4444",
                   border:
@@ -2482,13 +1832,10 @@ export default function TechnicianDashboard() {
                 border: "none",
                 backgroundColor:
                   "transparent",
-                display:
-                  "flex",
-                alignItems:
-                  "center",
+                display: "flex",
+                alignItems: "center",
                 gap: "10px",
-                cursor:
-                  "pointer",
+                cursor: "pointer",
                 padding: 0,
               }}
             >
@@ -2496,22 +1843,16 @@ export default function TechnicianDashboard() {
                 style={{
                   width: "36px",
                   height: "36px",
-                  borderRadius:
-                    "10px",
+                  borderRadius: "10px",
                   backgroundColor:
                     "#2563eb",
-                  color:
-                    "#ffffff",
-                  display:
-                    "flex",
-                  alignItems:
-                    "center",
+                  color: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
                   justifyContent:
                     "center",
-                  fontSize:
-                    "14px",
-                  fontWeight:
-                    800,
+                  fontSize: "14px",
+                  fontWeight: 800,
                 }}
               >
                 {technicianName
@@ -2521,18 +1862,14 @@ export default function TechnicianDashboard() {
 
               <div
                 style={{
-                  textAlign:
-                    "left",
+                  textAlign: "left",
                 }}
               >
                 <div
                   style={{
-                    fontSize:
-                      "13px",
-                    fontWeight:
-                      700,
-                    color:
-                      "#1e293b",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    color: "#1e293b",
                   }}
                 >
                   {technicianName}
@@ -2540,12 +1877,9 @@ export default function TechnicianDashboard() {
 
                 <div
                   style={{
-                    marginTop:
-                      "2px",
-                    fontSize:
-                      "10px",
-                    color:
-                      "#94a3b8",
+                    marginTop: "2px",
+                    fontSize: "10px",
+                    color: "#94a3b8",
                   }}
                 >
                   Service Technician
@@ -2560,21 +1894,16 @@ export default function TechnicianDashboard() {
         <main
           style={{
             flex: 1,
-            overflowY:
-              "auto",
-            padding:
-              "40px 32px",
-            boxSizing:
-              "border-box",
+            overflowY: "auto",
+            padding: "40px 32px",
+            boxSizing: "border-box",
           }}
         >
           <div
             style={{
               width: "100%",
-              maxWidth:
-                "1400px",
-              margin:
-                "0 auto",
+              maxWidth: "1400px",
+              margin: "0 auto",
             }}
           >
             {renderPageContent()}
@@ -2582,9 +1911,7 @@ export default function TechnicianDashboard() {
         </main>
       </div>
 
-      {/* =================================================
-          LOGOUT MODAL
-      ================================================== */}
+      {/* LOGOUT MODAL */}
 
       {showLogoutConfirm && (
         <div
@@ -2594,17 +1921,13 @@ export default function TechnicianDashboard() {
             )
           }
           style={{
-            position:
-              "fixed",
+            position: "fixed",
             inset: 0,
-            zIndex:
-              999999,
+            zIndex: 999999,
             backgroundColor:
               "rgba(15, 23, 42, 0.55)",
-            display:
-              "flex",
-            alignItems:
-              "center",
+            display: "flex",
+            alignItems: "center",
             justifyContent:
               "center",
             padding: "20px",
@@ -2616,55 +1939,40 @@ export default function TechnicianDashboard() {
             }
             style={{
               width: "100%",
-              maxWidth:
-                "420px",
+              maxWidth: "420px",
               backgroundColor:
                 "#ffffff",
-              borderRadius:
-                "20px",
-              padding:
-                "30px",
+              borderRadius: "20px",
+              padding: "30px",
               boxShadow:
                 "0 25px 60px rgba(15, 23, 42, 0.25)",
-              boxSizing:
-                "border-box",
+              boxSizing: "border-box",
             }}
           >
             <div
               style={{
                 width: "54px",
                 height: "54px",
-                borderRadius:
-                  "15px",
+                borderRadius: "15px",
                 backgroundColor:
                   "#fef2f2",
-                color:
-                  "#ef4444",
-                display:
-                  "flex",
-                alignItems:
-                  "center",
+                color: "#ef4444",
+                display: "flex",
+                alignItems: "center",
                 justifyContent:
                   "center",
-                marginBottom:
-                  "18px",
+                marginBottom: "18px",
               }}
             >
-              <FiLogOut
-                size={24}
-              />
+              <FiLogOut size={24} />
             </div>
 
             <h2
               style={{
-                margin:
-                  "0 0 8px",
-                fontSize:
-                  "22px",
-                fontWeight:
-                  800,
-                color:
-                  "#0f172a",
+                margin: "0 0 8px",
+                fontSize: "22px",
+                fontWeight: 800,
+                color: "#0f172a",
               }}
             >
               Are you sure?
@@ -2672,25 +1980,20 @@ export default function TechnicianDashboard() {
 
             <p
               style={{
-                margin:
-                  "0 0 26px",
-                fontSize:
-                  "14px",
-                lineHeight:
-                  1.6,
-                color:
-                  "#64748b",
+                margin: "0 0 26px",
+                fontSize: "14px",
+                lineHeight: 1.6,
+                color: "#64748b",
               }}
             >
               Are you sure you want to
-              logout from your technician
-              account?
+              logout from your
+              technician account?
             </p>
 
             <div
               style={{
-                display:
-                  "flex",
+                display: "flex",
                 gap: "12px",
                 justifyContent:
                   "flex-end",
@@ -2707,20 +2010,15 @@ export default function TechnicianDashboard() {
                   flex: 1,
                   border:
                     "1px solid #e2e8f0",
-                  borderRadius:
-                    "10px",
+                  borderRadius: "10px",
                   backgroundColor:
                     "#ffffff",
-                  color:
-                    "#475569",
-                  fontSize:
-                    "14px",
-                  fontWeight:
-                    700,
+                  color: "#475569",
+                  fontSize: "14px",
+                  fontWeight: 700,
                   padding:
                     "12px 18px",
-                  cursor:
-                    "pointer",
+                  cursor: "pointer",
                 }}
               >
                 Cancel
@@ -2728,27 +2026,19 @@ export default function TechnicianDashboard() {
 
               <button
                 type="button"
-                onClick={
-                  handleLogout
-                }
+                onClick={handleLogout}
                 style={{
                   flex: 1,
-                  border:
-                    "none",
-                  borderRadius:
-                    "10px",
+                  border: "none",
+                  borderRadius: "10px",
                   backgroundColor:
                     "#ef4444",
-                  color:
-                    "#ffffff",
-                  fontSize:
-                    "14px",
-                  fontWeight:
-                    700,
+                  color: "#ffffff",
+                  fontSize: "14px",
+                  fontWeight: 700,
                   padding:
                     "12px 18px",
-                  cursor:
-                    "pointer",
+                  cursor: "pointer",
                 }}
               >
                 Logout
@@ -2758,9 +2048,7 @@ export default function TechnicianDashboard() {
         </div>
       )}
 
-      {/* =================================================
-          RESPONSIVE
-      ================================================== */}
+      {/* RESPONSIVE */}
 
       <style>
         {`
@@ -2813,14 +2101,11 @@ export default function TechnicianDashboard() {
               padding: 14px 8px !important;
             }
 
-            aside > div:last-child
-              > div:first-child
-              > div:last-child {
+            aside > div:last-child > div:first-child > div:last-child {
               display: none !important;
             }
 
-            aside > div:last-child
-              > div:first-child {
+            aside > div:last-child > div:first-child {
               justify-content: center !important;
             }
 
@@ -2858,14 +2143,88 @@ export default function TechnicianDashboard() {
               gap: 12px !important;
             }
           }
-
-          @media (max-width: 550px) {
-            .technician-stat-grid {
-              grid-template-columns: 1fr !important;
-            }
-          }
         `}
       </style>
+    </div>
+  );
+}
+
+// =====================================================
+// STAT CARD
+// =====================================================
+
+function StatCard({
+  title,
+  value,
+  color,
+}) {
+  return (
+    <div
+      style={{
+        backgroundColor: "#ffffff",
+        border:
+          "1px solid #e2e8f0",
+        borderRadius: "16px",
+        padding: "24px",
+        minHeight: "124px",
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        style={{
+          fontSize: "14px",
+          fontWeight: 700,
+          color: "#64748b",
+          marginBottom: "18px",
+        }}
+      >
+        {title}
+      </div>
+
+      <div
+        style={{
+          fontSize: "32px",
+          lineHeight: 1,
+          fontWeight: 800,
+          color,
+        }}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
+
+// =====================================================
+// EMPTY BOX
+// =====================================================
+
+function EmptyBox({ children }) {
+  return (
+    <div
+      style={{
+        minHeight: "184px",
+        border:
+          "1px dashed #cbd5e1",
+        borderRadius: "14px",
+        backgroundColor: "#f8fafc",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        padding: "30px",
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        style={{
+          fontSize: "14px",
+          fontWeight: 600,
+          color: "#64748b",
+        }}
+      >
+        {children}
+      </div>
     </div>
   );
 }

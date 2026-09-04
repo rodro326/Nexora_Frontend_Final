@@ -26,7 +26,6 @@ const supportLinks = [
   "Warranty Policy",
   "Privacy Policy",
   "Terms & Conditions",
-  "Track Order",
 ];
 
 const socialIcons = [ExternalLink, Share2, Globe, Rss];
@@ -49,7 +48,6 @@ function FooterLink({ children }) {
     "Warranty Policy": "/warranty-policy",
     "Privacy Policy": "/privacy-policy",
     "Terms & Conditions": "/terms-conditions",
-    "Track Order": "/my-orders",
   };
 
   const path = routes[children] || "#";
@@ -353,6 +351,16 @@ export default function Footer() {
           line-height: 1.6;
         }
 
+        .footer-email-link {
+          color: #94a3b8;
+          text-decoration: none;
+          transition: color 0.2s ease;
+        }
+
+        .footer-email-link:hover {
+          color: #e2e8f0;
+        }
+
         /* =================================================
            BOTTOM
         ================================================= */
@@ -609,7 +617,12 @@ export default function Footer() {
               <Mail className="footer-contact-icon" />
 
               <div className="footer-contact-text">
-                info@mollasolar.com
+                <a
+                  href="mailto:sabbirahamed5511@gmail.com"
+                  className="footer-email-link"
+                >
+                  sabbirahamed5511@gmail.com
+                </a>
               </div>
 
             </div>
@@ -639,7 +652,7 @@ export default function Footer() {
         <div className="footer-bottom">
 
           <span className="footer-copyright">
-            © 2024 Molla IPS &amp; Solar.
+            © 2026 Molla IPS &amp; Solar.
             All rights reserved.
           </span>
 

@@ -25,6 +25,7 @@ import ServiceRequest from "../pages/services/ServiceRequest";
 import MyBookings from "../pages/services/MyBookings";
 
 import WhyChooseDetail from "../pages/home/WhyChooseDetail";
+import CustomerReviews from "../components/CustomerReviews";
 
 import About from "../pages/home/About";
 import Contact from "../pages/home/Contact";
@@ -40,6 +41,15 @@ import CardPayment from "../pages/payment/CardPayment";
 import CODPayment from "../pages/payment/CODPayment";
 
 import RefundPolicy from "../pages/refund/RefundPolicy";
+
+// =====================================================
+// SUPPORT PAGES
+// =====================================================
+
+import FAQ from "../pages/support/FAQ";
+import WarrantyPolicy from "../pages/support/WarrantyPolicy";
+import DataPrivacy from "../pages/support/DataPrivacy";
+import TermsConditions from "../pages/support/TermsConditions";
 
 import OrderSuccess from "../pages/order/OrderSuccess";
 import MyOrders from "../pages/order/MyOrders";
@@ -66,6 +76,7 @@ import ResetPassword from "../pages/auth/ResetPassword";
 import Dashboard from "../pages/admin/Dashboard";
 import Orders from "../pages/admin/Orders";
 import AdminOrderDetails from "../pages/admin/OrderDetails";
+import Notifications from "../pages/admin/notifications/Notifications";
 
 // =====================================================
 // ADMIN PAYMENT & REFUND
@@ -399,6 +410,39 @@ function AppRouter() {
         />
 
         {/* =================================================
+            CUSTOMER REVIEWS
+        ================================================== */}
+
+        <Route
+          path="/reviews"
+          element={<CustomerReviews />}
+        />
+
+        {/* =================================================
+            SUPPORT PAGES
+        ================================================== */}
+
+        <Route
+          path="/faq"
+          element={<FAQ />}
+        />
+
+        <Route
+          path="/warranty-policy"
+          element={<WarrantyPolicy />}
+        />
+
+        <Route
+          path="/privacy-policy"
+          element={<DataPrivacy />}
+        />
+
+        <Route
+          path="/terms-conditions"
+          element={<TermsConditions />}
+        />
+
+        {/* =================================================
             CART
         ================================================== */}
 
@@ -549,6 +593,13 @@ function AppRouter() {
             <Route
               path="/admin/dashboard"
               element={<Dashboard />}
+            />
+
+            <Route
+              path="/admin/notifications"
+              element={
+                <Notifications />
+              }
             />
 
             {/* =================================================
@@ -805,6 +856,17 @@ function AppRouter() {
 
           <Route
             path="/technician/schedule"
+            element={
+              <TechnicianDashboard />
+            }
+          />
+
+          {/* =================================================
+              SERVICE REQUESTS
+          ================================================== */}
+
+          <Route
+            path="/technician/service-requests"
             element={
               <TechnicianDashboard />
             }
