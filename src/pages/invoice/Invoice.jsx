@@ -204,7 +204,7 @@ export default function Invoice() {
         setLoading(true);
         setError("");
 
-        // Order Details page থেকে order পাওয়া গেলে আগে use করি
+        // Order Details page 
         const stateOrder = location.state?.order;
 
         if (stateOrder) {
@@ -223,7 +223,7 @@ export default function Invoice() {
           return;
         }
 
-        // Latest order data API থেকে নিই
+        // Latest order data API 
         const response = await api.get(`/orders/${orderId}`);
 
         if (response.data?.order) {
@@ -249,7 +249,7 @@ export default function Invoice() {
           return;
         }
 
-        // State order থাকলে সেটাও fallback
+        // State order 
         if (location.state?.order) {
           setOrder(location.state.order);
         } else {

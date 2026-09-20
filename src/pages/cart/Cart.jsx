@@ -52,7 +52,10 @@ export default function Cart() {
     window.addEventListener("cartUpdated", handleCartUpdate);
 
     return () => {
-      window.removeEventListener("cartUpdated", handleCartUpdate);
+      window.removeEventListener(
+        "cartUpdated",
+        handleCartUpdate
+      );
     };
   }, []);
 
@@ -73,6 +76,7 @@ export default function Cart() {
 
   // =====================================================
   // INCREASE QUANTITY
+  // Maximum same product quantity = 7
   // =====================================================
 
   const increaseQuantity = (id) => {
@@ -84,6 +88,12 @@ export default function Cart() {
       const currentQuantity = Number(item.quantity) || 1;
       const stock = Number(item.stock) || 99;
 
+      // Maximum 7 of the same product
+      if (currentQuantity >= 7) {
+        return item;
+      }
+
+      // Stock limit
       if (currentQuantity >= stock) {
         return item;
       }
@@ -183,9 +193,9 @@ export default function Cart() {
     0
   );
 
-  const deliveryCharge = cart.length > 0 ? 100 : 0;
-
-  const total = subtotal + deliveryCharge;
+  // Cart page only contains product price.
+  // Delivery charge will be added on the Checkout page.
+  const total = subtotal;
 
   // =====================================================
   // CHECKOUT
@@ -641,16 +651,30 @@ export default function Cart() {
                         onClick={() =>
                           increaseQuantity(item.id)
                         }
+                        disabled={
+                          Number(item.quantity) >= 7 ||
+                          Number(item.quantity) >=
+                            Number(item.stock || 99)
+                        }
                         style={{
                           width: "32px",
                           height: "34px",
                           border: "none",
-                          backgroundColor: "#f8fafc",
-                          color: "#475569",
+                          backgroundColor:
+                            Number(item.quantity) >= 7
+                              ? "#f1f5f9"
+                              : "#f8fafc",
+                          color:
+                            Number(item.quantity) >= 7
+                              ? "#cbd5e1"
+                              : "#475569",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          cursor: "pointer",
+                          cursor:
+                            Number(item.quantity) >= 7
+                              ? "not-allowed"
+                              : "pointer",
                         }}
                       >
                         <FiPlus size={14} />
@@ -769,32 +793,7 @@ export default function Cart() {
                 </strong>
               </div>
 
-              {/* DELIVERY */}
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "15px",
-                  fontSize: "14px",
-                  color: "#64748b",
-                }}
-              >
-                <span>Delivery</span>
-
-                <strong
-                  style={{
-                    color: "#0f172a",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  &#2547;
-                  {deliveryCharge.toLocaleString(
-                    "en-BD"
-                  )}
-                </strong>
-              </div>
+              {/* DIVIDER */}
 
               <div
                 style={{

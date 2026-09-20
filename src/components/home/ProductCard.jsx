@@ -54,7 +54,7 @@ export default function ProductCard({ product }) {
       ? "Out of Stock"
       : stockCount <= 10
       ? "Low Stock"
-      : "In Stock";
+      : "In Stock"; 
 
   // =====================================================
   // VIEW SPECIFICATION

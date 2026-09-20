@@ -15,6 +15,9 @@ function Register() {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [popup, setPopup] = useState({
     show: false,
     type: "error",
@@ -30,7 +33,7 @@ function Register() {
     });
   };
 
-  // Show toast
+  // Show popup
   const showPopup = (type, title, message) => {
     setPopup({
       show: true,
@@ -40,7 +43,7 @@ function Register() {
     });
   };
 
-  // Close toast
+  // Close popup
   const closePopup = () => {
     setPopup((prev) => ({
       ...prev,
@@ -53,29 +56,17 @@ function Register() {
     e.preventDefault();
 
     if (!formData.name.trim()) {
-      showPopup(
-        "error",
-        "Name Required",
-        "Please enter your full name."
-      );
+      showPopup("error", "Name Required", "Please enter your full name.");
       return;
     }
 
     if (!formData.email.trim()) {
-      showPopup(
-        "error",
-        "Email Required",
-        "Please enter your email address."
-      );
+      showPopup("error", "Email Required", "Please enter your email address.");
       return;
     }
 
     if (!formData.password) {
-      showPopup(
-        "error",
-        "Password Required",
-        "Please enter your password."
-      );
+      showPopup("error", "Password Required", "Please enter your password.");
       return;
     }
 
@@ -88,10 +79,7 @@ function Register() {
       return;
     }
 
-    if (
-      formData.password !==
-      formData.password_confirmation
-    ) {
+    if (formData.password !== formData.password_confirmation) {
       showPopup(
         "error",
         "Password Mismatch",
@@ -112,60 +100,39 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await api.post(
-        "/register",
-        formData
-      );
+      const response = await api.post("/register", formData);
 
-      console.log(
-        "REGISTER RESPONSE:",
-        response.data
-      );
+      console.log("REGISTER RESPONSE:", response.data);
 
-      // Save email for OTP
-      localStorage.setItem(
-        "verify_email",
-        formData.email
-      );
+      // Save email for OTP verification
+      localStorage.setItem("verify_email", formData.email);
 
       showPopup(
         "success",
         "Registration Successful",
         "Your OTP has been sent to your email address."
       );
-    } catch (error) {
-      console.log(
-        "REGISTER ERROR:",
-        error
-      );
 
-      const errors =
-        error.response?.data?.errors;
+      // Automatically open OTP verification page
+      setTimeout(() => {
+        navigate("/verify-otp");
+      }, 800);
+    } catch (error) {
+      console.log("REGISTER ERROR:", error);
+
+      const errors = error.response?.data?.errors;
 
       if (errors?.email) {
-        showPopup(
-          "error",
-          "Email Error",
-          errors.email[0]
-        );
+        showPopup("error", "Email Error", errors.email[0]);
       } else if (errors?.password) {
-        showPopup(
-          "error",
-          "Password Error",
-          errors.password[0]
-        );
+        showPopup("error", "Password Error", errors.password[0]);
       } else if (errors?.name) {
-        showPopup(
-          "error",
-          "Name Error",
-          errors.name[0]
-        );
+        showPopup("error", "Name Error", errors.name[0]);
       } else {
         showPopup(
           "error",
           "Registration Failed",
-          error.response?.data?.message ||
-            "Something went wrong. Please try again."
+          error.response?.data?.message || "Something went wrong. Please try again."
         );
       }
     } finally {
@@ -173,238 +140,196 @@ function Register() {
     }
   };
 
-  // Toast action
-  const handlePopupAction = () => {
-    const isSuccess =
-      popup.type === "success";
-
-    closePopup();
-
-    if (isSuccess) {
-      navigate("/verify-otp");
-    }
-  };
-
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 px-4 sm:px-6 py-10 sm:py-14">
+    <div className="rg-page">
+      <Styles />
 
       {/* Background */}
-      <div className="pointer-events-none absolute -top-40 -left-32 w-[28rem] h-[28rem] rounded-full bg-blue-200/50 blur-3xl" />
-
-      <div className="pointer-events-none absolute -bottom-40 -right-32 w-[28rem] h-[28rem] rounded-full bg-indigo-200/50 blur-3xl" />
-
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.4]"
-        style={{
-          backgroundImage:
-            "radial-gradient(#cbd5e1 1px, transparent 1px)",
-          backgroundSize: "26px 26px",
-        }}
-      />
+      <div className="rg-blob rg-blob--tl" />
+      <div className="rg-blob rg-blob--br" />
+      <div className="rg-dots" />
+      <div className="rg-dotgrid rg-dotgrid--tr" />
+      <div className="rg-dotgrid rg-dotgrid--bl" />
 
       {/* Register */}
-      <div className="relative w-full max-w-xl">
-
-        {/* Header */}
-        <div className="flex flex-col items-center text-center mb-8 sm:mb-10">
-
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/30 mb-4">
-            ⚡
-          </div>
-
-          <span className="font-semibold text-gray-500 text-sm tracking-wide uppercase mb-2">
-            Molla IPS & Solar
-          </span>
-
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight">
-            Create your account
-          </h1>
-
-          <p className="text-gray-500 mt-3 text-lg">
-            Join Molla IPS & Solar — free forever for customers.
-          </p>
-
-        </div>
-
-        {/* Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white border border-gray-100 rounded-3xl shadow-xl shadow-blue-900/5 p-6 sm:p-10"
+      <div className="rg-wrap">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="rg-backbtn"
         >
+          <ArrowLeft size={17} />
+          Back
+        </button>
 
-          {/* Name */}
-          <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-            Full Name
-          </label>
+        <div className="rg-card">
+          {/* Header */}
+          <div className="rg-headerwrap">
+            <div className="rg-logo">⚡</div>
 
-          <input
-            type="text"
-            name="name"
-            placeholder="Your name"
-            value={formData.name}
-            onChange={handleChange}
-            className="w-full mt-2 mb-6 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-          />
+            <span className="rg-brand">Molla IPS &amp; Solar</span>
+            <span className="rg-tagline">Reliable Power, Brighter Lives</span>
 
-          {/* Email */}
-          <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-            Email Address
-          </label>
+            <h1 className="rg-title">
+              Create your <span className="rg-title__accent">account</span>
+            </h1>
 
-          <input
-            type="email"
-            name="email"
-            placeholder="your@email.com"
-            value={formData.email}
-            onChange={handleChange}
-            className="w-full mt-2 mb-6 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-          />
-
-          {/* Password */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 mb-6">
-
-            <div>
-              <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                Password
-              </label>
-
-              <input
-                type="password"
-                name="password"
-                placeholder="Min. 8 characters"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full mt-2 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                Confirm Password
-              </label>
-
-              <input
-                type="password"
-                name="password_confirmation"
-                placeholder="Re-enter password"
-                value={
-                  formData.password_confirmation
-                }
-                onChange={handleChange}
-                className="w-full mt-2 px-5 py-4 text-lg rounded-2xl border border-gray-200 bg-gray-50 text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-              />
-            </div>
-
+            <p className="rg-subtitle">
+              Join Molla IPS &amp; Solar — free forever for customers.
+            </p>
           </div>
 
-          {/* Terms */}
-          <label className="flex gap-3 items-center mb-8 cursor-pointer select-none">
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="rg-form">
+            {/* Name */}
+            <label className="rg-label">Full Name</label>
+            <div className="rg-inputwrap">
+              <User size={19} className="rg-inputicon" />
+              <input
+                type="text"
+                name="name"
+                placeholder="Your name"
+                value={formData.name}
+                onChange={handleChange}
+                className="rg-input rg-input--icon"
+              />
+            </div>
 
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) =>
-                setAgreed(e.target.checked)
-              }
-              className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            />
+            {/* Email */}
+            <label className="rg-label">Email Address</label>
+            <div className="rg-inputwrap">
+              <Mail size={19} className="rg-inputicon" />
+              <input
+                type="email"
+                name="email"
+                placeholder="your@email.com"
+                value={formData.email}
+                onChange={handleChange}
+                className="rg-input rg-input--icon"
+              />
+            </div>
 
-            <span className="text-base text-gray-600">
-              I agree to Terms & Conditions
-            </span>
+            {/* Password */}
+            <div className="rg-passwordgrid">
+              <div>
+                <label className="rg-label">Password</label>
+                <div className="rg-inputwrap">
+                  <Lock size={19} className="rg-inputicon" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Min. 8 characters"
+                    value={formData.password}
+                    onChange={handleChange}
+                    className="rg-input rg-input--icon rg-input--eye"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="rg-eyebtn"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+              </div>
 
-          </label>
+              <div>
+                <label className="rg-label">Confirm Password</label>
+                <div className="rg-inputwrap">
+                  <Lock size={19} className="rg-inputicon" />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="password_confirmation"
+                    placeholder="Re-enter password"
+                    value={formData.password_confirmation}
+                    onChange={handleChange}
+                    className="rg-input rg-input--icon rg-input--eye"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="rg-eyebtn"
+                    tabIndex={-1}
+                  >
+                    {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+              </div>
+            </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className={`w-full text-white py-4 sm:py-5 rounded-2xl font-semibold text-lg sm:text-xl shadow-lg shadow-blue-500/25 transition ${
-              loading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.99] cursor-pointer"
-            }`}
-          >
-            {loading ? (
-              <span className="flex items-center justify-center gap-3">
-
-                <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-
-                Creating Account...
-
+            {/* Terms */}
+            <label className="rg-checkboxrow">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="rg-checkbox"
+              />
+              <span className="rg-checkboxlabel">
+                I agree to the <span className="rg-termslink">Terms &amp; Conditions</span>
               </span>
-            ) : (
-              "Create Account →"
-            )}
-          </button>
+            </label>
 
-          {/* Login */}
-          <p className="text-center mt-7 text-gray-600 text-base">
-
-            Already have an account?
-
-            <span
-              onClick={() =>
-                navigate("/login")
-              }
-              className="text-blue-600 font-semibold ml-2 cursor-pointer hover:text-blue-700"
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className={`rg-submitbtn ${loading ? "rg-submitbtn--disabled" : ""}`}
             >
-              Sign in
-            </span>
+              {loading ? (
+                <span className="rg-submitbtn__loading">
+                  <span className="rg-spinner" />
+                  Creating Account...
+                </span>
+              ) : (
+                "Create Account →"
+              )}
+            </button>
 
-          </p>
+            {/* Divider */}
+            <div className="rg-divider">
+              <span className="rg-divider__line" />
+              <span className="rg-divider__text">OR</span>
+              <span className="rg-divider__line" />
+            </div>
 
-        </form>
+            {/* Login */}
+            <p className="rg-loginrow">
+              Already have an account?{" "}
+              <span onClick={() => navigate("/login")} className="rg-loginlink">
+                Sign in
+              </span>
+            </p>
+          </form>
+        </div>
       </div>
 
-      {/* Top-right toast */}
+      {/* Top-right popup */}
       {popup.show && (
-        <div className="fixed top-5 right-5 z-[9999] w-[calc(100%-40px)] max-w-[440px]">
-
-          <div
-            className={`relative flex items-start gap-4 rounded-2xl border bg-white p-4 shadow-xl ${
-              popup.type === "success"
-                ? "border-green-200"
-                : popup.type === "warning"
-                ? "border-yellow-200"
-                : "border-red-200"
-            }`}
-          >
-
+        <div className="rg-popupwrap">
+          <div className={`rg-popup rg-popup--${popup.type}`}>
             {/* Icon */}
-            <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-                popup.type === "success"
-                  ? "bg-green-100"
-                  : popup.type === "warning"
-                  ? "bg-yellow-100"
-                  : "bg-red-100"
-              }`}
-            >
-
+            <div className={`rg-popup__iconwrap rg-popup__iconwrap--${popup.type}`}>
               {popup.type === "success" && (
                 <svg
-                  className="h-6 w-6 text-green-600"
+                  className="rg-popup__svg rg-popup__svg--success"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                   strokeWidth="2.5"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               )}
 
               {popup.type === "warning" && (
                 <svg
-                  className="h-6 w-6 text-yellow-600"
+                  className="rg-popup__svg rg-popup__svg--warning"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
-                  strokeWidth="2.5"
+                  strokeWidth="2"
                 >
                   <path
                     strokeLinecap="round"
@@ -416,11 +341,11 @@ function Register() {
 
               {popup.type === "error" && (
                 <svg
-                  className="h-6 w-6 text-red-600"
+                  className="rg-popup__svg rg-popup__svg--error"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
-                  strokeWidth="2.5"
+                  strokeWidth="2"
                 >
                   <path
                     strokeLinecap="round"
@@ -429,60 +354,495 @@ function Register() {
                   />
                 </svg>
               )}
-
             </div>
 
             {/* Content */}
-            <div className="min-w-0 flex-1 pr-6">
-
-              <h3 className="text-base font-bold text-slate-900">
-                {popup.title}
-              </h3>
-
-              <p className="mt-1 text-sm leading-5 text-slate-500">
-                {popup.message}
-              </p>
-
+            <div className="rg-popup__content">
+              <h3 className="rg-popup__title">{popup.title}</h3>
+              <p className="rg-popup__message">{popup.message}</p>
             </div>
 
             {/* Close */}
-            <button
-              type="button"
-              onClick={closePopup}
-              className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-            >
+            <button type="button" onClick={closePopup} className="rg-popup__close">
               <svg
-                className="h-5 w-5"
+                className="rg-popup__closeicon"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
                 strokeWidth="2"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
-
-            {/* Success action */}
-            {popup.type === "success" && (
-              <button
-                type="button"
-                onClick={handlePopupAction}
-                className="absolute bottom-3 right-4 text-xs font-semibold text-blue-600 hover:text-blue-700"
-              >
-                Continue →
-              </button>
-            )}
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
 
 export default Register;
+
+// =====================================================
+// Minimal inline icon components (no external icon lib needed)
+// =====================================================
+
+function ArrowLeft({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="12 19 5 12 12 5" />
+    </svg>
+  );
+}
+
+function User({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+function Mail({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
+function Lock({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+function Eye({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function EyeOff({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 11 7 11 7a13.16 13.16 0 0 1-1.67 2.68" />
+      <path d="M6.61 6.61A13.526 13.526 0 0 0 1 12s4 7 11 7a9.74 9.74 0 0 0 5.39-1.61" />
+      <line x1="2" y1="2" x2="22" y2="22" />
+    </svg>
+  );
+}
+
+// =====================================================
+// RAW CSS
+// =====================================================
+
+function Styles() {
+  return (
+    <style>{`
+      * { box-sizing: border-box; }
+
+      .rg-page {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      .rg-page {
+        position: relative;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #f8fafc;
+        padding: 16px;
+      }
+      @media (min-width: 640px) { .rg-page { padding: 20px 24px; } }
+
+      .rg-blob {
+        position: absolute;
+        pointer-events: none;
+        width: 28rem; height: 28rem;
+        border-radius: 999px;
+        filter: blur(64px);
+      }
+      .rg-blob--tl { top: -10rem; left: -8rem; background: rgba(191,219,254,0.5); }
+      .rg-blob--br { bottom: -10rem; right: -8rem; background: rgba(199,210,254,0.5); }
+
+      .rg-dots {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.4;
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        background-size: 26px 26px;
+      }
+
+      .rg-dotgrid {
+        position: absolute;
+        pointer-events: none;
+        display: none;
+        width: 140px;
+        height: 140px;
+        background-image: radial-gradient(#94a3b8 1.5px, transparent 1.5px);
+        background-size: 18px 18px;
+        opacity: 0.5;
+      }
+      @media (min-width: 1024px) { .rg-dotgrid { display: block; } }
+      .rg-dotgrid--tr { top: 8%; right: 8%; }
+      .rg-dotgrid--bl { bottom: 8%; left: 8%; }
+
+      .rg-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 580px;
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .rg-backbtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 16px;
+        margin-bottom: 12px;
+        flex: none;
+        align-self: flex-start;
+        font-size: 14px;
+        font-weight: 700;
+        color: #475569;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        transition: all 0.15s ease;
+      }
+      .rg-backbtn:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      .rg-card {
+        border-radius: 28px;
+        background: #fff;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 25px 50px -12px rgba(30,58,138,0.12);
+        padding: 24px 20px;
+        overflow-y: auto;
+        min-height: 0;
+        flex: 1 1 auto;
+      }
+      @media (min-width: 640px) { .rg-card { padding: 28px 40px; } }
+
+      /* HEADER */
+      .rg-headerwrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 16px;
+      }
+
+      .rg-logo {
+        width: 44px; height: 44px;
+        border-radius: 14px;
+        background: linear-gradient(to bottom right, #2563eb, #4f46e5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: 0 10px 25px -5px rgba(59,130,246,0.35);
+        margin-bottom: 10px;
+      }
+
+      .rg-brand {
+        font-weight: 800;
+        font-size: 15px;
+        letter-spacing: 0.02em;
+        color: #0f172a;
+        text-transform: uppercase;
+      }
+      .rg-tagline { margin-top: 2px; font-size: 12px; color: #94a3b8; }
+
+      .rg-title {
+        margin: 10px 0 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+      }
+      @media (min-width: 640px) { .rg-title { font-size: 28px; } }
+      .rg-title__accent {
+        background: linear-gradient(to right, #2563eb, #4f46e5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .rg-subtitle { margin: 6px 0 0; font-size: 13px; color: #64748b; }
+
+      /* FORM */
+      .rg-form { }
+
+      .rg-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        margin-bottom: 6px;
+      }
+
+      .rg-inputwrap { position: relative; margin-bottom: 14px; }
+      .rg-inputicon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        pointer-events: none;
+      }
+      .rg-input {
+        width: 100%;
+        padding: 12px 18px;
+        font-size: 15px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #0f172a;
+        outline: none;
+        transition: all 0.15s ease;
+      }
+      .rg-input::placeholder { color: #94a3b8; }
+      .rg-input:focus {
+        background: #fff;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+      }
+      .rg-input--icon { padding-left: 44px; }
+      .rg-input--eye { padding-right: 44px; }
+
+      .rg-eyebtn {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .rg-eyebtn:hover { color: #64748b; }
+
+      .rg-passwordgrid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-bottom: 0;
+      }
+      @media (min-width: 640px) { .rg-passwordgrid { grid-template-columns: 1fr 1fr; gap: 16px; } }
+
+      .rg-checkboxrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 0 16px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .rg-checkbox {
+        width: 18px; height: 18px;
+        border-radius: 5px;
+        border: 1px solid #cbd5e1;
+        accent-color: #2563eb;
+      }
+      .rg-checkboxlabel { font-size: 14px; color: #475569; }
+      .rg-termslink { color: #2563eb; font-weight: 600; text-decoration: underline; }
+
+      .rg-submitbtn {
+        width: 100%;
+        color: #fff;
+        padding: 13px;
+        border-radius: 14px;
+        border: none;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        background: linear-gradient(to right, #2563eb, #4f46e5);
+        box-shadow: 0 10px 20px -5px rgba(59,130,246,0.3);
+        transition: all 0.15s ease;
+      }
+      @media (min-width: 640px) { .rg-submitbtn { padding: 15px; font-size: 16px; } }
+      .rg-submitbtn:hover { background: linear-gradient(to right, #1d4ed8, #4338ca); }
+      .rg-submitbtn:active { transform: scale(0.99); }
+      .rg-submitbtn--disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .rg-submitbtn--disabled:hover { background: #94a3b8; }
+
+      .rg-submitbtn__loading { display: flex; align-items: center; justify-content: center; gap: 10px; }
+      .rg-spinner {
+        width: 18px; height: 18px;
+        border-radius: 999px;
+        border: 2px solid rgba(255,255,255,0.4);
+        border-top-color: #fff;
+        animation: rg-spin 0.8s linear infinite;
+      }
+      @keyframes rg-spin { to { transform: rotate(360deg); } }
+
+      .rg-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 14px 0 10px;
+      }
+      .rg-divider__line { flex: 1; height: 1px; background: #e2e8f0; }
+      .rg-divider__text { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; color: #94a3b8; }
+
+      .rg-loginrow { text-align: center; margin: 0; font-size: 14px; color: #475569; }
+      .rg-loginlink { color: #2563eb; font-weight: 700; margin-left: 6px; cursor: pointer; }
+      .rg-loginlink:hover { color: #1d4ed8; }
+
+      /* POPUP */
+      .rg-popupwrap {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        width: calc(100% - 40px);
+        max-width: 440px;
+      }
+
+      .rg-popup {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        border-radius: 16px;
+        background: #fff;
+        padding: 16px;
+        border: 1px solid;
+        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+      }
+      .rg-popup--success { border-color: #bbf7d0; }
+      .rg-popup--warning { border-color: #fef08a; }
+      .rg-popup--error { border-color: #fecaca; }
+
+      .rg-popup__iconwrap {
+        flex: none;
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .rg-popup__iconwrap--success { background: #dcfce7; }
+      .rg-popup__iconwrap--warning { background: #fef9c3; }
+      .rg-popup__iconwrap--error { background: #fee2e2; }
+
+      .rg-popup__svg { width: 24px; height: 24px; }
+      .rg-popup__svg--success { color: #16a34a; }
+      .rg-popup__svg--warning { color: #ca8a04; }
+      .rg-popup__svg--error { color: #dc2626; }
+
+      .rg-popup__content { min-width: 0; flex: 1; padding-right: 24px; }
+      .rg-popup__title { margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; }
+      .rg-popup__message { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: #64748b; }
+
+      .rg-popup__close {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px; height: 28px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .rg-popup__close:hover { background: #f1f5f9; color: #475569; }
+      .rg-popup__closeicon { width: 20px; height: 20px; }
+    `}</style>
+  );
+}

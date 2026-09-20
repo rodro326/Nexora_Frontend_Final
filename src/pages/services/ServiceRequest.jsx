@@ -26,6 +26,7 @@ export default function ServiceRequest() {
   const [formData, setFormData] = useState({
     service_type: "",
     phone: "",
+    district: "Gazipur",
     address: "",
     problem_description: "",
   });
@@ -179,14 +180,39 @@ export default function ServiceRequest() {
     }
 
     // ---------------------------------------------------
-    // ADDRESS
+    // DISTRICT
+    // ---------------------------------------------------
+
+    if (!formData.district) {
+      showNotification(
+        "error",
+        "District Required",
+        "Please select your district."
+      );
+
+      return;
+    }
+
+    // Only Gazipur is available
+    if (formData.district !== "Gazipur") {
+      showNotification(
+        "error",
+        "Service Not Available",
+        "Currently, service is available only within Gazipur District."
+      );
+
+      return;
+    }
+
+    // ---------------------------------------------------
+    // EXACT ADDRESS
     // ---------------------------------------------------
 
     if (!formData.address.trim()) {
       showNotification(
         "error",
         "Address Required",
-        "Please enter your service address."
+        "Please enter your exact service address."
       );
 
       return;
@@ -244,7 +270,11 @@ export default function ServiceRequest() {
       |--------------------------------------------------------------------------
       | IMPORTANT
       |--------------------------------------------------------------------------
-      | Your current backend migration has:
+      | District is FRONTEND ONLY.
+      |
+      | It is intentionally NOT sent to the backend.
+      |
+      | Only the existing backend fields are sent:
       |
       | service_type
       | problem_description
@@ -253,9 +283,6 @@ export default function ServiceRequest() {
       | address
       | payment_method
       | payment_status
-      | booking_status
-      |
-      | So we send those exact names.
       |--------------------------------------------------------------------------
       */
 
@@ -307,6 +334,7 @@ export default function ServiceRequest() {
       setFormData({
         service_type: "",
         phone: "",
+        district: "Gazipur",
         address: "",
         problem_description: "",
       });
@@ -595,7 +623,7 @@ export default function ServiceRequest() {
           max-width: 760px;
 
           margin:
-            0 auto 42px;
+            0 auto 26px;
         }
 
         .molla-service-request-label {
@@ -642,6 +670,91 @@ export default function ServiceRequest() {
           font-size: 15px;
 
           line-height: 1.7;
+        }
+
+        /* =================================================
+           GAZIPUR SERVICE NOTICE
+        ================================================== */
+
+        .molla-service-area-notice {
+          max-width: 790px;
+
+          margin:
+            0 auto 24px;
+
+          display: flex;
+
+          align-items: flex-start;
+
+          gap: 13px;
+
+          padding:
+            16px 18px;
+
+          border:
+            1px solid #bfdbfe;
+
+          border-radius: 14px;
+
+          background:
+            linear-gradient(
+              135deg,
+              #eff6ff,
+              #f8fbff
+            );
+
+          box-shadow:
+            0 8px 20px
+            rgba(37, 99, 235, 0.05);
+        }
+
+        .molla-service-area-notice-icon {
+          width: 40px;
+          height: 40px;
+
+          min-width: 40px;
+
+          display: flex;
+
+          align-items: center;
+
+          justify-content: center;
+
+          border-radius: 10px;
+
+          background: #dbeafe;
+
+          color: #2563eb;
+        }
+
+        .molla-service-area-notice-content {
+          flex: 1;
+
+          min-width: 0;
+        }
+
+        .molla-service-area-notice-title {
+          margin-bottom: 3px;
+
+          color: #1e3a8a;
+
+          font-size: 14px;
+
+          font-weight: 800;
+        }
+
+        .molla-service-area-notice-text {
+          color: #475569;
+
+          font-size: 12px;
+
+          line-height: 1.55;
+        }
+
+        .molla-service-area-notice-highlight {
+          color: #1d4ed8;
+
+          font-weight: 750;
         }
 
         /* =================================================
@@ -1170,6 +1283,7 @@ export default function ServiceRequest() {
           .molla-service-two-column {
             grid-template-columns: 1fr;
           }
+
         }
 
         @media (max-width: 600px) {
@@ -1180,7 +1294,7 @@ export default function ServiceRequest() {
           }
 
           .molla-service-request-header {
-            margin-bottom: 30px;
+            margin-bottom: 22px;
           }
 
           .molla-service-request-header h1 {
@@ -1189,6 +1303,24 @@ export default function ServiceRequest() {
 
           .molla-service-request-header p {
             font-size: 14px;
+          }
+
+          .molla-service-area-notice {
+            padding: 14px;
+          }
+
+          .molla-service-area-notice-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+          }
+
+          .molla-service-area-notice-title {
+            font-size: 13px;
+          }
+
+          .molla-service-area-notice-text {
+            font-size: 11px;
           }
 
           .molla-service-request-card {
@@ -1209,6 +1341,7 @@ export default function ServiceRequest() {
             width:
               calc(100vw - 32px);
           }
+
         }
 
       `}</style>
@@ -1302,6 +1435,37 @@ export default function ServiceRequest() {
             about the problem. The service fee will be
             automatically calculated.
           </p>
+
+        </div>
+
+        {/* =================================================
+            GAZIPUR SERVICE AVAILABILITY NOTICE
+        ================================================== */}
+
+        <div className="molla-service-area-notice">
+
+          <div className="molla-service-area-notice-icon">
+            <MapPin size={20} />
+          </div>
+
+          <div className="molla-service-area-notice-content">
+
+            <div className="molla-service-area-notice-title">
+              Service Availability
+            </div>
+
+            <div className="molla-service-area-notice-text">
+              Currently, our service request service is
+              available only within{" "}
+              <span className="molla-service-area-notice-highlight">
+                Gazipur District
+              </span>
+              . Please make sure your service address
+              is located within Gazipur District before
+              submitting your request.
+            </div>
+
+          </div>
 
         </div>
 
@@ -1429,7 +1593,55 @@ export default function ServiceRequest() {
           </div>
 
           {/* =================================================
-              ADDRESS
+              DISTRICT - FRONTEND ONLY
+          ================================================== */}
+
+          <div className="molla-service-form-group">
+
+            <label
+              htmlFor="district"
+              className="molla-service-form-label"
+            >
+
+              <MapPin
+                size={14}
+                style={{
+                  verticalAlign: "middle",
+                  marginRight: "5px",
+                }}
+              />
+
+              Select District{" "}
+
+              <span className="molla-service-required">
+                *
+              </span>
+
+            </label>
+
+            <select
+              id="district"
+              name="district"
+              value={formData.district}
+              onChange={handleChange}
+              className="molla-service-select"
+            >
+
+              <option value="Gazipur">
+                Gazipur
+              </option>
+
+            </select>
+
+            <div className="molla-service-fee-note">
+              Service is currently available only in
+              Gazipur District.
+            </div>
+
+          </div>
+
+          {/* =================================================
+              EXACT SERVICE ADDRESS
           ================================================== */}
 
           <div className="molla-service-form-group">
@@ -1447,7 +1659,7 @@ export default function ServiceRequest() {
                 }}
               />
 
-              Service Address{" "}
+              Exact Service Address{" "}
 
               <span className="molla-service-required">
                 *
@@ -1462,7 +1674,7 @@ export default function ServiceRequest() {
               value={formData.address}
               onChange={handleChange}
               className="molla-service-input"
-              placeholder="Enter the address where service is required"
+              placeholder="House, Road, Area, Police Station, etc."
               maxLength={2000}
             />
 

@@ -9,6 +9,7 @@ import {
   FiLogIn,
   FiUserPlus,
   FiPackage,
+  FiBell,
 } from "react-icons/fi";
 
 import { HiLightningBolt } from "react-icons/hi";
@@ -28,6 +29,10 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     const loadUser = () => {
@@ -96,12 +101,55 @@ export default function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setNotifications([]);
+        setUnreadCount(0);
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          "http://127.0.0.1:8000/api/notifications",
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch notifications");
+        }
+
+        const data = await response.json();
+
+        setNotifications(data.notifications || []);
+        setUnreadCount(data.unread_count || 0);
+      } catch (error) {
+        console.error("Notification fetch error:", error);
+        setNotifications([]);
+        setUnreadCount(0);
+      }
+    };
+
+    fetchNotifications();
+  }, [user]);
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("authToken");
 
     setUser(null);
+    setNotifications([]);
+    setUnreadCount(0);
+    setShowNotifications(false);
     setShowLogoutModal(false);
     setMenuOpen(false);
 
@@ -135,13 +183,49 @@ export default function Navbar() {
     navigate("/my-orders");
   };
 
+  const handleNotificationClick = async (notification) => {
+    if (!notification.is_read) {
+      const token = localStorage.getItem("token");
+
+      try {
+        const response = await fetch(
+          `http://127.0.0.1:8000/api/notifications/${notification.id}/read`,
+          {
+            method: "PATCH",
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (response.ok) {
+          setNotifications((prevNotifications) =>
+            prevNotifications.map((item) =>
+              item.id === notification.id
+                ? {
+                    ...item,
+                    is_read: true,
+                  }
+                : item
+            )
+          );
+
+          setUnreadCount((prevCount) =>
+            prevCount > 0 ? prevCount - 1 : 0
+          );
+        }
+      } catch (error) {
+        console.error("Mark notification error:", error);
+      }
+    }
+  };
+
   return (
     <>
       <div className="pw-nav-outer">
         <header className="pw-nav-header">
-
           <div className="pw-nav-bar">
-
             {/* LOGO */}
 
             <NavLink to="/" className="pw-nav-logo">
@@ -182,7 +266,6 @@ export default function Navbar() {
             {/* DESKTOP RIGHT SIDE */}
 
             <div className="pw-nav-right">
-
               {/* CART */}
 
               <button
@@ -199,6 +282,87 @@ export default function Navbar() {
                   </span>
                 )}
               </button>
+
+              {/* NOTIFICATIONS */}
+
+              {user && (
+                <div className="pw-notification-wrapper">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowNotifications((prev) => !prev)
+                    }
+                    className="pw-icon-btn pw-icon-btn-relative"
+                    aria-label="Notifications"
+                  >
+                    <FiBell size={21} />
+
+                    {unreadCount > 0 && (
+                      <span className="pw-badge">
+                        {unreadCount > 99
+                          ? "99+"
+                          : unreadCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {showNotifications && (
+                    <div className="pw-notification-dropdown">
+                      <div className="pw-notification-header">
+                        <strong>Notifications</strong>
+
+                        {unreadCount > 0 && (
+                          <span>
+                            {unreadCount} unread
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="pw-notification-list">
+                        {notifications.length === 0 ? (
+                          <div className="pw-empty-notification">
+                            No notifications yet
+                          </div>
+                        ) : (
+                          notifications.map((notification) => (
+                            <button
+                              key={notification.id}
+                              type="button"
+                              onClick={() =>
+                                handleNotificationClick(
+                                  notification
+                                )
+                              }
+                              className={
+                                "pw-notification-item" +
+                                (!notification.is_read
+                                  ? " pw-notification-unread"
+                                  : "")
+                              }
+                            >
+                              <div className="pw-notification-item-title">
+                                {notification.title}
+                              </div>
+
+                              <div className="pw-notification-item-message">
+                                {notification.message}
+                              </div>
+
+                              {notification.created_at && (
+                                <div className="pw-notification-item-date">
+                                  {new Date(
+                                    notification.created_at
+                                  ).toLocaleString()}
+                                </div>
+                              )}
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* DIVIDER */}
 
@@ -275,9 +439,7 @@ export default function Navbar() {
 
           {menuOpen && (
             <div className="pw-mobile-menu">
-
               <div className="pw-mobile-menu-inner">
-
                 {/* NAV LINKS */}
 
                 {navLinks.map((item) => (
@@ -319,6 +481,76 @@ export default function Navbar() {
                     </span>
                   )}
                 </button>
+
+                {/* MOBILE NOTIFICATIONS */}
+
+                {user && (
+                  <div className="pw-mobile-notification-section">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowNotifications((prev) => !prev)
+                      }
+                      className="pw-mobile-notification-btn"
+                    >
+                      <FiBell size={18} />
+
+                      <span>Notifications</span>
+
+                      {unreadCount > 0 && (
+                        <span className="pw-badge pw-badge-inline">
+                          {unreadCount > 99
+                            ? "99+"
+                            : unreadCount}
+                        </span>
+                      )}
+                    </button>
+
+                    {showNotifications && (
+                      <div className="pw-mobile-notification-list">
+                        {notifications.length === 0 ? (
+                          <div className="pw-empty-notification">
+                            No notifications yet
+                          </div>
+                        ) : (
+                          notifications.map((notification) => (
+                            <button
+                              key={notification.id}
+                              type="button"
+                              onClick={() =>
+                                handleNotificationClick(
+                                  notification
+                                )
+                              }
+                              className={
+                                "pw-notification-item" +
+                                (!notification.is_read
+                                  ? " pw-notification-unread"
+                                  : "")
+                              }
+                            >
+                              <div className="pw-notification-item-title">
+                                {notification.title}
+                              </div>
+
+                              <div className="pw-notification-item-message">
+                                {notification.message}
+                              </div>
+
+                              {notification.created_at && (
+                                <div className="pw-notification-item-date">
+                                  {new Date(
+                                    notification.created_at
+                                  ).toLocaleString()}
+                                </div>
+                              )}
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* MOBILE MY ORDERS */}
 
@@ -554,6 +786,91 @@ export default function Navbar() {
           background: #d1d5db;
         }
 
+        .pw-notification-wrapper {
+          position: relative;
+        }
+
+        .pw-notification-dropdown {
+          position: absolute;
+          top: 50px;
+          right: -80px;
+          width: 350px;
+          max-height: 420px;
+          overflow-y: auto;
+          border: 1px solid #e5e7eb;
+          border-radius: 16px;
+          background: #ffffff;
+          box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
+          z-index: 100;
+        }
+
+        .pw-notification-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          border-bottom: 1px solid #eef1f5;
+          padding: 16px;
+          color: #111827;
+        }
+
+        .pw-notification-header span {
+          font-size: 12px;
+          color: #2563eb;
+          font-weight: 600;
+        }
+
+        .pw-notification-list {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .pw-notification-item {
+          width: 100%;
+          border: none;
+          border-bottom: 1px solid #f1f5f9;
+          background: #ffffff;
+          padding: 14px 16px;
+          text-align: left;
+          cursor: pointer;
+          transition: background 0.2s ease;
+        }
+
+        .pw-notification-item:hover {
+          background: #f8fafc;
+        }
+
+        .pw-notification-unread {
+          border-left: 3px solid #2563eb;
+          background: #eff6ff;
+        }
+
+        .pw-notification-item-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #1e293b;
+        }
+
+        .pw-notification-item-message {
+          margin-top: 5px;
+          font-size: 13px;
+          line-height: 1.5;
+          color: #64748b;
+        }
+
+        .pw-notification-item-date {
+          margin-top: 8px;
+          font-size: 11px;
+          color: #94a3b8;
+        }
+
+        .pw-empty-notification {
+          padding: 28px 16px;
+          text-align: center;
+          font-size: 13px;
+          color: #64748b;
+        }
+
         .pw-orders-btn {
           display: flex;
           align-items: center;
@@ -751,6 +1068,40 @@ export default function Navbar() {
 
         .pw-badge-inline {
           position: static;
+        }
+
+        .pw-mobile-notification-section {
+          margin-top: 12px;
+        }
+
+        .pw-mobile-notification-btn {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          width: 100%;
+          cursor: pointer;
+          border-radius: 12px;
+          border: 1px solid #e5e7eb;
+          background: #ffffff;
+          padding: 12px 16px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #374151;
+        }
+
+        .pw-mobile-notification-btn:hover {
+          background: #eff6ff;
+          color: #2563eb;
+        }
+
+        .pw-mobile-notification-list {
+          max-height: 320px;
+          margin-top: 8px;
+          overflow-y: auto;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
         }
 
         .pw-mobile-orders-btn {
