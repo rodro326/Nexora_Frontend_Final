@@ -56,6 +56,7 @@ const isCustomerProtectedApi = (url) => {
     "/addresses",
     "/service-bookings",
     "/reviews",
+    
   ];
 
   return protectedRoutes.some((route) => {

@@ -122,9 +122,12 @@ export default function CODPayment() {
       const customerPhone =
         checkout.customer?.phone?.trim() || "";
 
-      const customerAddress =
-        checkout.customer?.address?.trim() || "";
-
+     const customerAddress = [
+  checkout.customer?.district?.trim(),
+  checkout.customer?.address?.trim(),
+]
+  .filter(Boolean)
+  .join(", ");
       /*
       |--------------------------------------------------------------------------
       | Create order in Laravel
@@ -475,9 +478,14 @@ export default function CODPayment() {
                   Address:
                 </span>
 
-                <span className="cod-inforow__value">
-                  {checkout.customer?.address || "-"}
-                </span>
+               <span className="cod-inforow__value">
+  {[
+    checkout.customer?.district,
+    checkout.customer?.address,
+  ]
+    .filter(Boolean)
+    .join(", ") || "-"}
+</span>
               </div>
 
             </div>

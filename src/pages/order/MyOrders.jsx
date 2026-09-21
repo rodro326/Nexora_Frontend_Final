@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Star,
   X,
+  Search,
 } from "lucide-react";
 
 import Navbar from "../../components/navbar/Navbar";
@@ -25,6 +26,7 @@ export default function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [reviewOrder, setReviewOrder] = useState(null);
   const [reviewProduct, setReviewProduct] = useState(null);
@@ -269,6 +271,52 @@ export default function MyOrders() {
     return `http://127.0.0.1:8003/uploads/products/${image}`;
   };
 
+  // Search orders
+  const filteredOrders = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    if (!query) {
+      return orders;
+    }
+
+    return orders.filter((order) => {
+      const orderNumber = String(
+        order?.order_number || ""
+      ).toLowerCase();
+
+      const orderId = String(
+        order?.id || ""
+      ).toLowerCase();
+
+      const items = Array.isArray(order?.items)
+        ? order.items
+        : [];
+
+      const productMatches = items.some((item) => {
+        const product = item?.product || {};
+
+        const productName = String(
+          product?.name || ""
+        ).toLowerCase();
+
+        const sku = String(
+          product?.sku || ""
+        ).toLowerCase();
+
+        return (
+          productName.includes(query) ||
+          sku.includes(query)
+        );
+      });
+
+      return (
+        orderNumber.includes(query) ||
+        orderId.includes(query) ||
+        productMatches
+      );
+    });
+  }, [orders, searchTerm]);
+
   // Open review modal
   const openReviewModal = (order, product) => {
     setReviewOrder(order);
@@ -499,403 +547,459 @@ export default function MyOrders() {
           </div>
         )}
 
-        <div className="mo-orderlist">
-          {orders.map((order, index) => {
-            const paymentMethod = getPaymentMethod(order);
+        {!error && orders.length > 0 && (
+          <>
+            {/* Full Width Search Bar */}
+            <div className="mo-search">
+              <Search
+                size={19}
+                className="mo-search__icon"
+              />
 
-            const isCod = paymentMethod === "cod";
-            const isOnline = paymentMethod === "online";
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(event) =>
+                  setSearchTerm(event.target.value)
+                }
+                placeholder="Search by order number, product name or SKU..."
+                className="mo-search__input"
+                aria-label="Search orders"
+              />
 
-            const isPending =
-              order.order_status === "pending";
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  className="mo-search__clear"
+                  aria-label="Clear search"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
 
-            const isPaymentCompleteValue =
-              isPaymentComplete(order);
-
-            const isCancelled =
-              order.order_status === "cancelled";
-
-            const isRefunded =
-              order.payment_status === "refunded";
-
-            const isCompleted =
-              order.order_status === "completed";
-
-            /*
-            |--------------------------------------------------------------------------
-            | REFUND ELIGIBILITY
-            |--------------------------------------------------------------------------
-            |
-            | Refund button is available only while the order
-            | has NOT entered the technician/delivery workflow.
-            |
-            | Allowed:
-            | - pending
-            | - confirmed
-            |
-            | Not allowed:
-            | - assigned
-            | - started
-            | - processing
-            | - completed
-            | - cancelled
-            | - refunded
-            |
-            |--------------------------------------------------------------------------
-            */
-
-            const canRequestRefund =
-              isOnline &&
-              isPaymentCompleteValue &&
-              !isCancelled &&
-              !isRefunded &&
-              ["pending", "confirmed"].includes(
-                order.order_status
-              );
-
-            // Refunded should show first
-            const displayOrderStatus = isRefunded
-              ? "refunded"
-              : order.order_status;
-
-            const firstItem = order.items?.[0];
-
-            const firstProduct =
-              firstItem?.product || {};
-
-            const productImage = getProductImage(
-              firstProduct.image
-            );
-
-            const firstQuantity = Number(
-              firstItem?.quantity || 0
-            );
-
-            const firstUnitPrice = Number(
-              firstItem?.unit_price || 0
-            );
-
-            const firstSubtotal = Number(
-              firstItem?.subtotal || 0
-            );
-
-            return (
-              <div
-                key={order.id}
-                className="mo-ordercard"
-              >
-                <div className="mo-ordercard__row">
-                  <div className="mo-ordercard__left">
-                    <div
-                      className={`mo-ordericon ${getIconTheme(
-                        index
-                      )}`}
-                    >
-                      <ShoppingBag size={20} />
-                    </div>
-
-                    <div className="mo-orderidblock">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(
-                            `/orders/${order.id}`
-                          )
-                        }
-                        className="mo-orderlink"
-                      >
-                        Order #{index + 1}
-                      </button>
-
-                      <p className="mo-ordernumber">
-                        {order.order_number}
-                      </p>
-                    </div>
-
-                    {productImage && (
-                      <div className="mo-productimg">
-                        <img
-                          src={productImage}
-                          alt={
-                            firstProduct.name ||
-                            "Product"
-                          }
-                          className="mo-productimg__img"
-                          onError={(event) => {
-                            event.currentTarget.style.display =
-                              "none";
-                          }}
-                        />
-                      </div>
-                    )}
-
-                    {firstItem && (
-                      <div className="mo-productinfo">
-                        <h3 className="mo-productinfo__name">
-                          {firstProduct.name ||
-                            "Product"}
-                        </h3>
-
-                        <p className="mo-productinfo__meta">
-                          SKU:{" "}
-                          {firstProduct.sku || "-"}{" "}
-                          &middot; Quantity:{" "}
-                          <strong>
-                            {firstQuantity}
-                          </strong>
-                        </p>
-
-                        <p className="mo-productinfo__totallabel">
-                          Total Amount
-                        </p>
-
-                        <p className="mo-productinfo__total">
-                          ৳
-                          {Number(
-                            order.total_amount || 0
-                          ).toLocaleString()}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mo-ordercard__mid">
-                    <div className="mo-inforow">
-                      <CalendarDays
-                        size={17}
-                        className="mo-icon-muted"
-                      />
-
-                      <span className="mo-inforow__label">
-                        Order Date
-                      </span>
-
-                      <span className="mo-inforow__value">
-                        {formatDate(
-                          order.created_at
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="mo-inforow">
-                      <CreditCard
-                        size={17}
-                        className="mo-icon-muted"
-                      />
-
-                      <span className="mo-inforow__label">
-                        Payment
-                      </span>
-
-                      <span
-                        className={`mo-badge ${getPaymentStatusStyle(
-                          order
-                        )}`}
-                      >
-                        {getPaymentStatusLabel(
-                          order
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="mo-inforow">
-                      <Package
-                        size={17}
-                        className="mo-icon-muted"
-                      />
-
-                      <span className="mo-inforow__label">
-                        Status
-                      </span>
-
-                      <span
-                        className={`mo-badge ${getOrderStatusStyle(
-                          displayOrderStatus
-                        )}`}
-                      >
-                        {getOrderStatusLabel(
-                          displayOrderStatus
-                        )}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mo-ordercard__right">
-                    {firstItem && (
-                      <div className="mo-pricecols">
-                        <div>
-                          <p className="mo-pricecols__label">
-                            Unit Price
-                          </p>
-
-                          <p className="mo-pricecols__value">
-                            ৳
-                            {firstUnitPrice.toLocaleString()}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="mo-pricecols__label">
-                            Subtotal
-                          </p>
-
-                          <p className="mo-pricecols__subtotal">
-                            ৳
-                            {firstSubtotal.toLocaleString()}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mo-actions">
-                      {isCod &&
-                        isPending &&
-                        !isCancelled &&
-                        !isRefunded && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              navigate(
-                                `/orders/${order.id}/cancel`
-                              )
-                            }
-                            className="mo-btn mo-btn--cancel"
-                          >
-                            <XCircle size={16} />
-                            Cancel Order
-                          </button>
-                        )}
-
-                      {canRequestRefund && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(
-                              `/orders/${order.id}/refund`
-                            )
-                          }
-                          className="mo-btn mo-btn--refund"
-                        >
-                          <RotateCcw size={16} />
-                          Request Refund
-                        </button>
-                      )}
-
-                      {isCompleted &&
-                        firstProduct.id && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openReviewModal(
-                                order,
-                                firstProduct
-                              )
-                            }
-                            className="mo-btn mo-btn--review"
-                          >
-                            <Star size={16} />
-                            Give Review
-                          </button>
-                        )}
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(
-                            `/orders/${order.id}`
-                          )
-                        }
-                        className="mo-btn mo-btn--view"
-                      >
-                        View Details
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-                  </div>
+            {searchTerm.trim() &&
+              filteredOrders.length > 0 && (
+                <div className="mo-searchresult">
+                  Showing{" "}
+                  <strong>
+                    {filteredOrders.length}
+                  </strong>{" "}
+                  {filteredOrders.length === 1
+                    ? "order"
+                    : "orders"}{" "}
+                  matching "
+                  <strong>{searchTerm}</strong>"
                 </div>
+              )}
 
-                {order.items &&
-                  order.items.length > 1 && (
-                    <div className="mo-moreitems">
-                      {order.items
-                        .slice(1)
-                        .map((item) => {
-                          const product =
-                            item.product || {};
+            {searchTerm.trim() &&
+              filteredOrders.length === 0 && (
+                <div className="mo-noresults">
+                  <div className="mo-noresults__iconwrap">
+                    <Search
+                      size={25}
+                      className="mo-icon-muted"
+                    />
+                  </div>
 
-                          const quantity = Number(
-                            item.quantity || 0
-                          );
+                  <h2 className="mo-noresults__title">
+                    No Orders Found
+                  </h2>
 
-                          const unitPrice = Number(
-                            item.unit_price || 0
-                          );
+                  <p className="mo-noresults__desc">
+                    No order, product, or SKU matches
+                    your search.
+                  </p>
 
-                          const subtotal = Number(
-                            item.subtotal || 0
-                          );
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm("")}
+                    className="mo-noresults__btn"
+                  >
+                    Clear Search
+                  </button>
+                </div>
+              )}
 
-                          return (
-                            <div
-                              key={item.id}
-                              className="mo-moreitem"
+            {filteredOrders.length > 0 && (
+              <div className="mo-orderlist">
+                {filteredOrders.map((order) => {
+                  const originalIndex =
+                    orders.findIndex(
+                      (item) => item.id === order.id
+                    );
+
+                  const paymentMethod =
+                    getPaymentMethod(order);
+
+                  const isCod =
+                    paymentMethod === "cod";
+
+                  const isOnline =
+                    paymentMethod === "online";
+
+                  const isPending =
+                    order.order_status === "pending";
+
+                  const isPaymentCompleteValue =
+                    isPaymentComplete(order);
+
+                  const isCancelled =
+                    order.order_status ===
+                    "cancelled";
+
+                  const isRefunded =
+                    order.payment_status ===
+                    "refunded";
+
+                  const isCompleted =
+                    order.order_status ===
+                    "completed";
+
+                  /*
+                   * Refund eligibility:
+                   * Only online paid orders that are still
+                   * pending or confirmed can request refund.
+                   */
+                  const canRequestRefund =
+                    isOnline &&
+                    isPaymentCompleteValue &&
+                    !isCancelled &&
+                    !isRefunded &&
+                    ["pending", "confirmed"].includes(
+                      order.order_status
+                    );
+
+                  const displayOrderStatus =
+                    isRefunded
+                      ? "refunded"
+                      : order.order_status;
+
+                  const orderItems = Array.isArray(
+                    order.items
+                  )
+                    ? order.items
+                    : [];
+
+                  return (
+                    <div
+                      key={order.id}
+                      className="mo-ordercard"
+                    >
+                      {/* Order Header */}
+                      <div className="mo-orderheader">
+                        <div className="mo-orderheader__left">
+                          <div
+                            className={`mo-ordericon ${getIconTheme(
+                              originalIndex
+                            )}`}
+                          >
+                            <ShoppingBag size={20} />
+                          </div>
+
+                          <div className="mo-orderidblock">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(
+                                  `/orders/${order.id}`
+                                )
+                              }
+                              className="mo-orderlink"
                             >
-                              <div className="mo-moreitem__info">
-                                <h4 className="mo-moreitem__name">
-                                  {product.name ||
-                                    "Product"}
-                                </h4>
+                              Order #
+                              {originalIndex + 1}
+                            </button>
 
-                                <p className="mo-moreitem__meta">
-                                  SKU:{" "}
-                                  <strong>
-                                    {product.sku ||
-                                      "-"}
-                                  </strong>{" "}
-                                  &middot; Quantity:{" "}
-                                  <strong>
-                                    {quantity}
-                                  </strong>
-                                </p>
+                            <p className="mo-ordernumber">
+                              {order.order_number}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mo-orderheader__date">
+                          <CalendarDays
+                            size={16}
+                            className="mo-icon-muted"
+                          />
+
+                          <span>
+                            {formatDate(
+                              order.created_at
+                            )}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Order Items */}
+                      <div className="mo-items">
+                        {orderItems.map(
+                          (item, itemIndex) => {
+                            const product =
+                              item?.product || {};
+
+                            const quantity = Number(
+                              item?.quantity || 0
+                            );
+
+                            const unitPrice = Number(
+                              item?.unit_price || 0
+                            );
+
+                            const subtotal = Number(
+                              item?.subtotal || 0
+                            );
+
+                            const productImage =
+                              getProductImage(
+                                product?.image
+                              );
+
+                            return (
+                              <div
+                                key={
+                                  item?.id ||
+                                  `${order.id}-${itemIndex}`
+                                }
+                                className="mo-item"
+                              >
+                                <div className="mo-item__main">
+                                  {/* Product Image */}
+                                  <div className="mo-item__imagewrap">
+                                    {productImage ? (
+                                      <img
+                                        src={
+                                          productImage
+                                        }
+                                        alt={
+                                          product.name ||
+                                          "Product"
+                                        }
+                                        className="mo-item__image"
+                                        onError={(
+                                          event
+                                        ) => {
+                                          event.currentTarget.style.display =
+                                            "none";
+
+                                          event.currentTarget.parentElement.classList.add(
+                                            "mo-item__imagewrap--fallback"
+                                          );
+                                        }}
+                                      />
+                                    ) : (
+                                      <Package
+                                        size={26}
+                                        className="mo-item__fallbackicon"
+                                      />
+                                    )}
+                                  </div>
+
+                                  {/* Product Information */}
+                                  <div className="mo-item__info">
+                                    <h3 className="mo-item__name">
+                                      {product.name ||
+                                        "Product"}
+                                    </h3>
+
+                                    <div className="mo-item__meta">
+                                      <span>
+                                        SKU:{" "}
+                                        <strong>
+                                          {product.sku ||
+                                            "-"}
+                                        </strong>
+                                      </span>
+
+                                      <span className="mo-item__dot">
+                                        ·
+                                      </span>
+
+                                      <span>
+                                        Quantity:{" "}
+                                        <strong>
+                                          {quantity}
+                                        </strong>
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Product Pricing */}
+                                <div className="mo-item__pricing">
+                                  <div className="mo-item__pricebox">
+                                    <span className="mo-item__price-label">
+                                      Unit Price
+                                    </span>
+
+                                    <span className="mo-item__price-value">
+                                      ৳
+                                      {unitPrice.toLocaleString()}
+                                    </span>
+                                  </div>
+
+                                  <div className="mo-item__pricebox">
+                                    <span className="mo-item__price-label">
+                                      Subtotal
+                                    </span>
+
+                                    <span className="mo-item__subtotal">
+                                      ৳
+                                      {subtotal.toLocaleString()}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {/* Product Review */}
+                                {isCompleted &&
+                                  product.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        openReviewModal(
+                                          order,
+                                          product
+                                        )
+                                      }
+                                      className="mo-item__review"
+                                    >
+                                      <Star size={14} />
+                                      Review
+                                    </button>
+                                  )}
                               </div>
+                            );
+                          }
+                        )}
+                      </div>
 
-                              <div className="mo-moreitem__prices">
-                                <span>
-                                  ৳
-                                  {unitPrice.toLocaleString()}
-                                </span>
+                      {/* Order Footer */}
+                      <div className="mo-orderfooter">
+                        {/* Status */}
+                        <div className="mo-orderfooter__status">
+                          <div className="mo-inforow">
+                            <CreditCard
+                              size={17}
+                              className="mo-icon-muted"
+                            />
 
-                                <span className="mo-text-blue">
-                                  ৳
-                                  {subtotal.toLocaleString()}
-                                </span>
-                              </div>
+                            <span className="mo-inforow__label">
+                              Payment
+                            </span>
 
-                              {isCompleted &&
-                                product.id && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      openReviewModal(
-                                        order,
-                                        product
-                                      )
-                                    }
-                                    className="mo-moreitem__review"
-                                  >
-                                    <Star size={14} />
-                                    Review
-                                  </button>
-                                )}
-                            </div>
-                          );
-                        })}
+                            <span
+                              className={`mo-badge ${getPaymentStatusStyle(
+                                order
+                              )}`}
+                            >
+                              {getPaymentStatusLabel(
+                                order
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="mo-inforow">
+                            <Package
+                              size={17}
+                              className="mo-icon-muted"
+                            />
+
+                            <span className="mo-inforow__label">
+                              Status
+                            </span>
+
+                            <span
+                              className={`mo-badge ${getOrderStatusStyle(
+                                displayOrderStatus
+                              )}`}
+                            >
+                              {getOrderStatusLabel(
+                                displayOrderStatus
+                              )}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Total + Actions */}
+                        <div className="mo-orderfooter__right">
+                          <div className="mo-ordertotal">
+                            <span className="mo-ordertotal__label">
+                              Total Amount
+                            </span>
+
+                            <span className="mo-ordertotal__value">
+                              ৳
+                              {Number(
+                                order.total_amount ||
+                                  0
+                              ).toLocaleString()}
+                            </span>
+                          </div>
+
+                          <div className="mo-actions">
+                            {isCod &&
+                              isPending &&
+                              !isCancelled &&
+                              !isRefunded && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    navigate(
+                                      `/orders/${order.id}/cancel`
+                                    )
+                                  }
+                                  className="mo-btn mo-btn--cancel"
+                                >
+                                  <XCircle
+                                    size={16}
+                                  />
+                                  Cancel Order
+                                </button>
+                              )}
+
+                            {canRequestRefund && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  navigate(
+                                    `/orders/${order.id}/refund`
+                                  )
+                                }
+                                className="mo-btn mo-btn--refund"
+                              >
+                                <RotateCcw
+                                  size={16}
+                                />
+                                Request Refund
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(
+                                  `/orders/${order.id}`
+                                )
+                              }
+                              className="mo-btn mo-btn--view"
+                            >
+                              View Details
+                              <ChevronRight
+                                size={16}
+                              />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  )}
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
+            )}
+          </>
+        )}
 
         {!error && orders.length > 0 && (
           <div className="mo-footnote">
@@ -910,6 +1014,7 @@ export default function MyOrders() {
         )}
       </main>
 
+      {/* Review Modal */}
       {reviewOrder && reviewProduct && (
         <div
           className="review-overlay"
@@ -1092,7 +1197,14 @@ function Styles() {
       .mo-page {
         min-height: 100vh;
         background: #f8fafc;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family:
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
         color: #0f172a;
       }
 
@@ -1102,11 +1214,6 @@ function Styles() {
 
       .mo-icon-muted {
         color: #94a3b8;
-      }
-
-      .mo-text-blue {
-        color: #2563eb;
-        font-weight: 700;
       }
 
       .mo-loadingwrap {
@@ -1214,6 +1321,142 @@ function Styles() {
         color: #64748b;
       }
 
+      /* Search */
+
+      .mo-search {
+        position: relative;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+
+      .mo-search__icon {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        pointer-events: none;
+      }
+
+      .mo-search__input {
+        width: 100%;
+        height: 52px;
+        border: 1px solid #dbe3ed;
+        border-radius: 14px;
+        outline: none;
+        background: #fff;
+        padding: 0 52px 0 48px;
+        font-family: inherit;
+        font-size: 14px;
+        color: #0f172a;
+        box-shadow:
+          0 1px 2px rgba(15, 23, 42, 0.04);
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .mo-search__input::placeholder {
+        color: #94a3b8;
+      }
+
+      .mo-search__input:focus {
+        border-color: #60a5fa;
+        box-shadow:
+          0 0 0 3px rgba(37, 99, 235, 0.08);
+      }
+
+      .mo-search__clear {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 9px;
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .mo-search__clear:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+
+      .mo-searchresult {
+        margin: 0 0 16px;
+        padding-left: 4px;
+        font-size: 12px;
+        color: #64748b;
+      }
+
+      .mo-searchresult strong {
+        color: #334155;
+      }
+
+      .mo-noresults {
+        margin-top: 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        background: #fff;
+        padding: 56px 20px;
+        text-align: center;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .mo-noresults__iconwrap {
+        width: 58px;
+        height: 58px;
+        margin: 0 auto;
+        border-radius: 999px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mo-noresults__title {
+        margin: 18px 0 0;
+        font-size: 19px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
+      .mo-noresults__desc {
+        margin: 7px auto 0;
+        max-width: 420px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #64748b;
+      }
+
+      .mo-noresults__btn {
+        margin-top: 20px;
+        border: none;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #fff;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .mo-noresults__btn:hover {
+        background: #1d4ed8;
+      }
+
+      /* Error */
+
       .mo-errorbox {
         margin-bottom: 24px;
         border-radius: 16px;
@@ -1229,13 +1472,16 @@ function Styles() {
         color: #b91c1c;
       }
 
+      /* Empty */
+
       .mo-empty {
         border-radius: 26px;
         border: 1px solid #e2e8f0;
         background: #fff;
         padding: 64px 20px;
         text-align: center;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05);
       }
 
       .mo-empty__iconwrap {
@@ -1281,6 +1527,8 @@ function Styles() {
         background: #1d4ed8;
       }
 
+      /* Orders */
+
       .mo-orderlist {
         display: flex;
         flex-direction: column;
@@ -1293,7 +1541,8 @@ function Styles() {
         border-radius: 20px;
         border: 1px solid #e2e8f0;
         background: #fff;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05);
         padding: 20px;
       }
 
@@ -1303,24 +1552,21 @@ function Styles() {
         }
       }
 
-      .mo-ordercard__row {
+      /* Order Header */
+
+      .mo-orderheader {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
         gap: 20px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #f1f5f9;
       }
 
-      @media (min-width: 1024px) {
-        .mo-ordercard__row {
-          flex-direction: row;
-          align-items: flex-start;
-        }
-      }
-
-      .mo-ordercard__left {
+      .mo-orderheader__left {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 14px;
-        flex: 1;
         min-width: 0;
       }
 
@@ -1350,8 +1596,7 @@ function Styles() {
       }
 
       .mo-orderidblock {
-        flex: none;
-        min-width: 130px;
+        min-width: 0;
       }
 
       .mo-orderlink {
@@ -1377,74 +1622,174 @@ function Styles() {
         color: #0f172a;
       }
 
-      .mo-productimg {
+      .mo-orderheader__date {
+        display: flex;
+        align-items: center;
+        gap: 7px;
         flex: none;
-        width: 64px;
-        height: 64px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      /* Product List */
+
+      .mo-items {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mo-item {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) auto auto;
+        align-items: center;
+        gap: 24px;
+        padding: 18px 0;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .mo-item:last-child {
+        border-bottom: none;
+      }
+
+      .mo-item__main {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .mo-item__imagewrap {
+        width: 72px;
+        height: 72px;
+        flex: none;
         overflow: hidden;
         border-radius: 12px;
         border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mo-item__imagewrap--fallback {
         background: #f1f5f9;
       }
 
-      .mo-productimg__img {
+      .mo-item__image {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        display: block;
       }
 
-      .mo-productinfo {
+      .mo-item__fallbackicon {
+        color: #94a3b8;
+      }
+
+      .mo-item__info {
         min-width: 0;
       }
 
-      .mo-productinfo__name {
+      .mo-item__name {
         margin: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 220px;
         font-size: 15px;
+        line-height: 1.4;
         font-weight: 800;
         color: #1e293b;
       }
 
-      .mo-productinfo__meta {
-        margin: 6px 0 0;
+      .mo-item__meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 7px 0 0;
         font-size: 12px;
         color: #64748b;
       }
 
-      .mo-productinfo__meta strong {
+      .mo-item__meta strong {
         color: #334155;
       }
 
-      .mo-productinfo__totallabel {
-        margin: 10px 0 0;
+      .mo-item__dot {
+        color: #cbd5e1;
+      }
+
+      /* Product Pricing */
+
+      .mo-item__pricing {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        flex: none;
+      }
+
+      .mo-item__pricebox {
+        min-width: 90px;
+      }
+
+      .mo-item__price-label {
+        display: block;
         font-size: 12px;
         color: #94a3b8;
       }
 
-      .mo-productinfo__total {
-        margin: 2px 0 0;
-        font-size: 18px;
+      .mo-item__price-value {
+        display: block;
+        margin-top: 5px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      .mo-item__subtotal {
+        display: block;
+        margin-top: 5px;
+        font-size: 14px;
         font-weight: 800;
-        color: #0f172a;
+        color: #2563eb;
       }
 
-      .mo-ordercard__mid {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+      .mo-item__review {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
         flex: none;
-        min-width: 220px;
+        cursor: pointer;
+        border: 1px solid #fde68a;
+        border-radius: 9px;
+        background: #fffbeb;
+        padding: 8px 11px;
+        color: #d97706;
+        font-size: 11px;
+        font-weight: 700;
+        transition: all 0.15s ease;
       }
 
-      @media (min-width: 1024px) {
-        .mo-ordercard__mid {
-          border-left: 1px solid #f1f5f9;
-          border-right: 1px solid #f1f5f9;
-          padding: 0 24px;
-        }
+      .mo-item__review:hover {
+        background: #fef3c7;
+        border-color: #fbbf24;
+      }
+
+      /* Order Footer */
+
+      .mo-orderfooter {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      .mo-orderfooter__status {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
       }
 
       .mo-inforow {
@@ -1456,13 +1801,7 @@ function Styles() {
       .mo-inforow__label {
         font-size: 12px;
         color: #94a3b8;
-        min-width: 72px;
-      }
-
-      .mo-inforow__value {
-        font-size: 13px;
-        font-weight: 700;
-        color: #1e293b;
+        min-width: 52px;
       }
 
       .mo-badge {
@@ -1511,54 +1850,37 @@ function Styles() {
         color: #b45309;
       }
 
-      .mo-ordercard__right {
+      .mo-orderfooter__right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 24px;
+      }
+
+      .mo-ordertotal {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
+        align-items: flex-end;
         flex: none;
       }
 
-      @media (min-width: 1024px) {
-        .mo-ordercard__right {
-          align-items: flex-end;
-          margin-left: auto;
-        }
-      }
-
-      .mo-pricecols {
-        display: flex;
-        gap: 32px;
-      }
-
-      .mo-pricecols__label {
-        margin: 0;
+      .mo-ordertotal__label {
         font-size: 12px;
         color: #94a3b8;
       }
 
-      .mo-pricecols__value {
-        margin: 4px 0 0;
-        font-weight: 700;
-        color: #334155;
-      }
-
-      .mo-pricecols__subtotal {
-        margin: 4px 0 0;
+      .mo-ordertotal__value {
+        margin-top: 3px;
+        font-size: 19px;
         font-weight: 800;
-        color: #2563eb;
+        color: #0f172a;
       }
 
       .mo-actions {
         display: flex;
         flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 10px;
-      }
-
-      @media (min-width: 1024px) {
-        .mo-actions {
-          justify-content: flex-end;
-        }
       }
 
       .mo-btn {
@@ -1596,17 +1918,6 @@ function Styles() {
         background: #ffedd5;
       }
 
-      .mo-btn--review {
-        border: 1px solid #fde68a;
-        background: #fffbeb;
-        color: #d97706;
-      }
-
-      .mo-btn--review:hover {
-        border-color: #fbbf24;
-        background: #fef3c7;
-      }
-
       .mo-btn--view {
         border: 1px solid #e2e8f0;
         background: #fff;
@@ -1617,75 +1928,6 @@ function Styles() {
         border-color: #93c5fd;
         background: #eff6ff;
         color: #2563eb;
-      }
-
-      .mo-moreitems {
-        margin-top: 16px;
-        padding-top: 16px;
-        border-top: 1px solid #f1f5f9;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .mo-moreitem {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        border-radius: 14px;
-        background: #f8fafc;
-        padding: 12px 16px;
-      }
-
-      .mo-moreitem__info {
-        min-width: 0;
-        flex: 1;
-      }
-
-      .mo-moreitem__name {
-        margin: 0;
-        font-size: 13px;
-        font-weight: 700;
-        color: #1e293b;
-      }
-
-      .mo-moreitem__meta {
-        margin: 4px 0 0;
-        font-size: 11px;
-        color: #64748b;
-      }
-
-      .mo-moreitem__meta strong {
-        color: #334155;
-      }
-
-      .mo-moreitem__prices {
-        flex: none;
-        display: flex;
-        gap: 16px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #334155;
-      }
-
-      .mo-moreitem__review {
-        flex: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        cursor: pointer;
-        border: 1px solid #fde68a;
-        border-radius: 9px;
-        background: #fffbeb;
-        padding: 7px 10px;
-        color: #d97706;
-        font-size: 11px;
-        font-weight: 700;
-      }
-
-      .mo-moreitem__review:hover {
-        background: #fef3c7;
       }
 
       .mo-footnote {
@@ -1701,6 +1943,8 @@ function Styles() {
         font-size: 13px;
         color: #475569;
       }
+
+      /* Review Modal */
 
       .review-overlay {
         position: fixed;
@@ -1721,7 +1965,8 @@ function Styles() {
         overflow-y: auto;
         border-radius: 22px;
         background: #fff;
-        box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+        box-shadow:
+          0 25px 60px rgba(15, 23, 42, 0.25);
         padding: 24px;
       }
 
@@ -1874,7 +2119,8 @@ function Styles() {
 
       .review-field textarea:focus {
         border-color: #60a5fa;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        box-shadow:
+          0 0 0 3px rgba(37, 99, 235, 0.1);
       }
 
       .review-character-count {
@@ -1959,21 +2205,142 @@ function Styles() {
         animation: mo-spin 1s linear infinite;
       }
 
-      @media (max-width: 700px) {
-        .mo-moreitem {
-          flex-wrap: wrap;
+      /* Tablet */
+
+      @media (max-width: 1100px) {
+        .mo-item {
+          grid-template-columns: minmax(260px, 1fr) auto;
         }
 
-        .mo-moreitem__prices {
+        .mo-item__review {
+          grid-column: 2;
+          justify-self: end;
+        }
+
+        .mo-orderfooter {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .mo-orderfooter__right {
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+
+      /* Mobile */
+
+      @media (max-width: 700px) {
+        .mo-orderheader {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .mo-orderheader__date {
+          margin-left: 54px;
+        }
+
+        .mo-item {
+          display: flex;
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .mo-item__main {
           width: 100%;
         }
 
-        .mo-moreitem__review {
-          margin-left: auto;
+        .mo-item__pricing {
+          width: 100%;
+          justify-content: space-between;
+          gap: 20px;
+          padding-left: 86px;
+        }
+
+        .mo-item__review {
+          margin-left: 86px;
+        }
+
+        .mo-orderfooter__status {
+          width: 100%;
+          gap: 12px;
+        }
+
+        .mo-orderfooter__right {
+          width: 100%;
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .mo-ordertotal {
+          align-items: flex-start;
+        }
+
+        .mo-actions {
+          width: 100%;
+          justify-content: flex-start;
         }
       }
 
       @media (max-width: 560px) {
+        .mo-main {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+
+        .mo-ordercard {
+          padding: 16px;
+          border-radius: 16px;
+        }
+
+        .mo-header {
+          gap: 12px;
+        }
+
+        .mo-header__iconwrap {
+          width: 42px;
+          height: 42px;
+          border-radius: 13px;
+        }
+
+        .mo-header__title {
+          font-size: 23px;
+        }
+
+        .mo-header__subtitle {
+          font-size: 12px;
+        }
+
+        .mo-search__input {
+          height: 48px;
+          font-size: 13px;
+        }
+
+        .mo-item__pricing {
+          padding-left: 0;
+          gap: 18px;
+        }
+
+        .mo-item__review {
+          margin-left: 0;
+        }
+
+        .mo-orderfooter__status {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .mo-actions {
+          flex-direction: column;
+        }
+
+        .mo-btn {
+          width: 100%;
+          justify-content: center;
+        }
+
         .review-modal {
           padding: 20px;
           border-radius: 18px;

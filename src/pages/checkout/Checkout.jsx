@@ -282,11 +282,12 @@ export default function Checkout() {
     if (cart.length === 0) return;
 
     const checkoutData = {
-      customer: {
-        name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        address: formData.address.trim(),
-      },
+     customer: {
+  name: formData.name.trim(),
+  phone: formData.phone.trim(),
+  district: district,
+  address: formData.address.trim(),
+},
 
       delivery: {
         location: deliveryLocation,

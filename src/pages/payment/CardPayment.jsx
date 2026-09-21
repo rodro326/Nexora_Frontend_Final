@@ -831,10 +831,14 @@ export default function CardPayment() {
           payment_status: "paid",
 
           // Checkout information
-          phone: checkout.customer?.phone || "",
-          address: checkout.customer?.address || "",
-          delivery_location: checkout.delivery?.location || "",
-
+         phone: checkout.customer?.phone || "",
+address: [
+  checkout.customer?.district,
+  checkout.customer?.address,
+]
+  .filter(Boolean)
+  .join(", "),
+delivery_location: checkout.delivery?.location || "",
           notes: "Online card payment completed successfully.",
         },
         {

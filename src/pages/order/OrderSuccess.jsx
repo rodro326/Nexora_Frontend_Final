@@ -193,12 +193,17 @@ export default function OrderSuccess() {
                 label="Phone Number"
                 value={checkout.customer?.phone || "-"}
               />
-              <InfoRow
-                icon={MapPin}
-                label="Delivery Address"
-                value={checkout.customer?.address || "-"}
-                last
-              />
+             <InfoRow
+  icon={MapPin}
+  label="Delivery Address"
+  value={[
+    checkout.customer?.district,
+    checkout.customer?.address,
+  ]
+    .filter(Boolean)
+    .join(", ") || "-"}
+  last
+/>
             </div>
           </section>
 
