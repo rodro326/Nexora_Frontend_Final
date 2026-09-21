@@ -11,6 +11,7 @@ export default function CategoryProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
 
   // =====================================================
   // FETCH CATEGORY PRODUCTS
@@ -44,6 +45,16 @@ export default function CategoryProducts() {
 
     fetchCategoryProducts();
   }, [id]);
+
+  // =====================================================
+  // SEARCH PRODUCTS
+  // =====================================================
+
+  const filteredProducts = products.filter((product) =>
+    String(product.name || "")
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
 
   return (
     <div
@@ -146,6 +157,60 @@ export default function CategoryProducts() {
           </div>
 
           {/* =====================================================
+              SEARCH BAR
+          ===================================================== */}
+
+          {!loading && !error && products.length > 0 && (
+            <div
+              style={{
+                marginTop: "24px",
+                width: "100%",
+              }}
+            >
+              <div
+                style={{
+                  position: "relative",
+                  width: "100%",
+                 
+                }}
+              >
+                <span
+                  style={{
+                    position: "absolute",
+                    left: "16px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    fontSize: "18px",
+                    color: "#64748b",
+                    pointerEvents: "none",
+                  }}
+                >
+                  🔍
+                </span>
+
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search products..."
+                  style={{
+                    width: "100%",
+                    height: "48px",
+                    padding: "0 16px 0 46px",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: "8px",
+                    backgroundColor: "#ffffff",
+                    color: "#0f172a",
+                    fontSize: "15px",
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* =====================================================
               LOADING
           ===================================================== */}
 
@@ -207,12 +272,35 @@ export default function CategoryProducts() {
             )}
 
           {/* =====================================================
+              NO SEARCH RESULTS
+          ===================================================== */}
+
+          {!loading &&
+            !error &&
+            products.length > 0 &&
+            filteredProducts.length === 0 && (
+              <div
+                style={{
+                  minHeight: "300px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  color: "#64748b",
+                  fontSize: "16px",
+                }}
+              >
+                No products found for "{search}".
+              </div>
+            )}
+
+          {/* =====================================================
               PRODUCT GRID
           ===================================================== */}
 
           {!loading &&
             !error &&
-            products.length > 0 && (
+            filteredProducts.length > 0 && (
               <div
                 className="category-products-grid"
                 style={{
@@ -224,7 +312,7 @@ export default function CategoryProducts() {
                   alignItems: "stretch",
                 }}
               >
-                {products.map((product, index) => (
+                {filteredProducts.map((product, index) => (
                   <ProductCard
                     key={product.id || index}
                     product={product}
@@ -237,7 +325,7 @@ export default function CategoryProducts() {
 
       {/* =====================================================
           NO FOOTER HERE
-          
+
           Footer is already provided by MainLayout.
       ===================================================== */}
 

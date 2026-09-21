@@ -903,15 +903,30 @@ export default function PaymentsRefunds() {
           box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
         }
 
+        /* Fallback horizontal scroll only kicks in on very narrow
+           screens now, because the table itself is set to fill
+           100% of the wrapper width instead of forcing 1250px. */
         .table-scroll {
           overflow-x: auto;
+          width: 100%;
         }
 
         .payments-table {
           width: 100%;
-          min-width: 1250px;
+          table-layout: fixed;
           border-collapse: collapse;
         }
+
+        /* Column widths so every column stays visible inside the
+           card without needing to scroll right on normal screens. */
+        .col-transaction { width: 12%; }
+        .col-order { width: 12%; }
+        .col-customer { width: 18%; }
+        .col-type { width: 12%; }
+        .col-date { width: 10%; }
+        .col-amount { width: 10%; }
+        .col-status { width: 9%; }
+        .col-action { width: 17%; }
 
         .payments-table thead tr {
           border-bottom: 1px solid #e2e8f0;
@@ -919,13 +934,16 @@ export default function PaymentsRefunds() {
         }
 
         .payments-table th {
-          padding: 16px 20px;
+          padding: 12px 10px;
           text-align: left;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 800;
           text-transform: uppercase;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.03em;
           color: #64748b;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .payments-table tbody tr {
@@ -941,43 +959,52 @@ export default function PaymentsRefunds() {
         }
 
         .payments-table td {
-          padding: 16px 20px;
+          padding: 12px 10px;
           vertical-align: top;
+          overflow-wrap: break-word;
+          word-break: break-word;
         }
 
         .cell-strong {
           margin: 0;
           font-weight: 800;
           color: #1e293b;
+          font-size: 13px;
+          overflow-wrap: break-word;
         }
 
         .cell-name {
           margin: 0;
           font-weight: 700;
           color: #1e293b;
+          font-size: 13px;
+          overflow-wrap: break-word;
         }
 
         .cell-sub {
           margin: 4px 0 0;
-          font-size: 12px;
+          font-size: 11px;
           color: #94a3b8;
+          overflow-wrap: break-word;
         }
 
         .cell-date {
           margin: 0;
-          font-size: 14px;
+          font-size: 13px;
           color: #475569;
         }
 
         .badge {
           display: inline-flex;
           width: fit-content;
+          max-width: 100%;
           border: 1px solid;
           border-radius: 9999px;
-          padding: 5px 11px;
-          font-size: 12px;
+          padding: 4px 9px;
+          font-size: 11px;
           font-weight: 800;
           text-transform: capitalize;
+          white-space: nowrap;
         }
 
         .badge-green {
@@ -1007,12 +1034,14 @@ export default function PaymentsRefunds() {
         .payment-type-badge {
           display: inline-flex;
           width: fit-content;
+          max-width: 100%;
           border: 1px solid;
           border-radius: 9999px;
-          padding: 5px 11px;
-          font-size: 12px;
+          padding: 4px 9px;
+          font-size: 11px;
           font-weight: 800;
-          white-space: nowrap;
+          white-space: normal;
+          text-align: center;
         }
 
         .payment-type-cod {
@@ -1036,8 +1065,8 @@ export default function PaymentsRefunds() {
         .action-stack {
           display: flex;
           align-items: center;
-          justify-content: flex-end;
-          gap: 8px;
+          justify-content: flex-start;
+          gap: 6px;
           flex-wrap: wrap;
         }
 
@@ -1045,12 +1074,13 @@ export default function PaymentsRefunds() {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 7px;
+          gap: 5px;
           cursor: pointer;
           border-radius: 10px;
-          padding: 9px 13px;
-          font-size: 13px;
+          padding: 7px 10px;
+          font-size: 12px;
           font-weight: 800;
+          white-space: nowrap;
         }
 
         .action-btn:disabled {
@@ -1109,6 +1139,30 @@ export default function PaymentsRefunds() {
 
           .filter-grid {
             grid-template-columns: 1fr 220px;
+          }
+
+          .payments-table th,
+          .payments-table td {
+            padding: 16px 14px;
+          }
+
+          .cell-strong,
+          .cell-name,
+          .cell-date {
+            font-size: 14px;
+          }
+
+          .payments-table th {
+            font-size: 12px;
+          }
+        }
+
+        /* Only very small screens (phones) fall back to horizontal
+           scroll, since 8 columns can't realistically fit under
+           ~640px without becoming unreadable. */
+        @media (max-width: 640px) {
+          .payments-table {
+            min-width: 720px;
           }
         }
       `}</style>
@@ -1352,6 +1406,17 @@ export default function PaymentsRefunds() {
         <div className="table-wrap">
           <div className="table-scroll">
             <table className="payments-table">
+
+              <colgroup>
+                <col className="col-transaction" />
+                <col className="col-order" />
+                <col className="col-customer" />
+                <col className="col-type" />
+                <col className="col-date" />
+                <col className="col-amount" />
+                <col className="col-status" />
+                <col className="col-action" />
+              </colgroup>
 
               <thead>
                 <tr>

@@ -14,6 +14,7 @@ import {
   Building2,
   ShieldCheck,
   Zap,
+  ChevronDown,
 } from "lucide-react";
 
 export default function Checkout() {
@@ -28,8 +29,23 @@ export default function Checkout() {
     address: "",
   });
 
+  const [district, setDistrict] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
   const [errors, setErrors] = useState({});
+
+  // =====================================================
+  // AVAILABLE DISTRICTS
+  // =====================================================
+
+  const districts = [
+    "Dhaka",
+    "Gazipur",
+    "Narayanganj",
+    "Mymensingh",
+    "Tangail",
+    "Narsingdi",
+    "Munshiganj",
+  ];
 
   // =====================================================
   // LOAD CART + USER
@@ -107,6 +123,33 @@ export default function Checkout() {
   }, [cart]);
 
   // =====================================================
+  // DISTRICT CHANGE
+  //
+  // Dhaka       -> Inside Dhaka
+  // Others      -> Outside Dhaka
+  // =====================================================
+
+  const handleDistrictChange = (e) => {
+    const selectedDistrict = e.target.value;
+
+    setDistrict(selectedDistrict);
+
+    if (selectedDistrict === "Dhaka") {
+      setDeliveryLocation("inside");
+    } else if (selectedDistrict) {
+      setDeliveryLocation("outside");
+    } else {
+      setDeliveryLocation("");
+    }
+
+    setErrors((prev) => ({
+      ...prev,
+      district: "",
+      delivery: "",
+    }));
+  };
+
+  // =====================================================
   // DELIVERY FEE
   //
   // Inside Dhaka:
@@ -123,6 +166,10 @@ export default function Checkout() {
   // =====================================================
 
   const deliveryFee = useMemo(() => {
+    if (totalQuantity > 10) {
+      return null;
+    }
+
     if (deliveryLocation === "inside") {
       if (totalQuantity <= 2) {
         return 800;
@@ -135,8 +182,6 @@ export default function Checkout() {
       if (totalQuantity <= 10) {
         return 1500;
       }
-
-      return 0;
     }
 
     if (deliveryLocation === "outside") {
@@ -151,8 +196,6 @@ export default function Checkout() {
       if (totalQuantity <= 10) {
         return 3000;
       }
-
-      return 0;
     }
 
     return 0;
@@ -162,7 +205,8 @@ export default function Checkout() {
   // FINAL TOTAL
   // =====================================================
 
-  const total = subtotal + deliveryFee;
+  const total =
+    subtotal + Number(deliveryFee || 0);
 
   // =====================================================
   // HANDLERS
@@ -179,15 +223,6 @@ export default function Checkout() {
     setErrors((prev) => ({
       ...prev,
       [name]: "",
-    }));
-  };
-
-  const handleDeliveryChange = (value) => {
-    setDeliveryLocation(value);
-
-    setErrors((prev) => ({
-      ...prev,
-      delivery: "",
     }));
   };
 
@@ -212,6 +247,11 @@ export default function Checkout() {
         "Please enter a valid phone number.";
     }
 
+    if (!district) {
+      newErrors.district =
+        "Please select your district.";
+    }
+
     if (!formData.address.trim()) {
       newErrors.address =
         "Please enter your delivery address.";
@@ -220,6 +260,11 @@ export default function Checkout() {
     if (!deliveryLocation) {
       newErrors.delivery =
         "Please select your delivery location.";
+    }
+
+    if (totalQuantity > 10) {
+      newErrors.delivery =
+        "Delivery charge for more than 10 items will be confirmed separately.";
     }
 
     setErrors(newErrors);
@@ -448,6 +493,7 @@ export default function Checkout() {
               </div>
 
               <div className="ck-card__body">
+
                 <div className="ck-formrow2">
 
                   {/* NAME */}
@@ -516,6 +562,61 @@ export default function Checkout() {
                   </div>
                 </div>
 
+                {/* DISTRICT */}
+
+                <div className="ck-districtfield">
+                  <label className="ck-label">
+                    Select district
+                  </label>
+
+                  <div className="ck-select-wrap">
+                    <MapPin
+                      size={17}
+                      className={`ck-selecticon ${
+                        errors.district
+                          ? "ck-selecticon--error"
+                          : ""
+                      }`}
+                    />
+
+                    <select
+                      value={district}
+                      onChange={handleDistrictChange}
+                      className={`ck-select ${
+                        errors.district
+                          ? "ck-select--error"
+                          : ""
+                      }`}
+                    >
+                      <option value="">
+                        Select district
+                      </option>
+
+                      {districts.map(
+                        (item) => (
+                          <option
+                            key={item}
+                            value={item}
+                          >
+                            {item}
+                          </option>
+                        )
+                      )}
+                    </select>
+
+                    <ChevronDown
+                      size={17}
+                      className="ck-selectarrow"
+                    />
+                  </div>
+
+                  {errors.district && (
+                    <p className="ck-error">
+                      {errors.district}
+                    </p>
+                  )}
+                </div>
+
                 {/* ADDRESS */}
 
                 <div className="ck-addressfield">
@@ -570,7 +671,8 @@ export default function Checkout() {
                   </h2>
 
                   <p className="ck-card__subtitle">
-                    Select your delivery area
+                    Delivery area is based on
+                    your selected district
                   </p>
                 </div>
               </div>
@@ -606,12 +708,18 @@ export default function Checkout() {
                   </strong>
                 </div>
 
+                {/* LOCATION OPTIONS */}
+
                 <div className="ck-locrow">
+
                   {[
                     {
                       key: "inside",
                       label: "Inside Dhaka",
-                      note: "Standard delivery",
+                      note:
+                        district === "Dhaka"
+                          ? "Dhaka district"
+                          : "Available for Dhaka",
                       fee:
                         totalQuantity <= 2
                           ? 800
@@ -622,10 +730,12 @@ export default function Checkout() {
                           : 0,
                       icon: Building2,
                     },
+
                     {
                       key: "outside",
                       label: "Outside Dhaka",
-                      note: "Standard delivery",
+                      note:
+                        "Selected outside district",
                       fee:
                         totalQuantity <= 2
                           ? 1800
@@ -644,21 +754,20 @@ export default function Checkout() {
                       opt.key;
 
                     return (
-                      <button
+                      <div
                         key={opt.key}
-                        type="button"
-                        onClick={() =>
-                          handleDeliveryChange(
-                            opt.key
-                          )
-                        }
                         className={`ck-locopt ${
                           active
                             ? "ck-locopt--active"
                             : ""
+                        } ${
+                          !active
+                            ? "ck-locopt--disabled"
+                            : ""
                         }`}
                       >
                         <div className="ck-locopt__left">
+
                           <div
                             className={`ck-radio ${
                               active
@@ -695,12 +804,28 @@ export default function Checkout() {
                         <span className="ck-locopt__fee">
                           {totalQuantity > 10
                             ? "Custom"
-                            : formatMoney(opt.fee)}
+                            : formatMoney(
+                                opt.fee
+                              )}
                         </span>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
+
+                {district && (
+                  <div className="ck-selecteddistrict">
+                    <MapPin size={15} />
+
+                    <span>
+                      Delivery district:
+                    </span>
+
+                    <strong>
+                      {district}
+                    </strong>
+                  </div>
+                )}
 
                 {errors.delivery && (
                   <div className="ck-deliveryerror">
@@ -899,7 +1024,7 @@ export default function Checkout() {
                           : formatMoney(
                               deliveryFee
                             )
-                        : "Select location"}
+                        : "Select district"}
                     </span>
                   </div>
 
@@ -1087,7 +1212,7 @@ export default function Checkout() {
                         : formatMoney(
                             deliveryFee
                           )
-                      : "Select location"}
+                      : "Select district"}
                   </span>
                 </div>
 
@@ -1706,6 +1831,73 @@ function Styles() {
         color: #ef4444;
       }
 
+      /* ===== DISTRICT ===== */
+
+      .ck-districtfield {
+        width: 100%;
+      }
+
+      .ck-select-wrap {
+        position: relative;
+        width: 100%;
+      }
+
+      .ck-select {
+        height: 48px;
+        width: 100%;
+        appearance: none;
+        border-radius: 12px;
+        border: 1px solid #e7e5e4;
+        background: #fafaf9;
+        padding: 0 44px 0 42px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #1e293b;
+        outline: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .ck-select:focus {
+        border-color: #0f172a;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+      }
+
+      .ck-select--error {
+        border-color: #fca5a5;
+        background: rgba(254, 242, 242, 0.5);
+      }
+
+      .ck-selecticon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #94a3b8;
+        z-index: 2;
+      }
+
+      .ck-selecticon--error {
+        color: #f87171;
+      }
+
+      .ck-selectarrow {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #64748b;
+      }
+
+      /* ===== ADDRESS ===== */
+
+      .ck-addressfield {
+        width: 100%;
+      }
+
       .ck-textarea {
         min-height: 112px;
         width: 100%;
@@ -1758,19 +1950,17 @@ function Styles() {
         background: #fff;
         padding: 16px;
         text-align: left;
-        cursor: pointer;
         transition: all 0.15s ease;
-      }
-
-      .ck-locopt:hover {
-        border-color: #d6d3d1;
-        background: #fafaf9;
       }
 
       .ck-locopt--active {
         border-color: #fbbf24;
         background: rgba(255, 251, 235, 0.6);
         box-shadow: 0 0 0 1px #fde68a;
+      }
+
+      .ck-locopt--disabled {
+        opacity: 0.55;
       }
 
       .ck-locopt__left {
@@ -1841,6 +2031,27 @@ function Styles() {
         font-family: ui-monospace, SFMono-Regular, monospace;
         font-size: 14px;
         font-weight: 700;
+        color: #0f172a;
+      }
+
+      .ck-selecteddistrict {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 11px 14px;
+        font-size: 12px;
+        color: #64748b;
+      }
+
+      .ck-selecteddistrict svg {
+        color: #2563eb;
+        flex: none;
+      }
+
+      .ck-selecteddistrict strong {
         color: #0f172a;
       }
 
