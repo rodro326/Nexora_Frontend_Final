@@ -1035,17 +1035,29 @@ export default function OrderDetails() {
 
   const notes = getOrderNotes();
 
-  // Lock Cancelled and Refunded orders
+  // =========================================================
+  // ORDER LOCK
+  // =========================================================
+  // Cancelled, Refunded and Completed orders
+  // cannot be modified from this page.
+  // =========================================================
+
+  const backendOrderStatus = String(
+    order?.order_status || ""
+  ).trim().toLowerCase();
+
+  const backendPaymentStatus = String(
+    order?.payment_status || ""
+  ).trim().toLowerCase();
+
+  const isCompleted =
+    backendOrderStatus === "completed";
+
   const isOrderLocked =
-    String(
-      order?.order_status || ""
-    ).toLowerCase() === "cancelled" ||
-    String(
-      order?.order_status || ""
-    ).toLowerCase() === "refunded" ||
-    String(
-      order?.payment_status || ""
-    ).toLowerCase() === "refunded";
+    isCompleted ||
+    backendOrderStatus === "cancelled" ||
+    backendOrderStatus === "refunded" ||
+    backendPaymentStatus === "refunded";
 
   // Payment
   const paymentMethod =
@@ -1084,7 +1096,8 @@ export default function OrderDetails() {
   // Assign technician
   const handleAssignTechnician =
     async (selectedTechnician) => {
-      // Cancelled / Refunded orders cannot be assigned
+      // Completed / Cancelled / Refunded
+      // orders cannot be assigned.
       if (isOrderLocked) {
         return;
       }
@@ -1129,10 +1142,33 @@ export default function OrderDetails() {
 
         setOrder(data.order);
 
-        setOrderStatus(
-          data.order?.order_status ||
-            "assigned"
-        );
+        const updatedOrderStatus =
+          String(
+            data.order?.order_status ||
+              "assigned"
+          ).toLowerCase();
+
+        const updatedPaymentStatus =
+          String(
+            data.order?.payment_status ||
+              ""
+          ).toLowerCase();
+
+        if (
+          updatedPaymentStatus ===
+          "refunded"
+        ) {
+          setOrderStatus("refunded");
+        } else if (
+          updatedOrderStatus ===
+          "cancelled"
+        ) {
+          setOrderStatus("cancelled");
+        } else {
+          setOrderStatus(
+            updatedOrderStatus
+          );
+        }
 
         setTechnician(
           data.order?.technician ||
@@ -1598,11 +1634,15 @@ export default function OrderDetails() {
               <select
                 value={orderStatus}
                 disabled={isOrderLocked}
-                onChange={(e) =>
+                onChange={(e) => {
+                  if (isOrderLocked) {
+                    return;
+                  }
+
                   setOrderStatus(
                     e.target.value
-                  )
-                }
+                  );
+                }}
                 className="od-select"
               >
                 <option value="pending">
@@ -1643,8 +1683,10 @@ export default function OrderDetails() {
             {isOrderLocked ? (
               <div className="od-locked-box">
                 <p>
-                  {orderStatus ===
-                  "refunded"
+                  {isCompleted
+                    ? "This order has been completed. Order status and technician assignment are locked."
+                    : orderStatus ===
+                      "refunded"
                     ? "This order has been refunded. Order status and technician assignment are locked."
                     : "This order has been cancelled. Order status and technician assignment are locked."}
                 </p>
@@ -1709,10 +1751,7 @@ export default function OrderDetails() {
             >
               <span>
                 {isOrderLocked
-                  ? orderStatus ===
-                    "refunded"
-                    ? "Technician Assignment Locked"
-                    : "Technician Assignment Locked"
+                  ? "Technician Assignment Locked"
                   : assigning
                   ? "Assigning..."
                   : "Select Technician"}
@@ -1820,12 +1859,12 @@ export default function OrderDetails() {
             {isOrderLocked && (
               <div className="od-locked-box">
                 <p>
-                  Technician cannot be assigned to a{" "}
-                  {orderStatus ===
-                  "refunded"
-                    ? "refunded"
-                    : "cancelled"}{" "}
-                  order.
+                  {isCompleted
+                    ? "This order has been completed. Technician assignment cannot be changed."
+                    : orderStatus ===
+                      "refunded"
+                    ? "Technician cannot be assigned to a refunded order."
+                    : "Technician cannot be assigned to a cancelled order."}
                 </p>
               </div>
             )}

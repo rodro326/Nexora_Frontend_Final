@@ -52,7 +52,7 @@ function FooterLink({ children }) {
 
   const path = routes[children] || "#";
 
-  // যদি route থাকে, React Router Link ব্যবহার করবে
+  
   if (path !== "#") {
     return (
       <Link to={path} className="footer-link">
@@ -62,7 +62,7 @@ function FooterLink({ children }) {
     );
   }
 
-  // route না থাকলে normal text/link
+  
   return (
     <span className="footer-link footer-link-disabled">
       <span className="footer-link-dot" />
@@ -78,7 +78,7 @@ function FooterLink({ children }) {
 export default function Footer() {
   return (
     <footer className="footer">
-      {/* ================= RAW CSS ================= */}
+      {/* */}
 
       <style>{`
         .footer {
@@ -527,7 +527,7 @@ export default function Footer() {
             <p className="footer-desc">
               Bangladesh's trusted provider of IPS,
               battery, and solar solutions.
-              Powering homes and businesses since 2010.
+              Powering homes and businesses since 2018.
             </p>
 
             <div className="footer-social">

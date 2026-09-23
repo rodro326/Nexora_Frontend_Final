@@ -106,72 +106,51 @@ function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-10">
+    <div className="rp-page">
+      <style>{RESET_PASSWORD_STYLES}</style>
 
-      <div className="w-full max-w-md">
+      {/* DECORATIVE ARCS */}
+      <div className="rp-arc rp-arc-top-left" />
+      <div className="rp-arc rp-arc-bottom-right" />
 
-        <div className="text-center mb-8">
+      <div className="rp-wrapper">
+        <div className="rp-header">
+          <div className="rp-logo">⚡</div>
 
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/30 mb-4">
-            ⚡
-          </div>
+          <div className="rp-brand">Molla IPS &amp; Solar</div>
 
-          <div className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
-            Molla IPS & Solar
-          </div>
+          <h1 className="rp-title">Reset Password</h1>
 
-          <h1 className="text-3xl font-bold text-gray-900">
-            Reset Password
-          </h1>
-
-          <p className="text-gray-500 mt-3">
+          <p className="rp-subtitle">
             Enter the OTP sent to your email and
             create a new password.
           </p>
-
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white border border-gray-100 rounded-3xl shadow-xl p-6 sm:p-8"
-        >
-
+        <form onSubmit={handleSubmit} className="rp-card">
           {message && (
-            <div className="mb-5 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-              {message}
-            </div>
+            <div className="rp-alert rp-alert-success">{message}</div>
           )}
 
           {error && (
-            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-              {error}
-            </div>
+            <div className="rp-alert rp-alert-error">{error}</div>
           )}
 
           {/* EMAIL */}
-
-          <div className="mb-5">
-
-            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-              Email
-            </label>
+          <div className="rp-field">
+            <label className="rp-label">Email</label>
 
             <input
               type="email"
               value={email}
               disabled
-              className="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-200 bg-gray-100 text-gray-500 outline-none"
+              className="rp-input rp-input-disabled"
             />
-
           </div>
 
           {/* OTP */}
-
-          <div className="mb-5">
-
-            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-              OTP
-            </label>
+          <div className="rp-field">
+            <label className="rp-label">OTP</label>
 
             <input
               type="text"
@@ -188,18 +167,13 @@ function ResetPassword() {
               }
               placeholder="Enter 6 digit OTP"
               disabled={loading}
-              className="w-full mt-2 px-5 py-4 text-lg text-center tracking-[0.5em] rounded-2xl border border-gray-200 bg-gray-50 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
+              className="rp-input rp-input-otp"
             />
-
           </div>
 
           {/* NEW PASSWORD */}
-
-          <div className="mb-5">
-
-            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-              New Password
-            </label>
+          <div className="rp-field">
+            <label className="rp-label">New Password</label>
 
             <input
               type="password"
@@ -209,18 +183,13 @@ function ResetPassword() {
               }
               placeholder="Enter new password"
               disabled={loading}
-              className="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-200 bg-gray-50 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
+              className="rp-input"
             />
-
           </div>
 
           {/* CONFIRM PASSWORD */}
-
-          <div className="mb-6">
-
-            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-              Confirm Password
-            </label>
+          <div className="rp-field rp-field-last">
+            <label className="rp-label">Confirm Password</label>
 
             <input
               type="password"
@@ -232,17 +201,15 @@ function ResetPassword() {
               }
               placeholder="Confirm new password"
               disabled={loading}
-              className="w-full mt-2 px-5 py-4 rounded-2xl border border-gray-200 bg-gray-50 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
+              className="rp-input"
             />
-
           </div>
 
           {/* BUTTON */}
-
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-4 rounded-2xl font-semibold text-lg shadow-lg shadow-blue-500/25 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            className="rp-submit-btn"
           >
             {loading
               ? "Resetting Password..."
@@ -252,16 +219,236 @@ function ResetPassword() {
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="w-full mt-4 text-blue-600 font-semibold"
+            className="rp-back-btn"
           >
             Back to Login
           </button>
-
         </form>
-
       </div>
     </div>
   );
 }
 
 export default ResetPassword;
+
+// =====================================================
+// RAW CSS (no Tailwind) — matches provided design, responsive
+// =====================================================
+
+const RESET_PASSWORD_STYLES = `
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  .rp-page {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    padding: 12px 16px;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  .rp-arc {
+    position: absolute;
+    border-radius: 9999px;
+    border: 60px solid rgba(191, 219, 254, 0.35);
+    pointer-events: none;
+  }
+
+  .rp-arc-top-left {
+    width: 620px;
+    height: 620px;
+    top: -320px;
+    left: -320px;
+  }
+
+  .rp-arc-bottom-right {
+    width: 620px;
+    height: 620px;
+    bottom: -320px;
+    right: -320px;
+  }
+
+  .rp-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 448px;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .rp-header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .rp-logo {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 10px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+  }
+
+  .rp-brand {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .rp-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: #111827;
+  }
+
+  .rp-subtitle {
+    margin-top: 6px;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .rp-card {
+    background: #fff;
+    border: 1px solid #f3f4f6;
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.12);
+    padding: 16px 20px;
+  }
+
+  @media (min-width: 640px) {
+    .rp-card {
+      padding: 20px 28px;
+    }
+  }
+
+  .rp-alert {
+    margin-bottom: 12px;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13px;
+    border: 1px solid;
+  }
+
+  .rp-alert-success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+  }
+
+  .rp-alert-error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  .rp-field {
+    margin-bottom: 10px;
+  }
+
+  .rp-field-last {
+    margin-bottom: 14px;
+  }
+
+  .rp-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .rp-input {
+    width: 100%;
+    margin-top: 5px;
+    padding: 11px 16px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    outline: none;
+    font-size: 14px;
+    color: #111827;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .rp-input::placeholder {
+    color: #9ca3af;
+  }
+
+  .rp-input:focus {
+    background: #fff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+  }
+
+  .rp-input-disabled {
+    background: #f3f4f6;
+    color: #6b7280;
+    cursor: not-allowed;
+  }
+
+  .rp-input-otp {
+    text-align: center;
+    font-size: 16px;
+    letter-spacing: 0.4em;
+  }
+
+  .rp-submit-btn {
+    width: 100%;
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(90deg, #2563eb, #4f46e5);
+    box-shadow: 0 15px 30px rgba(59, 130, 246, 0.25);
+    transition: opacity 0.2s ease, filter 0.2s ease;
+  }
+
+  .rp-submit-btn:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  .rp-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .rp-back-btn {
+    width: 100%;
+    margin-top: 10px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #2563eb;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .rp-back-btn:hover {
+    text-decoration: underline;
+  }
+`;

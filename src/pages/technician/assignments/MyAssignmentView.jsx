@@ -264,7 +264,7 @@ export default function MyAssignmentView() {
     }
 
     return String(status)
-      .replace(/_/g, " ")
+      .replace(/\_/g, " ")
       .replace(/\b\w/g, (letter) =>
         letter.toUpperCase()
       );
@@ -812,16 +812,6 @@ export default function MyAssignmentView() {
     }
 
     await updateStatus("completed");
-  };
-
-  // =========================================================
-  // CANCEL
-  // =========================================================
-
-  const handleCancel = () => {
-    setError(
-      "Cancel is not available yet because the backend does not have a technician cancel API route."
-    );
   };
 
   // =========================================================
@@ -1523,33 +1513,6 @@ export default function MyAssignmentView() {
             {actionLoading && canComplete
               ? "Completing..."
               : "Complete"}
-          </button>
-
-          {/* CANCEL */}
-          <button
-            type="button"
-            onClick={handleCancel}
-            disabled={actionLoading}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              padding: "11px 17px",
-              border: "1px solid #fecaca",
-              borderRadius: "10px",
-              backgroundColor: "#ffffff",
-              color: "#dc2626",
-              fontSize: "13px",
-              fontWeight: 700,
-              cursor: actionLoading
-                ? "not-allowed"
-                : "pointer",
-              opacity: actionLoading ? 0.7 : 1,
-            }}
-          >
-            <FiX size={16} />
-            Cancel
           </button>
         </div>
 

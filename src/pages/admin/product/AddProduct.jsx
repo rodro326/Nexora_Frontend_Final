@@ -3,13 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Info, X, Plus, UploadCloud } from "lucide-react";
 import axios from "axios";
 
-/* -------------------------------------------------------------------------
-   NOTE ON STYLING
-   All spacing (margin / padding / gap) below is applied via inline `style`
-   objects instead of Tailwind spacing utilities (p-*, m-*, gap-*, space-y-*),
-   consistent with the existing Admin Dashboard design. Tailwind classes are
-   still used for colors and typography.
-------------------------------------------------------------------------- */
 
 const API_BASE = "http://127.0.0.1:8003";
 

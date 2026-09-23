@@ -7,7 +7,6 @@ import {
   FiMapPin,
   FiTool,
   FiShield,
-  FiEdit,
   FiLock,
   FiRefreshCw,
 } from "react-icons/fi";
@@ -89,15 +88,15 @@ export default function Profile() {
         response.data
       );
 
-      // Backend response:
+      // -------------------------------------------------
+      // Backend response
       //
       // {
       //   success: true,
       //   message: "...",
       //   data: {...}
       // }
-      //
-      // So use response.data.data
+      // -------------------------------------------------
 
       const profileData =
         response?.data?.data ||
@@ -119,6 +118,15 @@ export default function Profile() {
       localStorage.setItem(
         "technician_user",
         JSON.stringify(profileData)
+      );
+
+      // -------------------------------------------------
+      // Notify TechnicianDashboard/Navbar
+      // that technician profile data was updated
+      // -------------------------------------------------
+
+      window.dispatchEvent(
+        new Event("technician-profile-updated")
       );
     } catch (err) {
       console.error(
@@ -172,7 +180,8 @@ export default function Profile() {
               border: "4px solid #e2e8f0",
               borderTopColor: "#2563eb",
               borderRadius: "50%",
-              animation: "technicianProfileSpin 0.8s linear infinite",
+              animation:
+                "technicianProfileSpin 0.8s linear infinite",
               margin: "0 auto 14px",
             }}
           />
@@ -211,7 +220,7 @@ export default function Profile() {
   if (error && !technician) {
     return (
       <div>
-        {/* Page Header */}
+        {/* PAGE HEADER */}
 
         <div
           style={{
@@ -236,11 +245,12 @@ export default function Profile() {
               color: "#64748b",
             }}
           >
-            View and manage your technician profile information.
+            View and manage your technician profile
+            information.
           </p>
         </div>
 
-        {/* Error Card */}
+        {/* ERROR CARD */}
 
         <div
           style={{
@@ -310,7 +320,8 @@ export default function Profile() {
     technician?.phone || "Not available";
 
   const specialization =
-    technician?.specialization || "Not specified";
+    technician?.specialization ||
+    "Not specified";
 
   const address =
     technician?.address || "Not specified";
@@ -320,7 +331,10 @@ export default function Profile() {
 
   const technicianId =
     technician?.id
-      ? `TECH-${String(technician.id).padStart(3, "0")}`
+      ? `TECH-${String(technician.id).padStart(
+          3,
+          "0"
+        )}`
       : "Not available";
 
   const initial =
@@ -386,7 +400,8 @@ export default function Profile() {
             color: "#64748b",
           }}
         >
-          View and manage your technician profile information.
+          View and manage your technician profile
+          information.
         </p>
       </div>
 
@@ -395,6 +410,7 @@ export default function Profile() {
       ================================================== */}
 
       <div
+        className="technician-profile-grid"
         style={{
           display: "grid",
           gridTemplateColumns:
@@ -416,7 +432,7 @@ export default function Profile() {
             textAlign: "center",
           }}
         >
-          {/* Avatar */}
+          {/* AVATAR */}
 
           <div
             style={{
@@ -453,7 +469,7 @@ export default function Profile() {
             )}
           </div>
 
-          {/* Name */}
+          {/* NAME */}
 
           <h2
             style={{
@@ -466,7 +482,7 @@ export default function Profile() {
             {name}
           </h2>
 
-          {/* Role */}
+          {/* ROLE */}
 
           <p
             style={{
@@ -478,7 +494,7 @@ export default function Profile() {
             Service Technician
           </p>
 
-          {/* Status */}
+          {/* STATUS */}
 
           <div
             style={{
@@ -513,13 +529,14 @@ export default function Profile() {
             {status}
           </div>
 
-          {/* Technician ID */}
+          {/* TECHNICIAN ID */}
 
           <div
             style={{
               marginTop: "24px",
               paddingTop: "20px",
-              borderTop: "1px solid #e2e8f0",
+              borderTop:
+                "1px solid #e2e8f0",
             }}
           >
             <div
@@ -543,7 +560,7 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* Refresh Button */}
+          {/* REFRESH BUTTON */}
 
           <button
             type="button"
@@ -556,7 +573,8 @@ export default function Profile() {
               justifyContent: "center",
               gap: "8px",
               padding: "11px 15px",
-              border: "1px solid #dbe3ef",
+              border:
+                "1px solid #dbe3ef",
               borderRadius: "10px",
               backgroundColor: "#ffffff",
               color: "#334155",
@@ -582,7 +600,7 @@ export default function Profile() {
             padding: "26px",
           }}
         >
-          {/* Header */}
+          {/* HEADER */}
 
           <div
             style={{
@@ -681,66 +699,7 @@ export default function Profile() {
               ACCOUNT SECURITY
           ================================================== */}
 
-          <div
-            style={{
-              marginTop: "26px",
-              paddingTop: "24px",
-              borderTop: "1px solid #e2e8f0",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "20px",
-              flexWrap: "wrap",
-            }}
-          >
-            <div>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: "16px",
-                  fontWeight: 800,
-                  color: "#0f172a",
-                }}
-              >
-                Account Security
-              </h3>
-
-              <p
-                style={{
-                  margin: "6px 0 0",
-                  fontSize: "13px",
-                  color: "#64748b",
-                }}
-              >
-                Manage your account password.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "10px 15px",
-                border: "1px solid #dbe3ef",
-                borderRadius: "10px",
-                backgroundColor: "#ffffff",
-                color: "#334155",
-                fontSize: "13px",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-              onClick={() => {
-                console.log(
-                  "Change password clicked"
-                );
-              }}
-            >
-              <FiLock size={16} />
-              Change Password
-            </button>
-          </div>
+          
         </div>
       </div>
 

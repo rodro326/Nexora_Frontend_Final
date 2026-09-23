@@ -16,11 +16,6 @@ import api from "../../services/api";
 
 
 const CANCEL_ORDER_STYLES = `
-/* =========================================================
-   RAW CSS — reproduces every Tailwind utility class used
-   below. Embedded here so this is a single, self-contained
-   .jsx file (no separate .css file needed).
-========================================================= */
 
 /* ---------- reset-ish base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -226,9 +221,9 @@ export default function CancelOrder() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
 
-  // =====================================================
+
   // FETCH ORDER
-  // =====================================================
+
 
   useEffect(() => {
     const fetchOrder = async () => {

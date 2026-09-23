@@ -941,21 +941,28 @@ export default function Navbar() {
           background: #dc2626;
         }
 
-        .pw-login-link {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #374151;
-          text-decoration: none;
-          white-space: nowrap;
-          transition: color 0.2s ease;
-        }
+       .pw-login-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid #bfdbfe;
+  background: #ffffff;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
 
-        .pw-login-link:hover {
-          color: #2563eb;
-        }
+.pw-login-link:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
 
         .pw-register-btn {
           display: flex;

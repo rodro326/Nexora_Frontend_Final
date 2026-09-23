@@ -3,15 +3,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Info, X, Plus, UploadCloud } from "lucide-react";
 import axios from "axios";
 
-/* -------------------------------------------------------------------------
-   NOTE ON STYLING
-   All spacing (margin / padding / gap) below is applied via inline `style`
-   objects instead of Tailwind spacing utilities (p-*, m-*, gap-*, space-y-*).
-   This makes the layout render correctly regardless of whether the host
-   project's Tailwind config generates spacing utilities. Tailwind classes
-   are still used for colors, borders, radius, shadows and typography.
-------------------------------------------------------------------------- */
-
 const TABS = [
   { id: "basic", label: "Basic" },
   { id: "specifications", label: "Specifications" },

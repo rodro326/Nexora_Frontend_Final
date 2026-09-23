@@ -55,7 +55,7 @@ function InventoryList() {
       return "Out of Stock";
     }
 
-    if (quantity <= 5) {
+    if (quantity <= 10) {
       return "Low Stock";
     }
 
@@ -439,10 +439,10 @@ function InventoryList() {
                   <th style={styles.th}>
                     SL
                   </th>
-
-                  <th style={styles.th}>
-                    Product ID
+ <th style={styles.th}>
+                    Product ID 
                   </th>
+
 
                   <th style={styles.th}>
                     Image

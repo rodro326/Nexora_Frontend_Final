@@ -43,6 +43,10 @@ function ProductList() {
       );
 
       setProducts(response.data.data || []);
+
+// productData.sort((a, b) => a.id - b.id);
+
+// setProducts(productData);
     } catch (error) {
       console.error("Failed to fetch products:", error);
     } finally {

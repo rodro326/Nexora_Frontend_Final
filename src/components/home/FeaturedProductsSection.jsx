@@ -72,15 +72,6 @@ export default function FeaturedProducts() {
     ? "26px"
     : "28px";
 
-  // -----------------------------------------------------
-  // PRODUCT GRID
-  // -----------------------------------------------------
-  //
-  // Mobile       = 2 cards
-  // Small Tablet = 2 cards
-  // Tablet       = 3 cards
-  // Desktop      = 4 cards
-  //
 
   const gridColumns = isMobile
     ? "repeat(2, minmax(0, 1fr))"
@@ -118,16 +109,7 @@ export default function FeaturedProducts() {
 
         const products = res.data?.data || [];
 
-        // =================================================
-        // ONLY SHOW ADMIN-SELECTED FEATURED PRODUCTS
-        // =================================================
-        //
-        // is_featured = 1  -> Featured
-        // status = 1        -> Active product
-        //
-        // Backend যদি boolean হিসেবে পাঠায়, সেটাও
-        // Number() দিয়ে properly handle হবে।
-        //
+        
 
         const featuredProducts = products.filter(
           (product) =>

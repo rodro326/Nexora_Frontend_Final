@@ -9,15 +9,11 @@ import {
 import {
   FiHome,
   FiClipboard,
-  FiCalendar,
   FiTool,
   FiBell,
   FiUser,
   FiLogOut,
   FiZap,
-  FiClock,
-  FiCheckCircle,
-  FiPlay,
 } from "react-icons/fi";
 
 import MyAssignments from "./assignments/MyAssignments";
@@ -255,211 +251,6 @@ const getAssignmentStatus = (assignment) => {
   );
 };
 
-const getAssignmentDate = (assignment) => {
-  const directDateTime = getNestedValue(
-    assignment,
-    [
-      "scheduled_at",
-      "scheduledAt",
-      "scheduled_datetime",
-      "scheduledDateTime",
-      "service_datetime",
-      "serviceDateTime",
-      "appointment_datetime",
-      "appointmentDateTime",
-      "booking_datetime",
-      "bookingDateTime",
-      "date_time",
-      "dateTime",
-
-      "assignment.scheduled_at",
-      "assignment.scheduledAt",
-
-      "job.scheduled_at",
-      "job.scheduledAt",
-
-      "task.scheduled_at",
-      "task.scheduledAt",
-
-      "booking.scheduled_at",
-      "booking.scheduledAt",
-    ]
-  );
-
-  if (
-    directDateTime !== null &&
-    directDateTime !== undefined &&
-    directDateTime !== ""
-  ) {
-    return directDateTime;
-  }
-
-  const dateValue = getNestedValue(
-    assignment,
-    [
-      "scheduled_date",
-      "scheduledDate",
-      "service_date",
-      "serviceDate",
-      "appointment_date",
-      "appointmentDate",
-      "booking_date",
-      "bookingDate",
-      "date",
-    ]
-  );
-
-  const timeValue = getNestedValue(
-    assignment,
-    [
-      "scheduled_time",
-      "scheduledTime",
-      "service_time",
-      "serviceTime",
-      "appointment_time",
-      "appointmentTime",
-      "booking_time",
-      "bookingTime",
-      "time",
-    ]
-  );
-
-  if (dateValue) {
-    if (timeValue) {
-      return `${dateValue} ${timeValue}`;
-    }
-
-    return dateValue;
-  }
-
-  return findValueByKeyContains(
-    assignment,
-    [
-      "scheduled_at",
-      "scheduled_date",
-      "service_date",
-      "appointment_date",
-      "booking_date",
-      "datetime",
-    ],
-    8
-  );
-};
-
-const getValidDate = (dateValue) => {
-  if (
-    dateValue === null ||
-    dateValue === undefined ||
-    dateValue === ""
-  ) {
-    return null;
-  }
-
-  if (dateValue instanceof Date) {
-    return Number.isNaN(dateValue.getTime())
-      ? null
-      : dateValue;
-  }
-
-  const value = String(dateValue).trim();
-
-  if (!value) {
-    return null;
-  }
-
-  if (/^\d{10,13}$/.test(value)) {
-    const numericValue = Number(value);
-
-    const timestamp =
-      value.length === 10
-        ? numericValue * 1000
-        : numericValue;
-
-    const date = new Date(timestamp);
-
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
-  }
-
-  const parsed = new Date(value);
-
-  if (!Number.isNaN(parsed.getTime())) {
-    return parsed;
-  }
-
-  return null;
-};
-
-const getJobTitle = (job, index) => {
-  const title = getNestedValue(job, [
-    "title",
-    "job_title",
-    "jobTitle",
-    "task_title",
-    "taskTitle",
-    "service_name",
-    "serviceName",
-    "service_type",
-    "serviceType",
-
-    "assignment.title",
-    "assignment.job_title",
-    "assignment.jobTitle",
-
-    "job.title",
-    "job.job_title",
-    "job.jobTitle",
-
-    "task.title",
-    "task.task_title",
-    "task.taskTitle",
-
-    "order.service_name",
-    "order.serviceName",
-    "order.service_type",
-    "order.serviceType",
-
-    "booking.service_name",
-    "booking.serviceName",
-    "booking.service_type",
-    "booking.serviceType",
-  ]);
-
-  return (
-    title ||
-    `Service Job #${job.id || index + 1}`
-  );
-};
-
-const getCustomerName = (job) => {
-  const customerName = getNestedValue(job, [
-    "customer.name",
-    "customer.full_name",
-    "customer.fullName",
-
-    "customer_name",
-    "customerName",
-
-    "client.name",
-    "client.full_name",
-    "client.fullName",
-
-    "client_name",
-    "clientName",
-
-    "user.name",
-    "user.full_name",
-    "user.fullName",
-
-    "booking.customer.name",
-    "booking.customer.full_name",
-    "booking.customer.fullName",
-  ]);
-
-  return customerName || "Customer";
-};
-
 const isPendingStatus = (status) => {
   const normalized = normalizeStatus(status);
 
@@ -515,7 +306,8 @@ export default function TechnicianDashboard() {
   // TECHNICIAN
   // =====================================================
 
-  const technicianUser = getLoggedInTechnician();
+  const [technicianUser, setTechnicianUser] =
+    useState(() => getLoggedInTechnician());
 
   const technicianEmail =
     technicianUser?.email ||
@@ -530,6 +322,46 @@ export default function TechnicianDashboard() {
     technicianUser?.user?.name ||
     technicianUser?.technician?.name ||
     "Technician";
+
+  // =====================================================
+  // TECHNICIAN PROFILE PICTURE
+  // =====================================================
+
+  const technicianPicture =
+    technicianUser?.picture || "";
+
+  const technicianPictureUrl =
+    technicianPicture
+      ? technicianPicture.startsWith("http://") ||
+        technicianPicture.startsWith("https://")
+        ? technicianPicture
+        : `http://127.0.0.1:8003/storage/${technicianPicture}`
+      : null;
+
+  // =====================================================
+  // PROFILE UPDATE SYNC
+  // =====================================================
+
+  useEffect(() => {
+    const handleProfileUpdate = () => {
+      const updatedTechnician =
+        getLoggedInTechnician();
+
+      setTechnicianUser(updatedTechnician);
+    };
+
+    window.addEventListener(
+      "technician-profile-updated",
+      handleProfileUpdate
+    );
+
+    return () => {
+      window.removeEventListener(
+        "technician-profile-updated",
+        handleProfileUpdate
+      );
+    };
+  }, []);
 
   // =====================================================
   // LOGOUT
@@ -556,13 +388,6 @@ export default function TechnicianDashboard() {
     assignmentError,
     setAssignmentError,
   ] = useState("");
-
-  // =====================================================
-  // CURRENT TIME
-  // =====================================================
-
-  const [currentTime, setCurrentTime] =
-    useState(new Date());
 
   // =====================================================
   // ROUTES
@@ -717,25 +542,6 @@ export default function TechnicianDashboard() {
   }, [isDashboard]);
 
   // =====================================================
-  // CURRENT TIME
-  // =====================================================
-
-  useEffect(() => {
-    if (!isDashboard) {
-      return;
-    }
-
-    const timeInterval =
-      setInterval(() => {
-        setCurrentTime(new Date());
-      }, 60000);
-
-    return () => {
-      clearInterval(timeInterval);
-    };
-  }, [isDashboard]);
-
-  // =====================================================
   // STATS
   // =====================================================
 
@@ -771,66 +577,6 @@ export default function TechnicianDashboard() {
           )
       ).length;
     }, [assignments]);
-
-  // =====================================================
-  // NEXT 24 HOURS
-  // =====================================================
-
-  const next24HoursJobs =
-    useMemo(() => {
-      const now = currentTime;
-
-      const twentyFourHoursLater =
-        new Date(
-          now.getTime() +
-            24 * 60 * 60 * 1000
-        );
-
-      return assignments
-        .map(
-          (
-            assignment,
-            originalIndex
-          ) => {
-            const dateValue =
-              getAssignmentDate(
-                assignment
-              );
-
-            const validDate =
-              getValidDate(
-                dateValue
-              );
-
-            return {
-              assignment,
-              originalIndex,
-              dateValue,
-              validDate,
-            };
-          }
-        )
-        .filter((item) => {
-          if (!item.validDate) {
-            return false;
-          }
-
-          return (
-            item.validDate >= now &&
-            item.validDate <=
-              twentyFourHoursLater
-          );
-        })
-        .sort((a, b) => {
-          return (
-            a.validDate.getTime() -
-            b.validDate.getTime()
-          );
-        });
-    }, [
-      assignments,
-      currentTime,
-    ]);
 
   // =====================================================
   // LOGOUT
@@ -1019,415 +765,6 @@ export default function TechnicianDashboard() {
             {assignmentError}
           </div>
         )}
-
-        {/* NEXT 24 HOURS */}
-
-        <div
-          style={{
-            backgroundColor: "#ffffff",
-            border:
-              "1px solid #e2e8f0",
-            borderRadius: "18px",
-            padding: "28px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              marginBottom: "26px",
-              display: "flex",
-              alignItems:
-                "flex-start",
-              justifyContent:
-                "space-between",
-              gap: "20px",
-            }}
-          >
-            <div>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "21px",
-                  fontWeight: 800,
-                  color: "#0f172a",
-                }}
-              >
-                Next 24 Hours
-              </h2>
-
-              <p
-                style={{
-                  margin: "7px 0 0",
-                  fontSize: "14px",
-                  color: "#64748b",
-                }}
-              >
-                Your upcoming service jobs
-                scheduled within the next
-                24 hours.
-              </p>
-            </div>
-
-            {!loadingAssignments && (
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "7px",
-                  padding: "8px 12px",
-                  borderRadius: "999px",
-                  backgroundColor:
-                    "#eff6ff",
-                  color: "#2563eb",
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  whiteSpace:
-                    "nowrap",
-                }}
-              >
-                <FiClock size={14} />
-
-                {next24HoursJobs.length}{" "}
-                {next24HoursJobs.length ===
-                1
-                  ? "Job"
-                  : "Jobs"}
-              </div>
-            )}
-          </div>
-
-          {loadingAssignments ? (
-            <EmptyBox>
-              Loading upcoming jobs...
-            </EmptyBox>
-          ) : next24HoursJobs.length ===
-            0 ? (
-            <EmptyBox>
-              <div>
-                <div
-                  style={{
-                    width: "48px",
-                    height: "48px",
-                    borderRadius:
-                      "14px",
-                    backgroundColor:
-                      "#eff6ff",
-                    color: "#2563eb",
-                    display: "flex",
-                    alignItems:
-                      "center",
-                    justifyContent:
-                      "center",
-                    margin:
-                      "0 auto 14px",
-                  }}
-                >
-                  <FiCalendar
-                    size={22}
-                  />
-                </div>
-
-                <div
-                  style={{
-                    fontSize: "16px",
-                    fontWeight: 700,
-                    color: "#475569",
-                    marginBottom:
-                      "8px",
-                  }}
-                >
-                  No jobs scheduled in
-                  the next 24 hours
-                </div>
-
-                <div
-                  style={{
-                    fontSize: "14px",
-                    color: "#94a3b8",
-                  }}
-                >
-                  Upcoming service jobs
-                  will appear here
-                  automatically.
-                </div>
-              </div>
-            </EmptyBox>
-          ) : (
-            <div
-              style={{
-                display: "flex",
-                flexDirection:
-                  "column",
-                gap: "12px",
-              }}
-            >
-              {next24HoursJobs.map(
-                (
-                  item,
-                  index
-                ) => {
-                  const job =
-                    item.assignment;
-
-                  const status =
-                    normalizeStatus(
-                      getAssignmentStatus(
-                        job
-                      )
-                    );
-
-                  const jobTitle =
-                    getJobTitle(
-                      job,
-                      index
-                    );
-
-                  const customerName =
-                    getCustomerName(
-                      job
-                    );
-
-                  const validDate =
-                    getValidDate(
-                      item.dateValue
-                    );
-
-                  const formattedDate =
-                    validDate
-                      ? validDate.toLocaleString(
-                          [],
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                          }
-                        )
-                      : "";
-
-                  let StatusIcon =
-                    FiClock;
-
-                  let statusColor =
-                    "#f59e0b";
-
-                  let statusBackground =
-                    "#fffbeb";
-
-                  let statusText =
-                    "Pending";
-
-                  if (
-                    isInProgressStatus(
-                      status
-                    )
-                  ) {
-                    StatusIcon =
-                      FiPlay;
-                    statusColor =
-                      "#2563eb";
-                    statusBackground =
-                      "#eff6ff";
-                    statusText =
-                      "In Progress";
-                  }
-
-                  if (
-                    isCompletedStatus(
-                      status
-                    )
-                  ) {
-                    StatusIcon =
-                      FiCheckCircle;
-                    statusColor =
-                      "#16a34a";
-                    statusBackground =
-                      "#f0fdf4";
-                    statusText =
-                      "Completed";
-                  }
-
-                  return (
-                    <div
-                      key={
-                        job.id ||
-                        job.assignment_id ||
-                        job.assignmentId ||
-                        `next-job-${index}`
-                      }
-                      style={{
-                        display: "flex",
-                        alignItems:
-                          "center",
-                        justifyContent:
-                          "space-between",
-                        gap: "20px",
-                        padding: "18px",
-                        border:
-                          "1px solid #e2e8f0",
-                        borderRadius:
-                          "14px",
-                        backgroundColor:
-                          "#ffffff",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display:
-                            "flex",
-                          alignItems:
-                            "center",
-                          gap: "14px",
-                          minWidth: 0,
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: "42px",
-                            height: "42px",
-                            borderRadius:
-                              "12px",
-                            backgroundColor:
-                              "#eff6ff",
-                            color:
-                              "#2563eb",
-                            display:
-                              "flex",
-                            alignItems:
-                              "center",
-                            justifyContent:
-                              "center",
-                            flexShrink: 0,
-                          }}
-                        >
-                          <FiTool
-                            size={20}
-                          />
-                        </div>
-
-                        <div
-                          style={{
-                            minWidth: 0,
-                          }}
-                        >
-                          <div
-                            style={{
-                              fontSize:
-                                "15px",
-                              fontWeight:
-                                800,
-                              color:
-                                "#0f172a",
-                              overflow:
-                                "hidden",
-                              textOverflow:
-                                "ellipsis",
-                              whiteSpace:
-                                "nowrap",
-                            }}
-                          >
-                            {jobTitle}
-                          </div>
-
-                          <div
-                            style={{
-                              marginTop:
-                                "4px",
-                              fontSize:
-                                "13px",
-                              color:
-                                "#64748b",
-                            }}
-                          >
-                            {customerName}
-                          </div>
-
-                          {formattedDate && (
-                            <div
-                              style={{
-                                marginTop:
-                                  "5px",
-                                display:
-                                  "flex",
-                                alignItems:
-                                  "center",
-                                gap: "5px",
-                                fontSize:
-                                  "12px",
-                                color:
-                                  "#64748b",
-                              }}
-                            >
-                              <FiClock
-                                size={
-                                  12
-                                }
-                              />
-
-                              {
-                                formattedDate
-                              }
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div
-                        style={{
-                          display:
-                            "inline-flex",
-                          alignItems:
-                            "center",
-                          gap: "6px",
-                          flexShrink: 0,
-                          padding:
-                            "7px 10px",
-                          borderRadius:
-                            "999px",
-                          backgroundColor:
-                            statusBackground,
-                          color:
-                            statusColor,
-                          fontSize:
-                            "12px",
-                          fontWeight:
-                            700,
-                        }}
-                      >
-                        <StatusIcon
-                          size={14}
-                        />
-
-                        {statusText}
-                      </div>
-                    </div>
-                  );
-                }
-              )}
-            </div>
-          )}
-
-          {!loadingAssignments &&
-            next24HoursJobs.length >
-              0 && (
-              <div
-                style={{
-                  marginTop: "18px",
-                  paddingTop: "16px",
-                  borderTop:
-                    "1px solid #f1f5f9",
-                  fontSize: "12px",
-                  color: "#94a3b8",
-                  textAlign: "center",
-                }}
-              >
-                Showing scheduled jobs
-                from now through the
-                next 24 hours.
-              </div>
-            )}
-        </div>
       </>
     );
   };
@@ -1627,6 +964,8 @@ export default function TechnicianDashboard() {
               marginBottom: "14px",
             }}
           >
+            {/* SIDEBAR PROFILE IMAGE */}
+
             <div
               style={{
                 width: "38px",
@@ -1642,11 +981,28 @@ export default function TechnicianDashboard() {
                 fontSize: "15px",
                 fontWeight: 800,
                 flexShrink: 0,
+                overflow: "hidden",
               }}
             >
-              {technicianName
-                .charAt(0)
-                .toUpperCase()}
+              {technicianPictureUrl ? (
+                <img
+                  src={technicianPictureUrl}
+                  alt={technicianName}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                  }}
+                  onError={(e) => {
+                    e.currentTarget.style.display =
+                      "none";
+                  }}
+                />
+              ) : (
+                technicianName
+                  .charAt(0)
+                  .toUpperCase()
+              )}
             </div>
 
             <div
@@ -1839,6 +1195,8 @@ export default function TechnicianDashboard() {
                 padding: 0,
               }}
             >
+              {/* TOPBAR PROFILE IMAGE */}
+
               <div
                 style={{
                   width: "36px",
@@ -1853,11 +1211,29 @@ export default function TechnicianDashboard() {
                     "center",
                   fontSize: "14px",
                   fontWeight: 800,
+                  overflow: "hidden",
+                  flexShrink: 0,
                 }}
               >
-                {technicianName
-                  .charAt(0)
-                  .toUpperCase()}
+                {technicianPictureUrl ? (
+                  <img
+                    src={technicianPictureUrl}
+                    alt={technicianName}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display =
+                        "none";
+                    }}
+                  />
+                ) : (
+                  technicianName
+                    .charAt(0)
+                    .toUpperCase()
+                )}
               </div>
 
               <div
@@ -2101,7 +1477,7 @@ export default function TechnicianDashboard() {
               padding: 14px 8px !important;
             }
 
-            aside > div:last-child > div:first-child > div:last-child {
+            aside > div:last-child > div:last-child {
               display: none !important;
             }
 
@@ -2190,40 +1566,6 @@ function StatCard({
         }}
       >
         {value}
-      </div>
-    </div>
-  );
-}
-
-// =====================================================
-// EMPTY BOX
-// =====================================================
-
-function EmptyBox({ children }) {
-  return (
-    <div
-      style={{
-        minHeight: "184px",
-        border:
-          "1px dashed #cbd5e1",
-        borderRadius: "14px",
-        backgroundColor: "#f8fafc",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        padding: "30px",
-        boxSizing: "border-box",
-      }}
-    >
-      <div
-        style={{
-          fontSize: "14px",
-          fontWeight: 600,
-          color: "#64748b",
-        }}
-      >
-        {children}
       </div>
     </div>
   );

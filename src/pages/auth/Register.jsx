@@ -259,17 +259,23 @@ function Register() {
             </div>
 
             {/* Terms */}
-            <label className="rg-checkboxrow">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="rg-checkbox"
-              />
-              <span className="rg-checkboxlabel">
-                I agree to the <span className="rg-termslink">Terms &amp; Conditions</span>
-              </span>
-            </label>
+          <label className="rg-checkboxrow">
+  <input
+    type="checkbox"
+    checked={agreed}
+    onChange={(e) => setAgreed(e.target.checked)}
+    className="rg-checkbox"
+  />
+  <span className="rg-checkboxlabel">
+    I agree to the{" "}
+    <span
+      className="rg-termslink"
+      onClick={() => navigate("/terms-conditions")}
+    >
+      Terms &amp; Conditions
+    </span>
+  </span>
+</label>
 
             {/* Submit */}
             <button
