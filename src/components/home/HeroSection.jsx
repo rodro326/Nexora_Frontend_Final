@@ -1,227 +1,181 @@
+
+import { useState } from "react";
 import {
-  Sparkles,
-  Zap,
-  BatteryCharging,
-  Sun,
-  Home,
+  ArrowLeft,
   ArrowRight,
+  Sparkles,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const cards = [
+const slides = [
   {
-    label: "IPS Systems",
-    icon: Zap,
-    image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    from: "from-blue-600/70",
-    to: "to-blue-900/70",
+    title: "MacBook Pro M3 Max",
+    subtitle: "Unprecedented Power.",
+    description:
+      "Experience next-level performance with premium technology and powerful productivity.",
+    label: "EXCLUSIVE TECHNOLOGY",
+    button: "Explore Deal",
+    path: "/shop",
   },
   {
-    label: "Batteries",
-    icon: BatteryCharging,
+    title: "Premium Smartphones",
+    subtitle: "Upgrade Your World.",
+    description:
+      "Discover the latest smartphones with exceptional performance and innovative features.",
     image:
-      "https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?q=80&w=800&auto=format&fit=crop",
-    from: "from-emerald-600/70",
-    to: "to-emerald-900/70",
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=90&w=2000&auto=format&fit=crop",
+    label: "LATEST COLLECTION",
+    button: "Shop Smartphones",
+    path: "/shop",
   },
   {
-    label: "Solar Panels",
-    icon: Sun,
+    title: "Premium Headphones",
+    subtitle: "Feel Every Moment.",
+    description:
+      "Experience immersive sound with premium audio products from trusted vendors.",
     image:
-      "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=800&auto=format&fit=crop",
-    from: "from-amber-600/70",
-    to: "to-amber-900/70",
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=90&w=2000&auto=format&fit=crop",
+    label: "FEATURED COLLECTION",
+    button: "Explore Collection",
+    path: "/shop",
   },
-  {
-    label: "Home Solutions",
-    icon: Home,
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop",
-    from: "from-violet-600/70",
-    to: "to-violet-900/70",
-  },
-];
-
-const stats = [
-  { value: "10,000+", label: "Happy Customers" },
-  { value: "14+", label: "Years Experience" },
-  { value: "5,000+", label: "Installations" },
 ];
 
 export default function HeroSection() {
   const navigate = useNavigate();
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  const currentSlide = slides[activeSlide];
+
+  const nextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % slides.length);
+  };
+
+  const previousSlide = () => {
+    setActiveSlide(
+      (prev) => (prev - 1 + slides.length) % slides.length
+    );
+  };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 min-h-[88vh] place-content-center">
-      {/* Decorative radial gradients */}
-      <div className="pointer-events-none absolute -top-40 -left-40 h-[32rem] w-[32rem] rounded-full bg-blue-500/20 blur-3xl" />
+    <section
+      className="w-full bg-white"
+      style={{ padding: "12px" }}
+    >
+      <div className="mx-auto w-full max-w-[1900px]">
 
-      <div className="pointer-events-none absolute -bottom-40 -right-20 h-[32rem] w-[32rem] rounded-full bg-emerald-500/20 blur-3xl" />
+        {/* HERO SLIDER */}
+        <div className="group relative isolate min-h-[440px] overflow-hidden rounded-2xl bg-[#100525] shadow-sm sm:min-h-[500px] lg:min-h-[580px] xl:min-h-[675px]">
 
-      <div
-        className="relative mx-auto max-w-[1440px] py-20 lg:py-28"
-        style={{
-          paddingLeft: "64px",
-          paddingRight: "64px",
-        }}
-      >
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-          {/* =====================================================
-              LEFT COLUMN
-          ===================================================== */}
+          {/* BACKGROUND IMAGE */}
+          <img
+            key={currentSlide.image}
+            src={currentSlide.image}
+            alt={currentSlide.title}
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          />
 
-          <div>
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-blue-200">
-              <Sparkles className="h-4 w-4" />
+          {/* IMAGE OVERLAY */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#100525]/95 via-[#160638]/80 to-transparent" />
 
-              AI-Powered Energy Solutions
-            </span>
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#100525]/50 via-transparent to-transparent" />
 
-            <h1 className="mb-6 text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
-              Reliable IPS &{" "}
-              <span className="bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">
-                Solar Solutions
-              </span>{" "}
-              For Homes & Businesses
-            </h1>
-
-            <p
-              className="max-w-lg text-slate-300"
-              style={{
-                marginBottom: "40px",
-                fontSize: "18px",
-                lineHeight: 1.6,
-              }}
-            >
-              Bangladesh&apos;s most trusted provider of IPS, battery, and
-              solar systems. Official warranty, professional installation,
-              AI-powered recommendations.
-            </p>
-
-            {/* =====================================================
-                BUTTONS
-            ===================================================== */}
-
-            <div
-              className="flex flex-wrap items-center"
-              style={{
-                gap: "16px",
-                marginBottom: "40px",
-              }}
-            >
-              {/* SHOP NOW */}
-
-              <button
-                type="button"
-                onClick={() => navigate("/shop")}
-                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
-                style={{
-                  padding: "16px 32px",
-                  fontSize: "16px",
-                }}
-              >
-                Shop Now
-
-                <ArrowRight className="h-5 w-5" />
-              </button>
-
-              {/* AI RECOMMENDATION */}
-
-              <button
-                type="button"
-                onClick={() => navigate("/ai-recommendation")}
-                className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer"
-                style={{
-                  padding: "16px 32px",
-                  fontSize: "16px",
-                }}
-              >
-                <Sparkles className="h-5 w-5 text-amber-400" />
-
-                Try AI Recommendation
-              </button>
-            </div>
-
-            {/* =====================================================
-                STATS
-            ===================================================== */}
-
-            <div
-              className="grid grid-cols-3 border-t border-white/10"
-              style={{
-                gap: "24px",
-                paddingTop: "32px",
-              }}
-            >
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <p className="text-xl font-bold text-white sm:text-2xl lg:text-3xl">
-                    {stat.value}
-                  </p>
-
-                  <p className="text-xs text-slate-400 sm:text-sm">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* =====================================================
-              RIGHT COLUMN — ILLUSTRATION
-          ===================================================== */}
-
+          {/* CONTENT */}
           <div
-            className="mt-10 lg:mt-0"
+            className="relative z-10 flex min-h-[440px] items-center py-20 sm:min-h-[500px] lg:min-h-[580px] xl:min-h-[675px]"
             style={{
-              display: "flex",
-              justifyContent: "flex-end",
+              paddingLeft: "clamp(58px, 7.5vw, 140px)",
+              paddingRight: "clamp(58px, 7.5vw, 140px)",
             }}
           >
-            <div
-              className="grid grid-cols-2"
-              style={{
-                maxWidth: "384px",
-                width: "100%",
-                gap: "16px",
-                marginRight: "0px",
-              }}
-            >
-              {cards.map(
-                ({
-                  label,
-                  icon: Icon,
-                  image,
-                  from,
-                  to,
-                }) => (
-                  <div
-                    key={label}
-                    className="group relative aspect-square overflow-hidden rounded-2xl"
-                  >
-                    <img
-                      src={image}
-                      alt={label}
-                      className="h-full w-full object-cover"
-                    />
+            <div className="w-full max-w-[850px]">
 
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${from} ${to}`}
-                    />
+              {/* BADGE */}
+              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 backdrop-blur-md">
+                <Sparkles
+                  size={17}
+                  className="shrink-0 text-emerald-400"
+                />
 
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
-                      <Icon className="h-7 w-7" />
+                <span className="text-xs font-extrabold tracking-wider text-emerald-300 sm:text-sm">
+                  {currentSlide.label}
+                </span>
+              </div>
 
-                      <span className="text-sm font-semibold">
-                        {label}
-                      </span>
-                    </div>
-                  </div>
-                )
-              )}
+              {/* HEADING */}
+              <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl xl:text-[78px]">
+
+                {currentSlide.title}
+
+                <span className="mt-3 block text-emerald-400">
+                  {currentSlide.subtitle}
+                </span>
+              </h1>
+
+              {/* DESCRIPTION */}
+              <p className="mt-7 max-w-[620px] text-sm font-medium leading-7 text-slate-200 sm:text-base sm:leading-8 lg:text-lg">
+                {currentSlide.description}
+              </p>
+
+              {/* CTA BUTTON */}
+              <button
+                type="button"
+                onClick={() => navigate(currentSlide.path)}
+                className="mt-9 inline-flex items-center gap-4 rounded-xl bg-emerald-500 px-7 py-4 text-sm font-extrabold text-white shadow-[0_8px_30px_rgba(16,185,129,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-[0_12px_35px_rgba(16,185,129,0.4)] active:scale-95 sm:text-base"
+              >
+                {currentSlide.button}
+
+                <ArrowRight
+                  size={22}
+                  strokeWidth={2.5}
+                />
+              </button>
+
             </div>
           </div>
+
+          {/* PREVIOUS BUTTON */}
+          <button
+            type="button"
+            onClick={previousSlide}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-800 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-emerald-500 hover:text-white sm:left-5 sm:h-12 sm:w-12 lg:left-7 lg:h-14 lg:w-14"
+          >
+            <ArrowLeft size={22} />
+          </button>
+
+          {/* NEXT BUTTON */}
+          <button
+            type="button"
+            onClick={nextSlide}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-800 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-emerald-500 hover:text-white sm:right-5 sm:h-12 sm:w-12 lg:right-7 lg:h-14 lg:w-14"
+          >
+            <ArrowRight size={22} />
+          </button>
+
+          {/* PAGINATION */}
+          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-black/20 px-3 py-2 backdrop-blur-sm">
+
+            {slides.map((slide, index) => (
+              <button
+                key={slide.title}
+                type="button"
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Go to slide ${index + 1}`}
+                aria-current={
+                  activeSlide === index ? "true" : undefined
+                }
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  activeSlide === index
+                    ? "w-10 bg-emerald-400"
+                    : "w-2.5 bg-white/80 hover:bg-white"
+                }`}
+              />
+            ))}
+
+          </div>
+
         </div>
       </div>
     </section>

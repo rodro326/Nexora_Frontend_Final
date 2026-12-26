@@ -1,25 +1,19 @@
+
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, Info, X, Plus, UploadCloud } from "lucide-react";
+import {
+  ArrowLeft,
+  UploadCloud,
+  X,
+  Save,
+  Package,
+  Image as ImageIcon,
+  DollarSign,
+  Settings2,
+  Info,
+  CheckCircle2,
+} from "lucide-react";
 import axios from "axios";
-
-const TABS = [
-  { id: "basic", label: "Basic" },
-  { id: "specifications", label: "Specifications" },
-  { id: "media", label: "Media" },
-  { id: "pricing", label: "Pricing" },
-];
-
-const CATEGORY_OPTIONS = [
-  "IPS & UPS",
-  "Solar Panel",
-  "Battery",
-  "Inverter",
-  "Stabilizer",
-  "Accessories",
-];
-
-const BRAND_OPTIONS = ["Rahimafrooz", "Volvo", "Hamko", "Navana", "Global", "Rays"];
 
 const STATUS_OPTIONS = [
   { value: "active", label: "Active — Visible in shop" },
@@ -32,289 +26,289 @@ const VISIBILITY_OPTIONS = [
   { value: "private", label: "Private" },
 ];
 
-const LABEL_OPTIONS = ["New Arrival", "Best Seller", "Featured", "Flash Sale"];
+const LABEL_OPTIONS = [
+  "New Arrival",
+  "Best Seller",
+  "Featured",
+  "Flash Sale",
+];
 
-/* ---------------------------------------------------------------------- */
-/* Shared inline style tokens                                             */
-/* ---------------------------------------------------------------------- */
-const s = {
-  page: { display: "flex", flexDirection: "column", gap: "24px" },
+const styles = {
+  page: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "22px",
+    paddingBottom: "30px",
+    color: "#1e293b",
+  },
 
   header: {
     display: "flex",
-    flexDirection: "column",
-    gap: "16px",
-    paddingBottom: "24px",
-    borderBottom: "1px solid #e2e8f0",
-  },
-  headerRow: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
     flexWrap: "wrap",
-    gap: "16px",
+    gap: "15px",
   },
-  backLink: {
+
+  headerTitle: {
+    fontSize: "23px",
+    fontWeight: 700,
+    margin: 0,
+    color: "#172554",
+  },
+
+  subtitle: {
+    fontSize: "13px",
+    color: "#94a3b8",
+    margin: "6px 0 0",
+  },
+
+  backButton: {
     display: "inline-flex",
     alignItems: "center",
-    gap: "4px",
+    gap: "7px",
+    padding: "10px 15px",
+    background: "#fff",
+    border: "1px solid #e2e8f0",
+    borderRadius: "9px",
+    color: "#475569",
+    fontSize: "13px",
+    fontWeight: 600,
+    textDecoration: "none",
   },
 
-  grid: {
+  layout: {
     display: "grid",
     gridTemplateColumns: "1fr",
-    gap: "24px",
-  },
-  gridDesktop: {
-    gridTemplateColumns: "2fr 1fr",
+    gap: "20px",
+    alignItems: "start",
   },
 
-  leftCol: { display: "flex", flexDirection: "column", gap: "24px" },
-  rightCol: { display: "flex", flexDirection: "column", gap: "24px" },
+  main: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+    minWidth: 0,
+  },
+
+  sidebar: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+  },
 
   card: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    border: "1px solid #e2e8f0",
-    boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+    background: "#ffffff",
+    border: "1px solid #e8edf4",
+    borderRadius: "13px",
     overflow: "hidden",
-  },
-  sideCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    border: "1px solid #e2e8f0",
-    boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-    padding: "20px",
+    boxShadow: "0 2px 8px rgba(15,23,42,0.025)",
   },
 
-  tabBar: {
-    display: "flex",
-    gap: "4px",
-    borderBottom: "1px solid #e2e8f0",
-    padding: "0 8px",
-    overflowX: "auto",
-  },
-  tabButton: {
-    whiteSpace: "nowrap",
-    padding: "14px 20px",
-    fontSize: "14px",
-    fontWeight: 500,
-    cursor: "pointer",
-    background: "none",
-    border: "none",
-    borderBottom: "2px solid transparent",
-  },
-
-  tabContent: { padding: "24px" },
-  fieldStack: { display: "flex", flexDirection: "column", gap: "20px" },
-  fieldGridTwo: {
-    display: "grid",
-    gridTemplateColumns: "1fr",
-    gap: "16px",
-  },
-  fieldGridTwoDesktop: { gridTemplateColumns: "1fr 1fr" },
-
-  label: {
+  cardHeader: {
     display: "flex",
     alignItems: "center",
-    gap: "4px",
+    gap: "12px",
+    padding: "17px 20px",
+    borderBottom: "1px solid #f1f5f9",
+  },
+
+  iconBox: {
+    width: "37px",
+    height: "37px",
+    borderRadius: "9px",
+    background: "#eff6ff",
+    color: "#2563eb",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+
+  cardTitle: {
     fontSize: "14px",
-    fontWeight: 500,
-    color: "#334155",
-    marginBottom: "6px",
+    fontWeight: 650,
+    color: "#1e293b",
+    margin: 0,
+  },
+
+  cardDescription: {
+    fontSize: "11px",
+    color: "#94a3b8",
+    margin: "4px 0 0",
+  },
+
+  cardBody: {
+    padding: "21px",
+  },
+
+  gridTwo: {
+    display: "grid",
+    gridTemplateColumns: "1fr",
+    gap: "17px",
+  },
+
+  label: {
+    display: "block",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "#475569",
+    marginBottom: "8px",
   },
 
   input: {
     width: "100%",
     boxSizing: "border-box",
-    borderRadius: "10px",
-    border: "1px solid #e2e8f0",
-    padding: "10px 16px",
-    fontSize: "14px",
-    color: "#334155",
+    padding: "11px 13px",
+    border: "1px solid #dfe6ef",
+    borderRadius: "8px",
     outline: "none",
+    fontSize: "13px",
+    color: "#334155",
+    background: "#fff",
   },
+
   textarea: {
     width: "100%",
     boxSizing: "border-box",
-    borderRadius: "10px",
-    border: "1px solid #e2e8f0",
-    padding: "10px 16px",
-    fontSize: "14px",
-    color: "#334155",
+    padding: "12px 13px",
+    border: "1px solid #dfe6ef",
+    borderRadius: "8px",
     outline: "none",
-    resize: "none",
+    fontSize: "13px",
+    color: "#334155",
+    background: "#fff",
+    resize: "vertical",
+    fontFamily: "inherit",
   },
+
   select: {
     width: "100%",
     boxSizing: "border-box",
-    borderRadius: "10px",
-    border: "1px solid #e2e8f0",
-    padding: "10px 16px",
-    fontSize: "14px",
-    color: "#334155",
-    outline: "none",
-    backgroundColor: "#ffffff",
-    appearance: "none",
-    backgroundImage:
-      "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M6%208.825L1.175%204%202.238%202.938%206%206.7l3.763-3.763L10.825%204z%22%2F%3E%3C%2Fsvg%3E\")",
-    backgroundRepeat: "no-repeat",
-    backgroundPosition: "right 16px center",
-    backgroundSize: "12px",
-    paddingRight: "40px",
-  },
-
-  specRow: { display: "flex", alignItems: "center", gap: "12px" },
-  specStack: { display: "flex", flexDirection: "column", gap: "12px" },
-  iconButton: {
-    flexShrink: 0,
-    cursor: "pointer",
+    padding: "11px 13px",
+    border: "1px solid #dfe6ef",
     borderRadius: "8px",
-    padding: "10px",
-    border: "none",
-    background: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addSpecButton: {
-    marginTop: "20px",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "6px",
-    fontSize: "14px",
-    fontWeight: 500,
+    outline: "none",
+    fontSize: "13px",
+    color: "#334155",
+    background: "#fff",
     cursor: "pointer",
-    background: "none",
-    border: "none",
-    padding: 0,
   },
 
-  dropzone: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
+  uploadArea: {
+    padding: "32px 15px",
     textAlign: "center",
-    borderRadius: "16px",
-    border: "2px dashed #e2e8f0",
-    padding: "40px",
+    border: "2px dashed #cbdcf5",
+    borderRadius: "11px",
+    background: "#f8fbff",
     cursor: "pointer",
   },
-  dropzoneIconWrap: {
-    width: "56px",
-    height: "56px",
-    borderRadius: "16px",
-    backgroundColor: "#f1f5f9",
+
+  uploadIcon: {
+    width: "48px",
+    height: "48px",
+    margin: "0 auto 12px",
+    background: "#e8f1ff",
+    borderRadius: "12px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    color: "#2563eb",
   },
-  thumbGrid: {
-    marginTop: "24px",
+
+  imageGrid: {
     display: "flex",
     flexWrap: "wrap",
-    gap: "16px",
+    gap: "13px",
+    marginTop: "18px",
   },
-  thumb: {
+
+  imageBox: {
+    width: "90px",
+    height: "90px",
     position: "relative",
-    width: "80px",
-    height: "80px",
-    borderRadius: "10px",
+    borderRadius: "9px",
     border: "1px solid #e2e8f0",
     overflow: "hidden",
   },
+
   mainBadge: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    backgroundColor: "#2563eb",
-    color: "#ffffff",
+    left: "5px",
+    top: "5px",
     fontSize: "9px",
+    padding: "3px 6px",
+    borderRadius: "4px",
+    background: "#2563eb",
+    color: "#fff",
     fontWeight: 600,
-    textTransform: "uppercase",
-    letterSpacing: "0.03em",
-    padding: "2px 6px",
   },
-  removeImgBtn: {
+
+  removeButton: {
     position: "absolute",
-    top: "-6px",
-    right: "-6px",
-    width: "20px",
-    height: "20px",
-    borderRadius: "9999px",
-    backgroundColor: "#ef4444",
-    color: "#ffffff",
+    top: "5px",
+    right: "5px",
     border: "none",
+    borderRadius: "50%",
+    width: "21px",
+    height: "21px",
+    background: "#ef4444",
+    color: "#fff",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
   },
 
-  sideTitle: {
-    fontSize: "14px",
-    fontWeight: 600,
-    color: "#1e293b",
-    marginBottom: "16px",
+  sidebarBody: {
+    padding: "19px",
   },
-  sideFieldStack: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "14px",
-    marginBottom: "20px",
-  },
-  sideButtonStack: { display: "flex", flexDirection: "column", gap: "10px" },
+
   primaryButton: {
     width: "100%",
-    cursor: "pointer",
-    borderRadius: "10px",
+    padding: "12px",
+    background: "#2563eb",
+    color: "#fff",
     border: "none",
-    padding: "10px 0",
-    fontSize: "14px",
+    borderRadius: "9px",
+    fontSize: "13px",
     fontWeight: 600,
-    color: "#ffffff",
-    backgroundColor: "#2563eb",
-  },
-  secondaryButton: {
-    width: "100%",
     cursor: "pointer",
-    borderRadius: "10px",
-    border: "1px solid #e2e8f0",
-    padding: "10px 0",
-    fontSize: "14px",
-    fontWeight: 500,
-    color: "#334155",
-    backgroundColor: "#ffffff",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: "8px",
   },
 
-  checkboxStack: { display: "flex", flexDirection: "column", gap: "14px" },
+  secondaryButton: {
+    width: "100%",
+    padding: "11px",
+    background: "#fff",
+    color: "#475569",
+    border: "1px solid #dfe6ef",
+    borderRadius: "9px",
+    fontSize: "13px",
+    fontWeight: 600,
+    cursor: "pointer",
+  },
+
   checkboxRow: {
     display: "flex",
     alignItems: "center",
     gap: "10px",
-    fontSize: "14px",
+    fontSize: "13px",
     color: "#475569",
     cursor: "pointer",
   },
-  checkbox: { width: "16px", height: "16px", cursor: "pointer" },
 };
 
-/* ---------------------------------------------------------------------- */
-/* Reusable field label                                                   */
-/* ---------------------------------------------------------------------- */
-function FormField({ label, required, info, children }) {
+function Field({ label, required, children }) {
   return (
     <div>
-      <label style={s.label}>
+      <label style={styles.label}>
         {label}
-        {required && <span style={{ color: "#ef4444" }}>*</span>}
-        {info && (
-          <span title={info}>
-            <Info size={13} color="#cbd5e1" />
-          </span>
+        {required && (
+          <span style={{ color: "#ef4444" }}> *</span>
         )}
       </label>
       {children}
@@ -322,109 +316,33 @@ function FormField({ label, required, info, children }) {
   );
 }
 
-/* ---------------------------------------------------------------------- */
-/* Main page component                                                    */
-/* ---------------------------------------------------------------------- */
-export default function EditProduct() {
-  const { id } = useParams();
- useEffect(() => {
-  const fetchProduct = async () => {
-    try {
-      const res = await axios.get(
-        `http://127.0.0.1:8003/api/products/${id}`
-      );
-
-      const data = res.data.data;
-      console.log(data.image);
-      if (data.image) {
-  setImages([
-    {
-      id: data.id,
-    url: `http://127.0.0.1:8003/uploads/products/${data.image}`,
-      name: data.name,
-      file: null,
-    },
-  ]);
+function SectionHeader({ icon: Icon, title, description }) {
+  return (
+    <div style={styles.cardHeader}>
+      <div style={styles.iconBox}>
+        <Icon size={18} />
+      </div>
+      <div>
+        <h3 style={styles.cardTitle}>{title}</h3>
+        <p style={styles.cardDescription}>{description}</p>
+      </div>
+    </div>
+  );
 }
 
-      // Basic Info
-      setBasicInfo({
-        name: data.name || "",
-        category: data.category_id || "",
-        brand: data.brand_id || "",
-        shortDescription: data.short_description || "",
-        fullDescription: data.description || "",
-        sku: data.sku || "",
-        warranty: data.warranty || "",
-      });
-
-      // Pricing
-      setPricing({
-        regularPrice: data.price || "",
-        discountPrice: data.discount_price || "",
-        costPrice: data.cost_price || "",
-        stockQuantity: data.stock || "",
-        lowStockAlert: data.low_stock_alert || "",
-        installationCost: data.installation_cost || "",
-      });
-
-      // Publish Settings
-      setPublishSettings({
-        status: data.status == 1 ? "active" : "draft",
-        visibility: "public",
-      });
-
-      // Labels
-      setLabels({
-        "New Arrival": false,
-        "Best Seller": false,
-        "Featured": data.is_featured == 1,
-        "Flash Sale": false,
-      });
-
-    } catch (error) {
-      console.error("Failed to load product:", error);
-    }
-  };
-
-  if (id) {
-    fetchProduct();
-  }
-}, [id]);
+export default function EditProduct() {
+  const { id } = useParams();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState("basic");
-  const [categories, setCategories] = useState([]);
-const [brands, setBrands] = useState([]);
-
   const [isDesktop, setIsDesktop] = useState(
-    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+    typeof window !== "undefined"
+      ? window.innerWidth >= 1024
+      : true
   );
 
-  React.useEffect(() => {
-    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-
-  }, []);
-  React.useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const [categoryRes, brandRes] = await Promise.all([
-        axios.get("http://127.0.0.1:8003/api/categories"),
-        axios.get("http://127.0.0.1:8003/api/brands"),
-      ]);
-
-      setCategories(categoryRes.data.data);
-      setBrands(brandRes.data.data);
-    } catch (error) {
-      console.error("Failed to load categories and brands:", error);
-    }
-  };
-
-  fetchData();
-}, []);
+  const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
 
   const [basicInfo, setBasicInfo] = useState({
     name: "",
@@ -432,15 +350,9 @@ const [brands, setBrands] = useState([]);
     brand: "",
     shortDescription: "",
     fullDescription: "",
-    sku: "",
+    SKU: "",
     warranty: "",
   });
-
-  const [specifications, setSpecifications] = useState([
-    { id: crypto.randomUUID(), key: "", value: "" },
-  ]);
-
-  const [images, setImages] = useState([]);
 
   const [pricing, setPricing] = useState({
     regularPrice: "",
@@ -451,35 +363,120 @@ const [brands, setBrands] = useState([]);
     installationCost: "",
   });
 
+  const [images, setImages] = useState([]);
+
   const [publishSettings, setPublishSettings] = useState({
     status: "active",
     visibility: "public",
   });
 
   const [labels, setLabels] = useState(
-    LABEL_OPTIONS.reduce((acc, label) => ({ ...acc, [label]: false }), {})
+    LABEL_OPTIONS.reduce(
+      (acc, label) => ({ ...acc, [label]: false }),
+      {}
+    )
   );
 
-  /* ---------------------------- handlers ---------------------------- */
-  const updateBasicInfo = (field, value) =>
-    setBasicInfo((prev) => ({ ...prev, [field]: value }));
+  // Responsive layout
+  useEffect(() => {
+    const onResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
 
-  const updatePricing = (field, value) =>
-    setPricing((prev) => ({ ...prev, [field]: value }));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
-  const addSpecificationRow = () =>
-    setSpecifications((prev) => [
+  // Fetch product
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const res = await axios.get(
+          `http://127.0.0.1:8003/api/products/${id}`
+        );
+
+        const data = res.data.data;
+
+        if (data.image) {
+          setImages([
+            {
+              id: data.id,
+              url: `http://127.0.0.1:8003/uploads/products/${data.image}`,
+              name: data.name,
+              file: null,
+            },
+          ]);
+        }
+
+        setBasicInfo({
+          name: data.name || "",
+          category: data.category_id || "",
+          brand: data.brand_id || "",
+          shortDescription: data.short_description || "",
+          fullDescription: data.description || "",
+          SKU: data.SKU || "",
+          warranty: data.warranty || "",
+        });
+        setPricing({
+          regularPrice: data.price || "",
+          discountPrice: data.discount_price || "",
+          costPrice: data.cost_price || "",
+          stockQuantity: data.stock || "",
+          lowStockAlert: data.low_stock_alert || "",
+          installationCost: data.installation_cost || "",
+        });
+
+        setPublishSettings({
+          status: data.status == 1 ? "active" : "draft",
+          visibility: "public",
+        });
+
+        setLabels({
+          "New Arrival": false,
+          "Best Seller": false,
+          Featured: data.is_featured == 1,
+          "Flash Sale": false,
+        });
+      } catch (error) {
+        console.error("Failed to load product:", error);
+      }
+    };
+
+    if (id) fetchProduct();
+  }, [id]);
+
+  // Fetch categories and brands
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [categoryRes, brandRes] = await Promise.all([
+          axios.get("http://127.0.0.1:8003/api/categories"),
+          axios.get("http://127.0.0.1:8003/api/brands"),
+        ]);
+
+        setCategories(categoryRes.data.data);
+        setBrands(brandRes.data.data);
+      } catch (error) {
+        console.error("Failed to load categories and brands:", error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const updateBasicInfo = (field, value) => {
+    setBasicInfo((prev) => ({
       ...prev,
-      { id: crypto.randomUUID(), key: "", value: "" },
-    ]);
+      [field]: value,
+    }));
+  };
 
-  const removeSpecificationRow = (id) =>
-    setSpecifications((prev) => prev.filter((row) => row.id !== id));
-
-  const updateSpecificationRow = (id, field, value) =>
-    setSpecifications((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
-    );
+  const updatePricing = (field, value) => {
+    setPricing((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
 
   const handleFilesSelected = (fileList) => {
     const newImages = Array.from(fileList).map((file) => ({
@@ -488,513 +485,624 @@ const [brands, setBrands] = useState([]);
       url: URL.createObjectURL(file),
       name: file.name,
     }));
+
     setImages((prev) => [...prev, ...newImages]);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
+
     if (e.dataTransfer.files?.length) {
       handleFilesSelected(e.dataTransfer.files);
     }
   };
 
-  const removeImage = (id) =>
-    setImages((prev) => prev.filter((img) => img.id !== id));
-
-  const toggleLabel = (label) =>
-    setLabels((prev) => ({ ...prev, [label]: !prev[label] }));
-
-  const buildPayload = (status) => ({
-    ...basicInfo,
-    specifications: specifications
-      .filter((row) => row.key.trim() && row.value.trim())
-      .map(({ key, value }) => ({ key, value })),
-    images: images.map((img) => img.file),
-    pricing,
-    publish: { ...publishSettings, status },
-    labels: Object.keys(labels).filter((label) => labels[label]),
-  });
-
-const handleUpdate = async () => {
-  console.log(id);
-
-  try {
-    const formData = new FormData();
-
-    formData.append("_method", "PUT");
-
-    formData.append("category_id", basicInfo.category);
-    formData.append("brand_id", basicInfo.brand);
-    formData.append("name", basicInfo.name);
-    formData.append("sku", basicInfo.sku);
-    formData.append("price", pricing.regularPrice);
-    formData.append("discount_price", pricing.discountPrice);
-    formData.append("stock", pricing.stockQuantity);
-    formData.append("short_description", basicInfo.shortDescription);
-    formData.append("description", basicInfo.fullDescription);
-    formData.append("warranty", basicInfo.warranty);
-
-    formData.append(
-      "specification",
-      JSON.stringify(
-        specifications.filter(
-          (item) => item.key.trim() && item.value.trim()
-        )
-      )
+  const removeImage = (imageId) => {
+    setImages((prev) =>
+      prev.filter((img) => img.id !== imageId)
     );
+  };
 
-    formData.append(
-      "status",
-      publishSettings.status === "active" ? 1 : 0
-    );
+  const toggleLabel = (label) => {
+    setLabels((prev) => ({
+      ...prev,
+      [label]: !prev[label],
+    }));
+  };
 
-    formData.append(
-      "is_featured",
-      labels["Featured"] ? 1 : 0
-    );
+  // Update product - specifications are not sent
+  const handleUpdate = async () => {
+    try {
+      const formData = new FormData();
 
-    if (images.length > 0 && images[0].file) {
-      formData.append("image", images[0].file);
-    }
+      formData.append("_method", "PUT");
+      formData.append("category_id", basicInfo.category);
+      formData.append("brand_id", basicInfo.brand);
+      formData.append("name", basicInfo.name);
+      formData.append("SKU", basicInfo.SKU);
+      formData.append("price", pricing.regularPrice);
+      formData.append("discount_price", pricing.discountPrice);
+      formData.append("stock", pricing.stockQuantity);
 
-    const response = await axios.post(
-      `http://127.0.0.1:8003/api/products/${id}`,
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      formData.append(
+        "short_description",
+        basicInfo.shortDescription
+      );
+
+      formData.append(
+        "description",
+        basicInfo.fullDescription
+      );
+
+      formData.append("warranty", basicInfo.warranty);
+
+      formData.append(
+        "status",
+        publishSettings.status === "active" ? 1 : 0
+      );
+
+      formData.append(
+        "is_featured",
+        labels["Featured"] ? 1 : 0
+      );
+
+      if (images.length > 0 && images[0].file) {
+        formData.append("image", images[0].file);
       }
-    );
 
-    console.log(response.data);
+      const response = await axios.post(
+        `http://127.0.0.1:8003/api/products/${id}`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
 
-    alert("Product updated successfully!");
+      console.log(response.data);
 
-    navigate("/admin/products");
+      alert("Product updated successfully!");
 
-  } catch (error) {
-    console.error(error.response?.data || error);
-    console.log(error.response?.data?.errors);
-    alert("Failed to update product.");
-  }
-};
+      navigate("/admin/products");
+    } catch (error) {
+      console.error(error.response?.data || error);
+      console.log(error.response?.data?.errors);
+      alert("Failed to update product.");
+    }
+  };
 
   const handleSaveDraft = () => {
-    const payload = buildPayload("draft");
+    const payload = {
+      ...basicInfo,
+      pricing,
+      publish: {
+        ...publishSettings,
+        status: "draft",
+      },
+      labels: Object.keys(labels).filter(
+        (label) => labels[label]
+      ),
+    };
+
     console.log("Save product as draft:", payload);
     navigate("/admin/products");
   };
 
-  const twoColGrid = {
-    ...s.fieldGridTwo,
-    ...(isDesktop ? {} : {}),
-  };
-
-  /* ------------------------------ render ----------------------------- */
   return (
-    <div style={s.page}>
+    <div style={styles.page}>
+
       {/* Header */}
-      <div style={s.header}>
-        <div style={s.headerRow}>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800" style={{ margin: 0 }}>
-        Edit Product
-            </h1>
-            <p
-              className="text-sm text-slate-500"
-              style={{ margin: 0, marginTop: "6px" }}
-            >
-              Fill in the details to list a new product
-            </p>
-          </div>
-          <Link
-            to="/admin/products"
-            className="text-sm font-medium text-slate-600 hover:text-slate-800"
-            style={s.backLink}
-          >
-            <ChevronLeft size={16} />
-            Back to Products
-          </Link>
+      <div style={styles.header}>
+        <div>
+          <h1 style={styles.headerTitle}>Edit Product</h1>
+          <p style={styles.subtitle}>
+            Manage and update your product information
+          </p>
         </div>
+
+        <Link
+          to="/admin/products"
+          style={styles.backButton}
+        >
+          <ArrowLeft size={15} />
+          Back to Products
+        </Link>
       </div>
 
-      {/* Main layout */}
-      <div style={{ ...s.grid, ...(isDesktop ? s.gridDesktop : {}) }}>
-        {/* LEFT — product form */}
-        <div style={s.leftCol}>
-          <div style={s.card}>
-            {/* Tab bar */}
-            <div style={s.tabBar}>
-              {TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
+      {/* Main Layout */}
+      <div
+        style={{
+          ...styles.layout,
+          ...(isDesktop
+            ? { gridTemplateColumns: "minmax(0, 1fr) 290px" }
+            : {}),
+        }}
+      >
+
+        {/* Main Content */}
+        <div style={styles.main}>
+
+          {/* Basic Information */}
+          <div style={styles.card}>
+            <SectionHeader
+              icon={Package}
+              title="Basic Information"
+              description="Product name, category and details"
+            />
+
+            <div style={styles.cardBody}>
+              <div style={styles.gridTwo}>
+                <Field label="Product Name" required>
+                  <input
+                    type="text"
+                    placeholder="Enter product name"
+                    value={basicInfo.name}
+                    onChange={(e) =>
+                      updateBasicInfo("name", e.target.value)
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+
+                <div
                   style={{
-                    ...s.tabButton,
-                    color: activeTab === tab.id ? "#2563eb" : "#64748b",
-                    borderBottomColor:
-                      activeTab === tab.id ? "#2563eb" : "transparent",
-                    backgroundColor:
-                      activeTab === tab.id ? "rgba(239,246,255,0.6)" : "transparent",
+                    ...styles.gridTwo,
+                    ...(isDesktop
+                      ? { gridTemplateColumns: "1fr 1fr" }
+                      : {}),
                   }}
                 >
-                  {tab.label}
-                </button>
-              ))}
+                  <Field label="Category" required>
+                    <select
+                      value={basicInfo.category}
+                      onChange={(e) =>
+                        updateBasicInfo("category", e.target.value)
+                      }
+                      style={styles.select}
+                    >
+                      <option value="">Select category</option>
+
+                      {categories.map((category) => (
+                        <option
+                          key={category.id}
+                          value={category.id}
+                        >
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  <Field label="Brand" required>
+                    <select
+                      value={basicInfo.brand}
+                      onChange={(e) =>
+                        updateBasicInfo("brand", e.target.value)
+                      }
+                      style={styles.select}
+                    >
+                      <option value="">Select brand</option>
+
+                      {brands.map((brand) => (
+                        <option
+                          key={brand.id}
+                          value={brand.id}
+                        >
+                          {brand.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+
+                <Field label="Description">
+                  <textarea
+                    rows={5}
+                    placeholder="Enter product description..."
+                    value={basicInfo.fullDescription}
+                    onChange={(e) =>
+                      updateBasicInfo(
+                        "fullDescription",
+                        e.target.value
+                      )
+                    }
+                    style={styles.textarea}
+                  />
+                </Field>
+
+                <div
+                  style={{
+                    ...styles.gridTwo,
+                    ...(isDesktop
+                      ? { gridTemplateColumns: "1fr 1fr" }
+                      : {}),
+                  }}
+                >
+                  <Field label="SKU / Model Number">
+                    <input
+                      type="text"
+                      placeholder="Enter SKU"
+                      value={basicInfo.SKU}
+                      onChange={(e) =>
+                        updateBasicInfo("SKU", e.target.value)
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+
+                  <Field label="Warranty">
+                    <input
+                      type="text"
+                      placeholder="e.g. 2 Years"
+                      value={basicInfo.warranty}
+                      onChange={(e) =>
+                        updateBasicInfo("warranty", e.target.value)
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+                </div>
+              </div>
             </div>
+          </div>
 
-            {/* Tab content */}
-            <div style={s.tabContent}>
-              {/* ---------------- Basic tab ---------------- */}
-              {activeTab === "basic" && (
-                <div style={s.fieldStack}>
-                  <FormField label="Product Name" required>
-                    <input
-                      type="text"
-                      placeholder="e.g. Rahimafrooz IPS 800VA Smart Series"
-                      value={basicInfo.name}
-                      onChange={(e) => updateBasicInfo("name", e.target.value)}
-                      style={s.input}
-                    />
-                  </FormField>
+          {/* Product Media */}
+          <div style={styles.card}>
+            <SectionHeader
+              icon={ImageIcon}
+              title="Product Media"
+              description="Upload and manage product images"
+            />
 
-                  <div style={{ ...s.fieldGridTwo, ...(isDesktop ? s.fieldGridTwoDesktop : {}) }}>
-                    <FormField label="Category" required>
-                      <select
-                        value={basicInfo.category}
-                        onChange={(e) => updateBasicInfo("category", e.target.value)}
-                        style={s.select}
-                      >
-                        <option value="">Select category</option>
-                       {categories.map((category) => (
-  <option key={category.id} value={category.id}>
-    {category.name}
-  </option>
-))}
-                      </select>
-                    </FormField>
-
-                    <FormField label="Brand" required>
-                      <select
-                        value={basicInfo.brand}
-                        onChange={(e) => updateBasicInfo("brand", e.target.value)}
-                        style={s.select}
-                      >
-                        <option value="">Select brand</option>
-                       {brands.map((brand) => (
-  <option key={brand.id} value={brand.id}>
-    {brand.name}
-  </option>
-))}
-                      </select>
-                    </FormField>
-                  </div>
-
-                  <FormField label="Short Description">
-                    <input
-                      type="text"
-                      placeholder="Brief product summary (shown in cards)"
-                      value={basicInfo.shortDescription}
-                      onChange={(e) =>
-                        updateBasicInfo("shortDescription", e.target.value)
-                      }
-                      style={s.input}
-                    />
-                  </FormField>
-
-                  <FormField label="Full Description">
-                    <textarea
-                      rows={5}
-                      placeholder="Detailed product description, features, and benefits..."
-                      value={basicInfo.fullDescription}
-                      onChange={(e) =>
-                        updateBasicInfo("fullDescription", e.target.value)
-                      }
-                      style={s.textarea}
-                    />
-                  </FormField>
-
-                  <div style={{ ...s.fieldGridTwo, ...(isDesktop ? s.fieldGridTwoDesktop : {}) }}>
-                    <FormField label="SKU / Model Number">
-                      <input
-                        type="text"
-                        placeholder="e.g. RF-IPS-800VA"
-                        value={basicInfo.sku}
-                        onChange={(e) => updateBasicInfo("sku", e.target.value)}
-                        style={s.input}
-                      />
-                    </FormField>
-                    <FormField label="Warranty">
-                      <input
-                        type="text"
-                        placeholder="e.g. 2 Years"
-                        value={basicInfo.warranty}
-                        onChange={(e) => updateBasicInfo("warranty", e.target.value)}
-                        style={s.input}
-                      />
-                    </FormField>
-                  </div>
+            <div style={styles.cardBody}>
+              <div
+                style={styles.uploadArea}
+                onClick={() => fileInputRef.current?.click()}
+                onDrop={handleDrop}
+                onDragOver={(e) => e.preventDefault()}
+              >
+                <div style={styles.uploadIcon}>
+                  <UploadCloud size={24} />
                 </div>
-              )}
 
-              {/* ---------------- Specifications tab ---------------- */}
-              {activeTab === "specifications" && (
-                <div>
-                  {specifications.length === 0 ? (
-                    <p
-                      className="text-sm text-slate-400"
-                      style={{ textAlign: "center", padding: "24px 0" }}
-                    >
-                      No specifications added yet.
-                    </p>
-                  ) : (
-                    <div style={s.specStack}>
-                      {specifications.map((row) => (
-                        <div key={row.id} style={s.specRow}>
-                          <input
-                            type="text"
-                            placeholder="Key (e.g. Capacity)"
-                            value={row.key}
-                            onChange={(e) =>
-                              updateSpecificationRow(row.id, "key", e.target.value)
-                            }
-                            style={{ ...s.input, flex: 1 }}
-                          />
-                          <input
-                            type="text"
-                            placeholder="Value (e.g. 800VA)"
-                            value={row.value}
-                            onChange={(e) =>
-                              updateSpecificationRow(row.id, "value", e.target.value)
-                            }
-                            style={{ ...s.input, flex: 1 }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeSpecificationRow(row.id)}
-                            aria-label="Remove specification"
-                            style={{ ...s.iconButton, color: "#94a3b8" }}
-                          >
-                            <X size={15} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                <p
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    margin: "0 0 6px",
+                    color: "#334155",
+                  }}
+                >
+                  Click to upload or drag and drop
+                </p>
 
-                  <button
-                    type="button"
-                    onClick={addSpecificationRow}
-                    style={{ ...s.addSpecButton, color: "#2563eb" }}
+                <p
+                  style={{
+                    fontSize: "12px",
+                    color: "#94a3b8",
+                    margin: 0,
+                  }}
+                >
+                  PNG, JPG or WEBP, up to 5MB each
+                </p>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={(e) =>
+                    handleFilesSelected(e.target.files)
+                  }
+                  style={{ display: "none" }}
+                />
+              </div>
+
+              {images.length > 0 && (
+                <>
+                  <p
+                    style={{
+                      fontSize: "12px",
+                      color: "#64748b",
+                      fontWeight: 600,
+                      margin: "20px 0 0",
+                    }}
                   >
-                    <Plus size={15} />
-                    Add Specification
-                  </button>
-                </div>
-              )}
+                    Uploaded Images
+                  </p>
 
-              {/* ---------------- Media tab ---------------- */}
-              {activeTab === "media" && (
-                <div>
-                  <div
-                    onDrop={handleDrop}
-                    onDragOver={(e) => e.preventDefault()}
-                    onClick={() => fileInputRef.current?.click()}
-                    style={s.dropzone}
-                  >
-                    <div style={s.dropzoneIconWrap}>
-                      <UploadCloud size={24} color="#64748b" />
-                    </div>
-                    <p
-                      className="text-sm font-semibold text-slate-700"
-                      style={{ margin: 0, marginTop: "12px" }}
-                    >
-                      Click to upload or drag and drop
-                    </p>
-                    <p
-                      className="text-xs text-slate-400"
-                      style={{ margin: 0, marginTop: "4px" }}
-                    >
-                      PNG, JPG or WEBP, up to 5MB each
-                    </p>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={(e) => handleFilesSelected(e.target.files)}
-                      style={{ display: "none" }}
-                    />
+                  <div style={styles.imageGrid}>
+                    {images.map((img, index) => (
+                      <div
+                        key={img.id}
+                        style={styles.imageBox}
+                      >
+                        <img
+                          src={img.url}
+                          alt={img.name}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+
+                        {index === 0 && (
+                          <span style={styles.mainBadge}>
+                            Main
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => removeImage(img.id)}
+                          style={styles.removeButton}
+                          aria-label="Remove image"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    ))}
                   </div>
-
-                  {images.length > 0 && (
-                    <div style={s.thumbGrid}>
-                      {images.map((img, index) => (
-                        <div key={img.id} style={s.thumb}>
-                          <img
-                            src={img.url}
-                            alt={img.name}
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              objectFit: "cover",
-                              display: "block",
-                            }}
-                          />
-                          {index === 0 && <span style={s.mainBadge}>Main</span>}
-                          <button
-                            type="button"
-                            onClick={() => removeImage(img.id)}
-                            aria-label="Remove image"
-                            style={s.removeImgBtn}
-                          >
-                            <X size={10} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                </>
               )}
+            </div>
+          </div>
 
-              {/* ---------------- Pricing tab ---------------- */}
-            {activeTab === "pricing" && (
-  <div
-    style={{
-      ...s.fieldGridTwo,
-      ...(isDesktop ? s.fieldGridTwoDesktop : {}),
-    }}
-  >
-    <FormField label="Regular Price" required>
-      <input
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="0.00"
-        value={pricing.regularPrice}
-        onChange={(e) => updatePricing("regularPrice", e.target.value)}
-        style={s.input}
-      />
-    </FormField>
+          {/* Pricing */}
+          <div style={styles.card}>
+            <SectionHeader
+              icon={DollarSign}
+              title="Pricing & Inventory"
+              description="Manage product price and available stock"
+            />
 
-    <FormField label="Discount Price">
-      <input
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="0.00"
-        value={pricing.discountPrice}
-        onChange={(e) => updatePricing("discountPrice", e.target.value)}
-        style={s.input}
-      />
-    </FormField>
+            <div style={styles.cardBody}>
+              <div
+                style={{
+                  ...styles.gridTwo,
+                  ...(isDesktop
+                    ? { gridTemplateColumns: "1fr 1fr" }
+                    : {}),
+                }}
+              >
+                <Field label="Regular Price" required>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={pricing.regularPrice}
+                    onChange={(e) =>
+                      updatePricing(
+                        "regularPrice",
+                        e.target.value
+                      )
+                    }
+                    style={styles.input}
+                  />
+                </Field>
 
-    <FormField label="Stock Quantity" required>
-      <input
-        type="number"
-        min="0"
-        placeholder="0"
-        value={pricing.stockQuantity}
-        onChange={(e) => updatePricing("stockQuantity", e.target.value)}
-        style={s.input}
-      />
-    </FormField>
-  </div>
-)}
+                <Field label="Discount Price">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={pricing.discountPrice}
+                    onChange={(e) =>
+                      updatePricing(
+                        "discountPrice",
+                        e.target.value
+                      )
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+
+                <Field label="Stock Quantity" required>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={pricing.stockQuantity}
+                    onChange={(e) =>
+                      updatePricing(
+                        "stockQuantity",
+                        e.target.value
+                      )
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* RIGHT — sidebar */}
-        <div style={s.rightCol}>
-          {/* update card */}
-          <div style={s.sideCard}>
-            <h3 style={s.sideTitle}>Publish</h3>
+        {/* Right Sidebar */}
+        <div style={styles.sidebar}>
 
-            <div style={s.sideFieldStack}>
-              <div>
-                <label
-                  className="text-sm font-medium text-slate-700"
-                  style={{ display: "block", marginBottom: "6px" }}
-                >
-                  Status
-                </label>
-                <select
-                  value={publishSettings.status}
-                  onChange={(e) =>
-                    setPublishSettings((prev) => ({
-                      ...prev,
-                      status: e.target.value,
-                    }))
-                  }
-                  style={s.select}
-                >
-                  {STATUS_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          {/* Publish Settings */}
+          <div style={styles.card}>
+            <SectionHeader
+              icon={Settings2}
+              title="Publish Settings"
+              description="Control product visibility"
+            />
 
-              <div>
-                <label
-                  className="text-sm font-medium text-slate-700"
-                  style={{ display: "block", marginBottom: "6px" }}
-                >
-                  Visibility
-                </label>
-                <select
-                  value={publishSettings.visibility}
-                  onChange={(e) =>
-                    setPublishSettings((prev) => ({
-                      ...prev,
-                      visibility: e.target.value,
-                    }))
-                  }
-                  style={s.select}
-                >
-                  {VISIBILITY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div style={s.sideButtonStack}>
-              <button type="button" onClick={handleUpdate} style={s.primaryButton}>
-                Update Product
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                style={s.secondaryButton}
+            <div style={styles.sidebarBody}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "17px",
+                }}
               >
-                Save as Draft
-              </button>
+                <Field label="Status">
+                  <select
+                    value={publishSettings.status}
+                    onChange={(e) =>
+                      setPublishSettings((prev) => ({
+                        ...prev,
+                        status: e.target.value,
+                      }))
+                    }
+                    style={styles.select}
+                  >
+                    {STATUS_OPTIONS.map((option) => (
+                      <option
+                        key={option.value}
+                        value={option.value}
+                      >
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Visibility">
+                  <select
+                    value={publishSettings.visibility}
+                    onChange={(e) =>
+                      setPublishSettings((prev) => ({
+                        ...prev,
+                        visibility: e.target.value,
+                      }))
+                    }
+                    style={styles.select}
+                  >
+                    {VISIBILITY_OPTIONS.map((option) => (
+                      <option
+                        key={option.value}
+                        value={option.value}
+                      >
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              <div
+                style={{
+                  height: "1px",
+                  background: "#f1f5f9",
+                  margin: "20px 0",
+                }}
+              />
+
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={handleUpdate}
+                  style={styles.primaryButton}
+                >
+                  <Save size={15} />
+                  Update Product
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  style={styles.secondaryButton}
+                >
+                  Save as Draft
+                </button>
+
+                <Link
+                  to="/admin/products"
+                  style={{
+                    textAlign: "center",
+                    textDecoration: "none",
+                    color: "#64748b",
+                    fontSize: "12px",
+                    padding: "5px",
+                  }}
+                >
+                  Cancel
+                </Link>
+              </div>
             </div>
           </div>
 
-          {/* Labels card */}
-          <div style={s.sideCard}>
-            <h3 style={s.sideTitle}>Labels &amp; Badges</h3>
-            <div style={s.checkboxStack}>
-              {LABEL_OPTIONS.map((label) => (
-                <label key={label} style={s.checkboxRow}>
-                  <input
-                    type="checkbox"
-                    checked={labels[label]}
-                    onChange={() => toggleLabel(label)}
-                    style={s.checkbox}
-                  />
-                  {label}
-                </label>
-              ))}
+          {/* Labels */}
+          <div style={styles.card}>
+            <SectionHeader
+              icon={CheckCircle2}
+              title="Labels & Badges"
+              description="Select product labels"
+            />
+
+            <div style={styles.sidebarBody}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "15px",
+                }}
+              >
+                {LABEL_OPTIONS.map((label) => (
+                  <label
+                    key={label}
+                    style={{
+                      ...styles.checkboxRow,
+                      padding: "2px 0",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={labels[label]}
+                      onChange={() => toggleLabel(label)}
+                      style={{
+                        width: "16px",
+                        height: "16px",
+                        accentColor: "#2563eb",
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
             </div>
+          </div>
+
+          {/* Information */}
+          <div
+            style={{
+              padding: "15px",
+              background: "#eff6ff",
+              border: "1px solid #dbeafe",
+              borderRadius: "11px",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "10px",
+            }}
+          >
+            <Info
+              size={17}
+              color="#2563eb"
+              style={{ flexShrink: 0, marginTop: "2px" }}
+            />
+
+            <p
+              style={{
+                fontSize: "11px",
+                lineHeight: 1.6,
+                color: "#475569",
+                margin: 0,
+              }}
+            >
+              Review your product information before updating.
+              Changes will be reflected in your product listing.
+            </p>
           </div>
         </div>
       </div>

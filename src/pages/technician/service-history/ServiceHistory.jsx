@@ -1088,7 +1088,7 @@ export default function ServiceHistory() {
                                         overflow:
                                           "hidden",
                                         textOverflow:
-                                          "ellipsis",
+                                          "ellMobileis",
                                         whiteSpace:
                                           "nowrap",
                                       }}

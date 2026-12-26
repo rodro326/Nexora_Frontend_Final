@@ -810,7 +810,7 @@ const Refunds = () => {
                               fontSize: "12px",
                               color: "#94a3b8",
                               overflow: "hidden",
-                              textOverflow: "ellipsis",
+                              textOverflow: "ellMobileis",
                               whiteSpace: "nowrap",
                             }}
                             title={refund.description}

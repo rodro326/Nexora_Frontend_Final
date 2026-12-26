@@ -703,7 +703,7 @@ export default function AdminTopbar({
       fontWeight: 700,
       color: "#1e293b",
       overflow: "hidden",
-      textOverflow: "ellipsis",
+      textOverflow: "ellMobileis",
     },
 
     profileEmail: {
@@ -711,7 +711,7 @@ export default function AdminTopbar({
       color: "#94a3b8",
       marginTop: "1px",
       overflow: "hidden",
-      textOverflow: "ellipsis",
+      textOverflow: "ellMobileis",
     },
 
     logoutButton: {

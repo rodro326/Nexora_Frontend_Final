@@ -154,7 +154,7 @@ export default function AiView() {
       id: 1,
       sender: "ai",
       text:
-        "Hello! 👋 Tell me about your power requirements and I'll help you find a suitable IPS, inverter, battery, or solar solution.",
+        "Hello! 👋 Tell me about your power requirements and I'll help you find a suitable Mobile, inverter, battery, or solar solution.",
     },
   ]);
 
@@ -478,7 +478,7 @@ export default function AiView() {
 
             <p className="pw-subtitle">
               Calculate your power requirement and find a
-              suitable IPS, inverter, battery, and solar
+              suitable Mobile, inverter, battery, and solar
               solution.
             </p>
 
@@ -1105,7 +1105,7 @@ export default function AiView() {
                   <p className="pw-result-desc">
                     Complete the calculator and click
                     "Get AI Recommendation" to see your
-                    recommended IPS, battery, solar system,
+                    recommended Mobile, battery, solar system,
                     and estimated price range.
                   </p>
 

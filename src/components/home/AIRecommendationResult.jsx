@@ -124,7 +124,7 @@ export default function AIRecommendationResult() {
   const solarEfficiency = 0.8;
 
   /* =========================================================
-     IPS / INVERTER CALCULATION
+     Mobile / INVERTER CALCULATION
   ========================================================= */
 
   const loadWithSafety =
@@ -135,7 +135,7 @@ export default function AIRecommendationResult() {
       ? loadWithSafety / powerFactor
       : 0;
 
-  const ipsSizes = [
+  const MobileSizes = [
     650,
     850,
     1000,
@@ -150,8 +150,8 @@ export default function AIRecommendationResult() {
     10000,
   ];
 
-  const recommendedIPS = hasData
-    ? ipsSizes.find(
+  const recommendedMobile = hasData
+    ? MobileSizes.find(
         (size) => size >= requiredVA
       ) ||
       Math.ceil(requiredVA / 500) * 500
@@ -163,11 +163,11 @@ export default function AIRecommendationResult() {
 
   let batteryVoltage = 12;
 
-  if (recommendedIPS >= 1500) {
+  if (recommendedMobile >= 1500) {
     batteryVoltage = 24;
   }
 
-  if (recommendedIPS >= 4000) {
+  if (recommendedMobile >= 4000) {
     batteryVoltage = 48;
   }
 
@@ -401,25 +401,25 @@ export default function AIRecommendationResult() {
   if (hasData) {
 
     /* =======================================================
-       IPS PRICE
+       Mobile PRICE
     ======================================================= */
 
-    if (recommendedIPS <= 1000) {
+    if (recommendedMobile <= 1000) {
       priceLow += 18000;
       priceHigh += 30000;
-    } else if (recommendedIPS <= 1500) {
+    } else if (recommendedMobile <= 1500) {
       priceLow += 28000;
       priceHigh += 45000;
-    } else if (recommendedIPS <= 2000) {
+    } else if (recommendedMobile <= 2000) {
       priceLow += 40000;
       priceHigh += 65000;
-    } else if (recommendedIPS <= 3000) {
+    } else if (recommendedMobile <= 3000) {
       priceLow += 60000;
       priceHigh += 95000;
-    } else if (recommendedIPS <= 5000) {
+    } else if (recommendedMobile <= 5000) {
       priceLow += 90000;
       priceHigh += 145000;
-    } else if (recommendedIPS <= 7500) {
+    } else if (recommendedMobile <= 7500) {
       priceLow += 140000;
       priceHigh += 210000;
     } else {
@@ -1311,7 +1311,7 @@ export default function AIRecommendationResult() {
               <div className="air-recommendation-grid">
 
                 {/* =================================================
-                    IPS
+                    Mobile
                 ================================================= */}
 
                 <div className="air-rec-card">
@@ -1325,12 +1325,12 @@ export default function AIRecommendationResult() {
                     <div>
 
                       <div className="air-rec-label">
-                        Recommended IPS / Inverter
+                        Recommended Mobile / Inverter
                       </div>
 
                       <div className="air-rec-value">
                         {formatNumber(
-                          recommendedIPS
+                          recommendedMobile
                         )} VA
                       </div>
 

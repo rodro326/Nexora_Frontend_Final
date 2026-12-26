@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import ConfirmModal from "../common/ConfirmModal";
@@ -17,7 +18,6 @@ import { HiLightningBolt } from "react-icons/hi";
 const navLinks = [
   { name: "Home", path: "/" },
   { name: "Shop", path: "/shop" },
-  { name: "Services", path: "/services" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
 ];
@@ -34,6 +34,7 @@ export default function Navbar() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
 
+  // Load logged-in user
   useEffect(() => {
     const loadUser = () => {
       const storedUser = localStorage.getItem("user");
@@ -61,10 +62,11 @@ export default function Navbar() {
     };
   }, []);
 
+  // Cart count
   useEffect(() => {
     const updateCartCount = () => {
       try {
-        const storedCart = localStorage.getItem("molla_cart");
+        const storedCart = localStorage.getItem("nexora_cart");
 
         if (!storedCart) {
           setCartCount(0);
@@ -101,6 +103,7 @@ export default function Navbar() {
     };
   }, []);
 
+  // Fetch notifications
   useEffect(() => {
     const fetchNotifications = async () => {
       const token = localStorage.getItem("token");
@@ -141,6 +144,7 @@ export default function Navbar() {
     fetchNotifications();
   }, [user]);
 
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -155,16 +159,16 @@ export default function Navbar() {
 
     window.dispatchEvent(new Event("logout"));
 
-    navigate("/", {
-      replace: true,
-    });
+    navigate("/", { replace: true });
   };
 
+  // Cart
   const handleCartClick = () => {
     setMenuOpen(false);
     navigate("/cart");
   };
 
+  // My orders
   const handleMyOrdersClick = () => {
     setMenuOpen(false);
 
@@ -172,9 +176,7 @@ export default function Navbar() {
 
     if (!token) {
       navigate("/login", {
-        state: {
-          from: "/my-orders",
-        },
+        state: { from: "/my-orders" },
       });
 
       return;
@@ -183,6 +185,7 @@ export default function Navbar() {
     navigate("/my-orders");
   };
 
+  // Mark notification as read
   const handleNotificationClick = async (notification) => {
     if (!notification.is_read) {
       const token = localStorage.getItem("token");
@@ -200,20 +203,15 @@ export default function Navbar() {
         );
 
         if (response.ok) {
-          setNotifications((prevNotifications) =>
-            prevNotifications.map((item) =>
+          setNotifications((prev) =>
+            prev.map((item) =>
               item.id === notification.id
-                ? {
-                    ...item,
-                    is_read: true,
-                  }
+                ? { ...item, is_read: true }
                 : item
             )
           );
 
-          setUnreadCount((prevCount) =>
-            prevCount > 0 ? prevCount - 1 : 0
-          );
+          setUnreadCount((prev) => (prev > 0 ? prev - 1 : 0));
         }
       } catch (error) {
         console.error("Mark notification error:", error);
@@ -221,41 +219,69 @@ export default function Navbar() {
     }
   };
 
+  // Notification list
+  const renderNotifications = () => (
+    <>
+      {notifications.length === 0 ? (
+        <div className="nx-empty-notification">
+          No notifications yet
+        </div>
+      ) : (
+        notifications.map((notification) => (
+          <button
+            key={notification.id}
+            type="button"
+            onClick={() => handleNotificationClick(notification)}
+            className={
+              "nx-notification-item" +
+              (!notification.is_read ? " nx-unread" : "")
+            }
+          >
+            <div className="nx-notification-title">
+              {notification.title}
+            </div>
+
+            <div className="nx-notification-message">
+              {notification.message}
+            </div>
+
+            {notification.created_at && (
+              <div className="nx-notification-date">
+                {new Date(notification.created_at).toLocaleString()}
+              </div>
+            )}
+          </button>
+        ))
+      )}
+    </>
+  );
+
   return (
     <>
-      <div className="pw-nav-outer">
-        <header className="pw-nav-header">
-          <div className="pw-nav-bar">
-            {/* LOGO */}
+      <div className="nx-nav-outer">
+        <header className="nx-nav-header">
+          <div className="nx-nav-bar">
 
-            <NavLink to="/" className="pw-nav-logo">
-              <div className="pw-nav-logo-icon">
-                <HiLightningBolt size={22} />
+            {/* LOGO */}
+            <NavLink to="/" className="nx-logo">
+              <div className="nx-logo-icon">
+                <HiLightningBolt size={25} />
               </div>
 
-              <div>
-                <h1 className="pw-nav-logo-title">
-                  Molla IPS
-                </h1>
-
-                <p className="pw-nav-logo-subtitle">
-                  &amp; Solar House
-                </p>
+              <div className="nx-logo-text">
+                <h1>Nexora</h1>
+                <p>Technology Marketplace</p>
               </div>
             </NavLink>
 
             {/* DESKTOP NAVIGATION */}
-
-            <nav className="pw-nav-links">
+            <nav className="nx-nav-links">
               {navLinks.map((item) => (
                 <NavLink
                   key={item.name}
                   to={item.path}
                   className={({ isActive }) =>
-                    "pw-nav-link" +
-                    (isActive
-                      ? " pw-nav-link-active"
-                      : "")
+                    "nx-nav-link" + (isActive ? " active" : "")
                   }
                 >
                   {item.name}
@@ -263,157 +289,100 @@ export default function Navbar() {
               ))}
             </nav>
 
-            {/* DESKTOP RIGHT SIDE */}
+            {/* DESKTOP ACTIONS */}
+            <div className="nx-nav-actions">
 
-            <div className="pw-nav-right">
               {/* CART */}
-
               <button
                 type="button"
                 onClick={handleCartClick}
-                className="pw-icon-btn pw-icon-btn-relative"
+                className="nx-icon-btn"
                 aria-label="Shopping Cart"
               >
                 <FiShoppingCart size={21} />
 
                 {cartCount > 0 && (
-                  <span className="pw-badge">
+                  <span className="nx-badge">
                     {cartCount > 99 ? "99+" : cartCount}
                   </span>
                 )}
               </button>
 
               {/* NOTIFICATIONS */}
-
               {user && (
-                <div className="pw-notification-wrapper">
+                <div className="nx-notification-wrapper">
                   <button
                     type="button"
                     onClick={() =>
                       setShowNotifications((prev) => !prev)
                     }
-                    className="pw-icon-btn pw-icon-btn-relative"
+                    className="nx-icon-btn"
                     aria-label="Notifications"
                   >
                     <FiBell size={21} />
 
                     {unreadCount > 0 && (
-                      <span className="pw-badge">
-                        {unreadCount > 99
-                          ? "99+"
-                          : unreadCount}
+                      <span className="nx-badge">
+                        {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     )}
                   </button>
 
                   {showNotifications && (
-                    <div className="pw-notification-dropdown">
-                      <div className="pw-notification-header">
+                    <div className="nx-notification-dropdown">
+                      <div className="nx-notification-header">
                         <strong>Notifications</strong>
 
                         {unreadCount > 0 && (
-                          <span>
-                            {unreadCount} unread
-                          </span>
+                          <span>{unreadCount} unread</span>
                         )}
                       </div>
 
-                      <div className="pw-notification-list">
-                        {notifications.length === 0 ? (
-                          <div className="pw-empty-notification">
-                            No notifications yet
-                          </div>
-                        ) : (
-                          notifications.map((notification) => (
-                            <button
-                              key={notification.id}
-                              type="button"
-                              onClick={() =>
-                                handleNotificationClick(
-                                  notification
-                                )
-                              }
-                              className={
-                                "pw-notification-item" +
-                                (!notification.is_read
-                                  ? " pw-notification-unread"
-                                  : "")
-                              }
-                            >
-                              <div className="pw-notification-item-title">
-                                {notification.title}
-                              </div>
-
-                              <div className="pw-notification-item-message">
-                                {notification.message}
-                              </div>
-
-                              {notification.created_at && (
-                                <div className="pw-notification-item-date">
-                                  {new Date(
-                                    notification.created_at
-                                  ).toLocaleString()}
-                                </div>
-                              )}
-                            </button>
-                          ))
-                        )}
+                      <div className="nx-notification-list">
+                        {renderNotifications()}
                       </div>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* DIVIDER */}
-
-              <div className="pw-divider"></div>
+              <div className="nx-divider" />
 
               {/* MY ORDERS */}
-
               <button
                 type="button"
                 onClick={handleMyOrdersClick}
-                className="pw-orders-btn"
+                className="nx-orders-btn"
               >
-                <span className="pw-orders-icon">
-                  <FiPackage size={16} />
+                <span className="nx-orders-icon">
+                  <FiPackage size={17} />
                 </span>
-
-                <span>My Orders</span>
+                My Orders
               </button>
 
               {/* USER / LOGIN */}
-
               {user ? (
                 <>
-                  <span className="pw-user-name">
+                  <span className="nx-user-name">
                     Hi, {user.name}
                   </span>
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowLogoutModal(true)
-                    }
-                    className="pw-logout-btn"
+                    onClick={() => setShowLogoutModal(true)}
+                    className="nx-logout-btn"
                   >
                     Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <NavLink
-                    to="/login"
-                    className="pw-login-link"
-                  >
+                  <NavLink to="/login" className="nx-login-btn">
                     <FiLogIn size={17} />
                     Login
                   </NavLink>
 
-                  <NavLink
-                    to="/register"
-                    className="pw-register-btn"
-                  >
+                  <NavLink to="/register" className="nx-register-btn">
                     <FiUserPlus size={17} />
                     Register
                   </NavLink>
@@ -421,161 +390,99 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* MOBILE MENU BUTTON */}
-
+            {/* MOBILE MENU TOGGLE */}
             <button
               type="button"
-              onClick={() =>
-                setMenuOpen((prev) => !prev)
-              }
-              className="pw-mobile-toggle"
-              aria-label="Open Menu"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="nx-mobile-toggle"
+              aria-label="Toggle Menu"
             >
               {menuOpen ? <FiX /> : <FiMenu />}
             </button>
           </div>
 
           {/* MOBILE MENU */}
-
           {menuOpen && (
-            <div className="pw-mobile-menu">
-              <div className="pw-mobile-menu-inner">
-                {/* NAV LINKS */}
+            <div className="nx-mobile-menu">
+              <div className="nx-mobile-inner">
 
                 {navLinks.map((item) => (
                   <NavLink
                     key={item.name}
                     to={item.path}
-                    onClick={() =>
-                      setMenuOpen(false)
-                    }
+                    onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
-                      "pw-mobile-link" +
-                      (isActive
-                        ? " pw-mobile-link-active"
-                        : "")
+                      "nx-mobile-link" +
+                      (isActive ? " active" : "")
                     }
                   >
                     {item.name}
                   </NavLink>
                 ))}
 
-                <hr className="pw-mobile-hr" />
+                <hr />
 
                 {/* MOBILE CART */}
-
                 <button
                   type="button"
                   onClick={handleCartClick}
-                  className="pw-mobile-cart-btn"
+                  className="nx-mobile-action"
                 >
                   <FiShoppingCart size={18} />
-
                   Shopping Cart
 
                   {cartCount > 0 && (
-                    <span className="pw-badge pw-badge-inline">
-                      {cartCount > 99
-                        ? "99+"
-                        : cartCount}
+                    <span className="nx-badge-inline">
+                      {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
                 </button>
 
                 {/* MOBILE NOTIFICATIONS */}
-
                 {user && (
-                  <div className="pw-mobile-notification-section">
+                  <div className="nx-mobile-notifications">
                     <button
                       type="button"
                       onClick={() =>
                         setShowNotifications((prev) => !prev)
                       }
-                      className="pw-mobile-notification-btn"
+                      className="nx-mobile-action"
                     >
                       <FiBell size={18} />
-
-                      <span>Notifications</span>
+                      Notifications
 
                       {unreadCount > 0 && (
-                        <span className="pw-badge pw-badge-inline">
-                          {unreadCount > 99
-                            ? "99+"
-                            : unreadCount}
+                        <span className="nx-badge-inline">
+                          {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       )}
                     </button>
 
                     {showNotifications && (
-                      <div className="pw-mobile-notification-list">
-                        {notifications.length === 0 ? (
-                          <div className="pw-empty-notification">
-                            No notifications yet
-                          </div>
-                        ) : (
-                          notifications.map((notification) => (
-                            <button
-                              key={notification.id}
-                              type="button"
-                              onClick={() =>
-                                handleNotificationClick(
-                                  notification
-                                )
-                              }
-                              className={
-                                "pw-notification-item" +
-                                (!notification.is_read
-                                  ? " pw-notification-unread"
-                                  : "")
-                              }
-                            >
-                              <div className="pw-notification-item-title">
-                                {notification.title}
-                              </div>
-
-                              <div className="pw-notification-item-message">
-                                {notification.message}
-                              </div>
-
-                              {notification.created_at && (
-                                <div className="pw-notification-item-date">
-                                  {new Date(
-                                    notification.created_at
-                                  ).toLocaleString()}
-                                </div>
-                              )}
-                            </button>
-                          ))
-                        )}
+                      <div className="nx-mobile-notification-list">
+                        {renderNotifications()}
                       </div>
                     )}
                   </div>
                 )}
 
-                {/* MOBILE MY ORDERS */}
-
+                {/* MOBILE ORDERS */}
                 <button
                   type="button"
                   onClick={handleMyOrdersClick}
-                  className="pw-mobile-orders-btn"
+                  className="nx-mobile-orders"
                 >
-                  <span className="pw-orders-icon pw-orders-icon-lg">
-                    <FiPackage size={18} />
-                  </span>
-
-                  <span>My Orders</span>
+                  <FiPackage size={19} />
+                  My Orders
                 </button>
 
                 {/* MOBILE LOGIN */}
-
                 {!user && (
                   <>
                     <NavLink
                       to="/login"
-                      onClick={() =>
-                        setMenuOpen(false)
-                      }
-                      className="pw-mobile-login-btn"
+                      onClick={() => setMenuOpen(false)}
+                      className="nx-mobile-login"
                     >
                       <FiLogIn size={17} />
                       Login
@@ -583,10 +490,8 @@ export default function Navbar() {
 
                     <NavLink
                       to="/register"
-                      onClick={() =>
-                        setMenuOpen(false)
-                      }
-                      className="pw-mobile-register-btn"
+                      onClick={() => setMenuOpen(false)}
+                      className="nx-mobile-register"
                     >
                       <FiUserPlus size={17} />
                       Register
@@ -595,10 +500,9 @@ export default function Navbar() {
                 )}
 
                 {/* MOBILE LOGGED USER */}
-
                 {user && (
                   <>
-                    <div className="pw-mobile-user">
+                    <div className="nx-mobile-user">
                       Hi, {user.name}
                     </div>
 
@@ -608,7 +512,7 @@ export default function Navbar() {
                         setMenuOpen(false);
                         setShowLogoutModal(true);
                       }}
-                      className="pw-mobile-logout-btn"
+                      className="nx-mobile-logout"
                     >
                       Logout
                     </button>
@@ -620,56 +524,59 @@ export default function Navbar() {
         </header>
       </div>
 
-      <div className="pw-nav-spacer"></div>
+      <div className="nx-nav-spacer" />
 
       <ConfirmModal
         open={showLogoutModal}
-        onClose={() =>
-          setShowLogoutModal(false)
-        }
+        onClose={() => setShowLogoutModal(false)}
         onConfirm={handleLogout}
       />
 
+      {/* NAVBAR STYLES */}
       <style>{`
-        .pw-nav-outer {
+
+        /* MAIN NAVBAR */
+        .nx-nav-outer {
           position: fixed;
           top: 0;
           left: 0;
           right: 0;
-          z-index: 50;
-          background: #ffffff;
-          border-bottom: 1px solid #eef1f5;
-          padding: 14px 22px;
+          z-index: 100;
+          padding: 12px 24px;
+          background: rgba(255,255,255,0.96);
+          border-bottom: 1px solid #e0e7ff;
+          box-shadow: 0 4px 22px rgba(30,41,59,0.05);
+          backdrop-filter: blur(14px);
           font-family: -apple-system, BlinkMacSystemFont,
             "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
           box-sizing: border-box;
         }
 
-        .pw-nav-outer *,
-        .pw-nav-outer *::before,
-        .pw-nav-outer *::after {
+        .nx-nav-outer *,
+        .nx-nav-outer *::before,
+        .nx-nav-outer *::after {
           box-sizing: border-box;
         }
 
-        .pw-nav-header {
+        .nx-nav-header {
           width: 100%;
         }
 
-        .pw-nav-spacer {
-          height: 82px;
+        .nx-nav-spacer {
+          height: 76px;
         }
 
-        .pw-nav-bar {
+        .nx-nav-bar {
           max-width: 1680px;
           margin: 0 auto;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 16px;
-          background: #ffffff;
+          gap: 24px;
         }
 
-        .pw-nav-logo {
+        /* LOGO */
+        .nx-logo {
           display: flex;
           align-items: center;
           gap: 12px;
@@ -677,556 +584,614 @@ export default function Navbar() {
           flex-shrink: 0;
         }
 
-        .pw-nav-logo-icon {
+        .nx-logo-icon {
           width: 46px;
           height: 46px;
-          flex-shrink: 0;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 16px;
-          background: #2563eb;
-          color: #ffffff;
-          box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+          border-radius: 15px;
+          color: white;
+          background: linear-gradient(135deg,#2563eb,#4f46e5,#7c3aed);
+          box-shadow: 0 7px 18px rgba(79,70,229,0.28);
         }
 
-        .pw-nav-logo-title {
+        .nx-logo-text h1 {
           margin: 0;
-          font-size: 17px;
-          font-weight: 800;
-          line-height: 1;
-          color: #0f172a;
-          white-space: nowrap;
+          font-size: 20px;
+          font-weight: 850;
+          letter-spacing: -0.7px;
+          color: #111827;
+          line-height: 1.2;
         }
 
-        .pw-nav-logo-subtitle {
-          margin: 4px 0 0;
+        .nx-logo-text p {
+          margin: 3px 0 0;
           font-size: 11px;
+          font-weight: 500;
           color: #64748b;
           white-space: nowrap;
         }
 
-        .pw-nav-links {
+        /* DESKTOP LINKS */
+        .nx-nav-links {
           display: none;
           align-items: center;
-          gap: 36px;
+          gap: 34px;
         }
 
-        .pw-nav-link {
-          font-size: 15px;
-          font-weight: 500;
-          color: #374151;
+        .nx-nav-link {
+          position: relative;
+          padding: 10px 0;
+          color: #475569;
           text-decoration: none;
-          padding-bottom: 4px;
-          border-bottom: 2px solid transparent;
-          transition:
-            color 0.2s ease,
-            border-color 0.2s ease;
-          white-space: nowrap;
+          font-size: 15px;
+          font-weight: 600;
+          transition: color 0.2s ease;
         }
 
-        .pw-nav-link:hover {
-          color: #2563eb;
+        .nx-nav-link::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          bottom: 3px;
+          width: 0;
+          height: 2px;
+          border-radius: 5px;
+          background: linear-gradient(90deg,#2563eb,#7c3aed);
+          transition: width 0.25s ease;
         }
 
-        .pw-nav-link-active {
-          color: #2563eb;
-          border-bottom-color: #2563eb;
+        .nx-nav-link:hover,
+        .nx-nav-link.active {
+          color: #4f46e5;
         }
 
-        .pw-nav-right {
+        .nx-nav-link:hover::after,
+        .nx-nav-link.active::after {
+          width: 100%;
+        }
+
+        /* RIGHT ACTIONS */
+        .nx-nav-actions {
           display: none;
           align-items: center;
-          gap: 18px;
+          gap: 14px;
         }
 
-        .pw-icon-btn {
+        .nx-icon-btn {
           position: relative;
-          width: 40px;
-          height: 40px;
-          flex-shrink: 0;
+          width: 42px;
+          height: 42px;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 999px;
           border: none;
+          border-radius: 12px;
           background: transparent;
-          color: #4b5563;
+          color: #475569;
           cursor: pointer;
-          transition:
-            background 0.2s ease,
-            color 0.2s ease;
+          transition: all 0.2s ease;
         }
 
-        .pw-icon-btn:hover {
-          background: #f3f4f6;
-          color: #2563eb;
+        .nx-icon-btn:hover {
+          background: #eef2ff;
+          color: #4f46e5;
         }
 
-        .pw-badge {
+        .nx-badge {
           position: absolute;
-          top: -4px;
-          right: -4px;
+          top: -3px;
+          right: -3px;
+          min-width: 19px;
+          height: 19px;
+          padding: 0 4px;
           display: flex;
-          height: 20px;
-          min-width: 20px;
           align-items: center;
           justify-content: center;
-          border-radius: 999px;
-          background: #1d4ed8;
-          padding: 0 4px;
+          border-radius: 20px;
+          background: linear-gradient(135deg,#4f46e5,#7c3aed);
+          color: white;
           font-size: 10px;
-          font-weight: 700;
-          color: #ffffff;
+          font-weight: 800;
         }
 
-        .pw-divider {
+        .nx-divider {
           width: 1px;
-          height: 24px;
-          background: #d1d5db;
+          height: 25px;
+          background: #e2e8f0;
+          margin: 0 2px;
         }
 
-        .pw-notification-wrapper {
+        /* NOTIFICATIONS */
+        .nx-notification-wrapper {
           position: relative;
         }
 
-        .pw-notification-dropdown {
+        .nx-notification-dropdown {
           position: absolute;
-          top: 50px;
-          right: -80px;
+          top: 52px;
+          right: -70px;
           width: 350px;
           max-height: 420px;
           overflow-y: auto;
-          border: 1px solid #e5e7eb;
+          border: 1px solid #e0e7ff;
           border-radius: 16px;
-          background: #ffffff;
-          box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
-          z-index: 100;
+          background: white;
+          box-shadow: 0 15px 40px rgba(15,23,42,0.14);
+          z-index: 200;
         }
 
-        .pw-notification-header {
+        .nx-notification-header {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
-          border-bottom: 1px solid #eef1f5;
           padding: 16px;
+          border-bottom: 1px solid #eef2ff;
           color: #111827;
         }
 
-        .pw-notification-header span {
+        .nx-notification-header span {
+          color: #4f46e5;
           font-size: 12px;
-          color: #2563eb;
-          font-weight: 600;
+          font-weight: 700;
         }
 
-        .pw-notification-list {
+        .nx-notification-list,
+        .nx-mobile-notification-list {
           display: flex;
           flex-direction: column;
         }
 
-        .pw-notification-item {
+        .nx-notification-item {
           width: 100%;
+          padding: 14px 16px;
           border: none;
           border-bottom: 1px solid #f1f5f9;
-          background: #ffffff;
-          padding: 14px 16px;
+          background: white;
           text-align: left;
           cursor: pointer;
-          transition: background 0.2s ease;
         }
 
-        .pw-notification-item:hover {
-          background: #f8fafc;
+        .nx-notification-item:hover {
+          background: #f8faff;
         }
 
-        .pw-notification-unread {
-          border-left: 3px solid #2563eb;
-          background: #eff6ff;
+        .nx-notification-item.nx-unread {
+          border-left: 3px solid #6366f1;
+          background: #eef2ff;
         }
 
-        .pw-notification-item-title {
+        .nx-notification-title {
+          color: #1e293b;
           font-size: 14px;
           font-weight: 700;
-          color: #1e293b;
         }
 
-        .pw-notification-item-message {
+        .nx-notification-message {
           margin-top: 5px;
+          color: #64748b;
           font-size: 13px;
           line-height: 1.5;
-          color: #64748b;
         }
 
-        .pw-notification-item-date {
+        .nx-notification-date {
           margin-top: 8px;
-          font-size: 11px;
           color: #94a3b8;
+          font-size: 11px;
         }
 
-        .pw-empty-notification {
+        .nx-empty-notification {
           padding: 28px 16px;
+          color: #64748b;
           text-align: center;
           font-size: 13px;
-          color: #64748b;
         }
 
-        .pw-orders-btn {
+        /* MY ORDERS */
+        .nx-orders-btn {
           display: flex;
           align-items: center;
-          gap: 8px;
-          cursor: pointer;
+          gap: 9px;
+          padding: 9px 14px;
+          border: 1px solid #c7d2fe;
           border-radius: 12px;
-          border: 1px solid #bfdbfe;
-          background: linear-gradient(
-            to right,
-            #eff6ff,
-            #eef2ff
-          );
-          padding: 10px 16px;
+          background: linear-gradient(135deg,#eef2ff,#f5f3ff);
+          color: #4338ca;
           font-size: 14px;
           font-weight: 700;
-          color: #1d4ed8;
-          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+          cursor: pointer;
           transition: all 0.2s ease;
         }
 
-        .pw-orders-btn:hover {
-          border-color: #93c5fd;
-          background: linear-gradient(
-            to right,
-            #dbeafe,
-            #e0e7ff
-          );
-          box-shadow: 0 6px 14px rgba(37, 99, 235, 0.15);
-          transform: translateY(-1px);
+        .nx-orders-btn:hover {
+          transform: translateY(-2px);
+          border-color: #a5b4fc;
+          box-shadow: 0 6px 16px rgba(79,70,229,0.12);
         }
 
-        .pw-orders-icon {
-          width: 28px;
-          height: 28px;
-          flex-shrink: 0;
+        .nx-orders-icon {
+          width: 27px;
+          height: 27px;
           display: flex;
           align-items: center;
           justify-content: center;
           border-radius: 8px;
-          background: #2563eb;
-          color: #ffffff;
+          background: linear-gradient(135deg,#4f46e5,#7c3aed);
+          color: white;
         }
 
-        .pw-orders-btn:hover .pw-orders-icon {
-          background: #4f46e5;
-        }
-
-        .pw-user-name {
-          font-size: 15px;
-          font-weight: 600;
-          color: #374151;
-          white-space: nowrap;
-        }
-
-        .pw-logout-btn {
-          cursor: pointer;
-          border: none;
+        /* LOGIN */
+        .nx-login-btn {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 10px 18px;
+          border: 1px solid #c7d2fe;
           border-radius: 12px;
-          background: #ef4444;
-          padding: 10px 24px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #ffffff;
-          transition: background 0.2s ease;
+          background: white;
+          color: #4f46e5;
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 700;
+          transition: all 0.2s ease;
         }
 
-        .pw-logout-btn:hover {
-          background: #dc2626;
+        .nx-login-btn:hover {
+          background: #eef2ff;
+          border-color: #a5b4fc;
         }
 
-       .pw-login-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 12px;
-  border: 1px solid #bfdbfe;
-  background: #ffffff;
-  padding: 10px 20px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #2563eb;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.pw-login-link:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
-}
-
-        .pw-register-btn {
+        /* REGISTER */
+        .nx-register-btn {
           display: flex;
           align-items: center;
           gap: 8px;
+          padding: 11px 20px;
           border-radius: 12px;
-          background: linear-gradient(
-            to right,
-            #2563eb,
-            #4f46e5
-          );
-          padding: 10px 24px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #ffffff;
+          background: linear-gradient(135deg,#2563eb,#4f46e5,#7c3aed);
+          color: white;
           text-decoration: none;
+          font-size: 14px;
+          font-weight: 700;
+          box-shadow: 0 7px 18px rgba(79,70,229,0.22);
+          transition: all 0.2s ease;
+        }
+
+        .nx-register-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 22px rgba(79,70,229,0.3);
+        }
+
+        /* USER */
+        .nx-user-name {
+          color: #334155;
+          font-size: 14px;
+          font-weight: 650;
           white-space: nowrap;
-          box-shadow: 0 8px 18px rgba(59, 130, 246, 0.25);
-          transition: background 0.2s ease;
         }
 
-        .pw-register-btn:hover {
-          background: linear-gradient(
-            to right,
-            #1d4ed8,
-            #4338ca
-          );
+        .nx-logout-btn,
+        .nx-mobile-logout {
+          padding: 10px 18px;
+          border: none;
+          border-radius: 10px;
+          background: #ef4444;
+          color: white;
+          font-size: 14px;
+          font-weight: 650;
+          cursor: pointer;
         }
 
-        .pw-mobile-toggle {
+        .nx-logout-btn:hover,
+        .nx-mobile-logout:hover {
+          background: #dc2626;
+        }
+
+        /* MOBILE TOGGLE */
+        .nx-mobile-toggle {
+          width: 42px;
+          height: 42px;
           display: flex;
-          width: 40px;
-          height: 40px;
-          flex-shrink: 0;
           align-items: center;
           justify-content: center;
-          border-radius: 10px;
-          border: none;
-          background: transparent;
-          color: #374151;
+          border: 1px solid #e0e7ff;
+          border-radius: 12px;
+          background: #f8faff;
+          color: #4f46e5;
           font-size: 22px;
           cursor: pointer;
         }
 
-        .pw-mobile-toggle:hover {
-          background: #f3f4f6;
+        .nx-mobile-toggle:hover {
+          background: #eef2ff;
         }
 
-        .pw-mobile-menu {
-          margin-top: 10px;
+        /* MOBILE MENU */
+        .nx-mobile-menu {
           max-width: 1680px;
-          margin-left: auto;
-          margin-right: auto;
-          border-radius: 0;
-          background: #ffffff;
-          border-top: 1px solid #eef1f5;
-          overflow: hidden;
+          margin: 12px auto 0;
+          border-top: 1px solid #e0e7ff;
+          background: white;
         }
 
-        .pw-mobile-menu-inner {
+        .nx-mobile-inner {
           display: flex;
           flex-direction: column;
-          padding: 20px;
+          gap: 8px;
+          padding: 18px 4px 12px;
         }
 
-        .pw-mobile-link {
+        .nx-mobile-link {
+          padding: 12px 15px;
           border-radius: 10px;
-          padding: 12px 16px;
-          font-size: 15px;
-          font-weight: 500;
-          color: #374151;
+          color: #475569;
           text-decoration: none;
-        }
-
-        .pw-mobile-link:hover {
-          background: #f3f4f6;
-        }
-
-        .pw-mobile-link-active {
-          background: #eff6ff;
-          color: #2563eb;
-        }
-
-        .pw-mobile-hr {
-          margin: 16px 0;
-          border: none;
-          border-top: 1px solid #e5e7eb;
-        }
-
-        .pw-mobile-cart-btn {
-          position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          cursor: pointer;
-          border-radius: 12px;
-          border: 1px solid #e5e7eb;
-          background: #ffffff;
-          padding: 12px 16px;
           font-size: 15px;
           font-weight: 600;
-          color: #374151;
         }
 
-        .pw-mobile-cart-btn:hover {
-          background: #eff6ff;
-          color: #2563eb;
+        .nx-mobile-link:hover,
+        .nx-mobile-link.active {
+          background: #eef2ff;
+          color: #4f46e5;
         }
 
-        .pw-badge-inline {
-          position: static;
-        }
-
-        .pw-mobile-notification-section {
-          margin-top: 12px;
-        }
-
-        .pw-mobile-notification-btn {
-          position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
+        .nx-mobile-inner hr {
           width: 100%;
-          cursor: pointer;
+          margin: 10px 0;
+          border: none;
+          border-top: 1px solid #e2e8f0;
+        }
+
+        .nx-mobile-action {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          width: 100%;
+          padding: 13px 15px;
+          border: 1px solid #e0e7ff;
           border-radius: 12px;
-          border: 1px solid #e5e7eb;
-          background: #ffffff;
-          padding: 12px 16px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #374151;
+          background: white;
+          color: #334155;
+          font-size: 14px;
+          font-weight: 650;
+          cursor: pointer;
         }
 
-        .pw-mobile-notification-btn:hover {
-          background: #eff6ff;
-          color: #2563eb;
+        .nx-mobile-action:hover {
+          background: #eef2ff;
+          color: #4f46e5;
         }
 
-        .pw-mobile-notification-list {
-          max-height: 320px;
+        .nx-badge-inline {
+          min-width: 20px;
+          height: 20px;
+          padding: 0 5px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 20px;
+          background: #4f46e5;
+          color: white;
+          font-size: 10px;
+          font-weight: 800;
+        }
+
+        .nx-mobile-notifications {
+          margin-top: 4px;
+        }
+
+        .nx-mobile-notification-list {
+          max-height: 300px;
           margin-top: 8px;
           overflow-y: auto;
-          border: 1px solid #e5e7eb;
+          border: 1px solid #e0e7ff;
           border-radius: 12px;
         }
 
-        .pw-mobile-orders-btn {
-          margin-top: 12px;
+        .nx-mobile-orders {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 12px;
-          cursor: pointer;
+          gap: 10px;
+          margin-top: 4px;
+          padding: 13px;
+          border: 1px solid #c7d2fe;
           border-radius: 12px;
-          border: 1px solid #bfdbfe;
-          background: linear-gradient(
-            to right,
-            #eff6ff,
-            #eef2ff
-          );
-          padding: 12px 16px;
-          font-size: 15px;
+          background: linear-gradient(135deg,#eef2ff,#f5f3ff);
+          color: #4338ca;
+          font-size: 14px;
           font-weight: 700;
-          color: #1d4ed8;
+          cursor: pointer;
         }
 
-        .pw-mobile-orders-btn:hover {
-          border-color: #93c5fd;
-          background: linear-gradient(
-            to right,
-            #dbeafe,
-            #e0e7ff
-          );
-        }
-
-        .pw-orders-icon-lg {
-          width: 32px;
-          height: 32px;
-        }
-
-        .pw-mobile-login-btn {
-          margin-top: 12px;
+        .nx-mobile-login,
+        .nx-mobile-register {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 8px;
+          gap: 9px;
+          margin-top: 4px;
+          padding: 13px;
           border-radius: 12px;
-          border: 1px solid #e5e7eb;
-          padding: 12px 16px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #374151;
           text-decoration: none;
+          font-size: 14px;
+          font-weight: 700;
         }
 
-        .pw-mobile-login-btn:hover {
-          background: #f3f4f6;
+        .nx-mobile-login {
+          border: 1px solid #c7d2fe;
+          background: white;
+          color: #4f46e5;
         }
 
-        .pw-mobile-register-btn {
-          margin-top: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
+        .nx-mobile-register {
+          background: linear-gradient(135deg,#2563eb,#4f46e5,#7c3aed);
+          color: white;
+        }
+
+        .nx-mobile-user {
+          margin-top: 8px;
+          padding: 13px;
           border-radius: 12px;
-          background: linear-gradient(
-            to right,
-            #2563eb,
-            #4f46e5
-          );
-          padding: 12px 16px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #ffffff;
-          text-decoration: none;
-        }
-
-        .pw-mobile-user {
-          margin-top: 16px;
-          border-radius: 12px;
-          background: #f9fafb;
-          padding: 12px 16px;
+          background: #f1f5f9;
+          color: #334155;
           text-align: center;
           font-size: 14px;
-          font-weight: 600;
-          color: #374151;
+          font-weight: 700;
         }
 
-        .pw-mobile-logout-btn {
-          margin-top: 12px;
-          cursor: pointer;
-          border: none;
-          border-radius: 12px;
-          background: #ef4444;
-          padding: 12px 16px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #ffffff;
+        .nx-mobile-logout {
+          margin-top: 4px;
         }
 
-        .pw-mobile-logout-btn:hover {
-          background: #dc2626;
-        }
-
+        /* RESPONSIVE */
         @media (min-width: 1024px) {
-          .pw-nav-links {
+          .nx-nav-links {
             display: flex;
           }
 
-          .pw-nav-right {
+          .nx-nav-actions {
             display: flex;
           }
 
-          .pw-mobile-toggle {
-            display: none;
-          }
-
-          .pw-mobile-menu {
+          .nx-mobile-toggle,
+          .nx-mobile-menu {
             display: none;
           }
         }
+
+        @media (max-width: 640px) {
+          .nx-nav-outer {
+            padding: 10px 15px;
+          }
+
+          .nx-nav-spacer {
+            height: 66px;
+          }
+
+          .nx-logo-icon {
+            width: 41px;
+            height: 41px;
+          }
+
+          .nx-logo-text h1 {
+            font-size: 18px;
+          }
+
+          .nx-logo-text p {
+            font-size: 10px;
+          }
+
+          .nx-nav-bar {
+            gap: 10px;
+          }
+        }
+
+        /* NEXORA GREEN THEME */
+        .nx-logo-icon {
+          background: linear-gradient(135deg, #059669, #10b981, #34d399);
+          box-shadow: 0 7px 18px rgba(16, 185, 129, 0.25);
+        }
+
+        .nx-nav-link::after {
+          background: linear-gradient(90deg, #059669, #34d399);
+        }
+
+        .nx-nav-link:hover,
+        .nx-nav-link.active {
+          color: #059669;
+        }
+
+        .nx-icon-btn:hover {
+          background: #ecfdf5;
+          color: #059669;
+        }
+
+        .nx-badge,
+        .nx-badge-inline {
+          background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .nx-orders-btn {
+          border-color: #a7f3d0;
+          background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+          color: #047857;
+        }
+
+        .nx-orders-btn:hover {
+          border-color: #6ee7b7;
+          box-shadow: 0 6px 16px rgba(16, 185, 129, 0.15);
+        }
+
+        .nx-orders-icon {
+          background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .nx-login-btn {
+          border-color: #a7f3d0;
+          color: #047857;
+        }
+
+        .nx-login-btn:hover {
+          background: #ecfdf5;
+          border-color: #6ee7b7;
+        }
+
+        .nx-register-btn {
+          background: linear-gradient(135deg, #059669, #10b981, #34d399);
+          box-shadow: 0 7px 18px rgba(16, 185, 129, 0.22);
+        }
+
+        .nx-mobile-toggle {
+          border-color: #a7f3d0;
+          background: #ecfdf5;
+          color: #059669;
+        }
+
+        .nx-mobile-toggle:hover {
+          background: #d1fae5;
+        }
+
+        .nx-mobile-link:hover,
+        .nx-mobile-link.active {
+          background: #ecfdf5;
+          color: #059669;
+        }
+
+        .nx-mobile-action:hover {
+          background: #ecfdf5;
+          color: #059669;
+        }
+
+        .nx-mobile-orders {
+          border-color: #a7f3d0;
+          background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+          color: #047857;
+        }
+
+        .nx-mobile-login {
+          border-color: #a7f3d0;
+          color: #047857;
+        }
+
+        .nx-mobile-register {
+          background: linear-gradient(135deg, #059669, #10b981, #34d399);
+        }
+
+        .nx-notification-header span {
+          color: #059669;
+        }
+
+        .nx-notification-item.nx-unread {
+          border-left-color: #10b981;
+          background: #ecfdf5;
+        }
+
       `}</style>
     </>
   );

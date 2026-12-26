@@ -811,7 +811,7 @@ export default function CancelOrder() {
 
                               <p className="mt-1 text-xs text-slate-500">
                                 SKU:{" "}
-                                {product.sku ||
+                                {product.SKU ||
                                   "-"}
                                 {" • "}
                                 Quantity:{" "}
@@ -931,7 +931,7 @@ export default function CancelOrder() {
                     <div>
 
                       <p className="font-extrabold text-green-800">
-                        Within 30 minutes
+                        Within 24 hours
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-green-700">
@@ -964,7 +964,7 @@ export default function CancelOrder() {
                     <div>
 
                       <p className="font-extrabold text-orange-800">
-                        30 minutes – 3 hours
+                        12 hours – 24 hours
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-orange-700">
@@ -997,7 +997,7 @@ export default function CancelOrder() {
                     <div>
 
                       <p className="font-extrabold text-red-800">
-                        After 3 hours
+                        After 24 hours
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-red-700">
@@ -1089,35 +1089,28 @@ export default function CancelOrder() {
 
                 <>
 
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    disabled={cancelling}
-                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-extrabold text-white transition ${
-                      cancelling
-                        ? "cursor-not-allowed bg-slate-400"
-                        : "bg-red-600 hover:bg-red-700"
-                    }`}
-                  >
-
-                    {cancelling ? (
-                      <>
-                        <Loader2
-                          size={18}
-                          className="animate-spin"
-                        />
-
-                        Cancelling Order...
-                      </>
-                    ) : (
-                      <>
-                        <XCircle size={18} />
-
-                        Confirm Cancel Order
-                      </>
-                    )}
-
-                  </button>
+<button
+  type="button"
+  onClick={handleCancel}
+  disabled={cancelling}
+  className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-5 py-3.5 text-sm font-bold transition-all duration-200 ${
+    cancelling
+      ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-400"
+      : "border-red-500 bg-transparent text-red-600 hover:bg-red-50 hover:border-red-600 hover:text-red-700 active:bg-red-100"
+  }`}
+>
+  {cancelling ? (
+    <>
+      <Loader2 size={18} className="animate-spin" />
+      Cancelling Order...
+    </>
+  ) : (
+    <>
+      <XCircle size={18} />
+      Confirm Cancel Order
+    </>
+  )}
+</button>
 
 
                   <button

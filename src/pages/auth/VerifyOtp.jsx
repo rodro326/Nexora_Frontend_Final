@@ -1,6 +1,15 @@
+
 import { useEffect, useRef, useState } from "react";
-import api from "../../services/api";
 import { useNavigate } from "react-router-dom";
+import {
+  ShieldCheck,
+  ArrowRight,
+  Mail,
+  CheckCircle2,
+  X,
+  Sparkles,
+} from "lucide-react";
+import api from "../../services/api";
 
 function VerifyOtp() {
   const navigate = useNavigate();
@@ -16,12 +25,11 @@ function VerifyOtp() {
   });
 
   const email = localStorage.getItem("verify_email");
+  const otp = digits.join("");
 
   useEffect(() => {
     inputRefs.current[0]?.focus();
   }, []);
-
-  const otp = digits.join("");
 
   const showToast = (type, title, message) => {
     setToast({ show: true, type, title, message });
@@ -60,13 +68,17 @@ function VerifyOtp() {
   };
 
   const handlePaste = (e) => {
-    const pasted = e.clipboardData.getData("text").replace(/[^0-9]/g, "").slice(0, 6);
+    const pasted = e.clipboardData
+      .getData("text")
+      .replace(/[^0-9]/g, "")
+      .slice(0, 6);
 
     if (!pasted) return;
 
     e.preventDefault();
 
     const nextDigits = ["", "", "", "", "", ""];
+
     pasted.split("").forEach((char, i) => {
       nextDigits[i] = char;
     });
@@ -86,6 +98,7 @@ function VerifyOtp() {
         "Email Not Found",
         "Please register again to continue."
       );
+
       setTimeout(() => navigate("/register"), 1200);
       return;
     }
@@ -123,45 +136,71 @@ function VerifyOtp() {
 
   return (
     <div className="vo-page">
-      <Styles />
-
       {/* Background */}
-      <div className="vo-blob vo-blob--tl" />
-      <div className="vo-blob vo-blob--br" />
-      <div className="vo-dotgrid vo-dotgrid--bl" />
-      <div className="vo-dotgrid vo-dotgrid--tr" />
+      <div className="vo-bg-glow vo-bg-glow-one" />
+      <div className="vo-bg-glow vo-bg-glow-two" />
+
+      <div className="vo-dot-pattern vo-dot-pattern-one" />
+      <div className="vo-dot-pattern vo-dot-pattern-two" />
 
       <div className="vo-wrap">
+        {/* Brand */}
+        <div className="vo-brand">
+          <div className="vo-brand-icon">
+            <Mail size={21} />
+          </div>
+          <span>NEXORA</span>
+        </div>
+
+        {/* Main Card */}
         <div className="vo-card">
-          {/* Icon badge */}
+          <div className="vo-card-decoration" />
+
           <div className="vo-iconrow">
             <div className="vo-iconbadge">
-              <svg
-                className="vo-iconsvg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={1.8}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
-                />
-              </svg>
+              <ShieldCheck size={34} strokeWidth={1.7} />
+              <div className="vo-icon-sparkle">
+                <Sparkles size={15} />
+              </div>
             </div>
           </div>
 
-          <h2 className="vo-title">Verify your email</h2>
+          <div className="vo-heading">
+            <span className="vo-eyebrow">
+              <span className="vo-eyebrow-dot" />
+              ACCOUNT SECURITY
+            </span>
 
-          <p className="vo-subtitle">
-            Enter the 6-digit code we sent to your inbox
-          </p>
+            <h2 className="vo-title">Verify your email</h2>
+
+            <p className="vo-subtitle">
+              You're almost there! Enter the verification SKU
+              we sent to your email address.
+            </p>
+          </div>
 
           <form onSubmit={handleVerify}>
+            {/* Email Box */}
             <div className="vo-emailbox">
-              <p className="vo-emailbox__label">Code sent to</p>
-              <p className="vo-emailbox__value">{email}</p>
+              <div className="vo-email-icon">
+                <Mail size={19} />
+              </div>
+
+              <div className="vo-email-content">
+                <p className="vo-email-label">Verification email sent to</p>
+                <p className="vo-email-value">{email}</p>
+              </div>
+
+              <CheckCircle2
+                size={20}
+                className="vo-email-check"
+              />
+            </div>
+
+            {/* OTP Inputs */}
+            <div className="vo-SKU-heading">
+              <label>Enter 6-digit SKU</label>
+              <span>6 DIGITS</span>
             </div>
 
             <div className="vo-otprow" onPaste={handlePaste}>
@@ -171,326 +210,572 @@ function VerifyOtp() {
                   ref={(el) => (inputRefs.current[index] = el)}
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-SKU"
                   maxLength={1}
                   value={digit}
-                  onChange={(e) => handleDigitChange(index, e.target.value)}
+                  onChange={(e) =>
+                    handleDigitChange(index, e.target.value)
+                  }
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className={`vo-otpbox ${digit ? "vo-otpbox--filled" : ""}`}
+                  className={`vo-otpbox ${
+                    digit ? "vo-otpbox-filled" : ""
+                  }`}
+                  aria-label={`OTP digit ${index + 1}`}
                 />
               ))}
             </div>
 
             <button type="submit" className="vo-submitbtn">
-              Verify OTP
-              <ArrowRight size={18} />
+              <span>Verify OTP</span>
+              <ArrowRight size={19} />
             </button>
           </form>
+
+          <div className="vo-security-note">
+            <ShieldCheck size={16} />
+            <span>Your verification is secure and protected.</span>
+          </div>
         </div>
 
         <p className="vo-footnote">
-          Check your spam folder if you don't see the email.
+          Didn't receive the email? Check your spam folder.
+        </p>
+
+        <p className="vo-copyright">
+          © {new Date().getFullYear()} Nexora. All rights reserved.
         </p>
       </div>
 
       {/* Toast Notification */}
       {toast.show && (
-        <div className={`vo-toast vo-toast--${toast.type}`}>
-          <div className={`vo-toast__iconwrap vo-toast__iconwrap--${toast.type}`}>
+        <div className={`vo-toast vo-toast-${toast.type}`}>
+          <div className={`vo-toast-icon vo-toast-icon-${toast.type}`}>
             {toast.type === "success" ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="9" stroke="#16a34a" strokeWidth="2" />
-                <path
-                  d="M8.5 12.5l2.2 2.2L15.5 9.5"
-                  stroke="#16a34a"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <CheckCircle2 size={21} />
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="9" stroke="#dc2626" strokeWidth="2" />
-                <path d="M12 8v4.5" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
-                <path d="M12 15.5h.01" stroke="#dc2626" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
+              <X size={21} />
             )}
           </div>
 
-          <div className="vo-toast__content">
-            <p className="vo-toast__title">{toast.title}</p>
-            <p className="vo-toast__message">{toast.message}</p>
+          <div className="vo-toast-content">
+            <p className="vo-toast-title">{toast.title}</p>
+            <p className="vo-toast-message">{toast.message}</p>
           </div>
 
-          <button type="button" onClick={closeToast} className="vo-toast__close" aria-label="Close">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M6 6L18 18M6 18L18 6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
+          <button
+            type="button"
+            onClick={closeToast}
+            className="vo-toast-close"
+            aria-label="Close notification"
+          >
+            <X size={17} />
           </button>
         </div>
       )}
+
+      <Styles />
     </div>
   );
 }
 
 export default VerifyOtp;
 
-// =====================================================
-// Minimal inline icon (no external icon lib needed)
-// =====================================================
-
-function ArrowRight({ size = 18, className = "" }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <line x1="5" y1="12" x2="19" y2="12" />
-      <polyline points="12 5 19 12 12 19" />
-    </svg>
-  );
-}
-
-// =====================================================
-// RAW CSS
-// =====================================================
-
 function Styles() {
   return (
     <style>{`
-      * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
 
       .vo-page {
+        min-height: 100vh;
         position: relative;
-        height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background: #f8fafc;
-        padding: 16px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: #f0fdf8;
+        padding: 28px 16px;
+        font-family: Inter, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
       }
-      @media (min-width: 640px) { .vo-page { padding: 24px; } }
 
-      .vo-blob {
+      .vo-bg-glow {
         position: absolute;
+        width: 390px;
+        height: 390px;
+        border-radius: 50%;
+        filter: blur(85px);
         pointer-events: none;
-        width: 26rem; height: 26rem;
-        border-radius: 999px;
-        filter: blur(64px);
       }
-      .vo-blob--tl { top: -9rem; left: -8rem; background: rgba(191,219,254,0.5); }
-      .vo-blob--br { bottom: -9rem; right: -8rem; background: rgba(199,210,254,0.5); }
 
-      .vo-dotgrid {
+      .vo-bg-glow-one {
+        top: -190px;
+        left: -120px;
+        background: rgba(16, 185, 129, 0.17);
+      }
+
+      .vo-bg-glow-two {
+        bottom: -190px;
+        right: -120px;
+        background: rgba(5, 150, 105, 0.14);
+      }
+
+      .vo-dot-pattern {
         position: absolute;
-        pointer-events: none;
-        display: none;
         width: 140px;
         height: 140px;
-        background-image: radial-gradient(#94a3b8 1.5px, transparent 1.5px);
-        background-size: 18px 18px;
-        opacity: 0.5;
+        background-image: radial-gradient(
+          #10b981 1.4px,
+          transparent 1.4px
+        );
+        background-size: 17px 17px;
+        opacity: 0.2;
+        pointer-events: none;
       }
-      @media (min-width: 1024px) { .vo-dotgrid { display: block; } }
-      .vo-dotgrid--tr { top: 8%; right: 8%; }
-      .vo-dotgrid--bl { bottom: 8%; left: 8%; }
+
+      .vo-dot-pattern-one {
+        top: 10%;
+        right: 9%;
+      }
+
+      .vo-dot-pattern-two {
+        bottom: 9%;
+        left: 8%;
+      }
 
       .vo-wrap {
         position: relative;
+        z-index: 2;
         width: 100%;
-        max-width: 460px;
-        max-height: 100%;
+        max-width: 470px;
+      }
+
+      .vo-brand {
         display: flex;
-        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+        color: #064e3b;
+        font-size: 21px;
+        font-weight: 850;
+        letter-spacing: 2px;
       }
 
-      .vo-card {
-        border-radius: 28px;
-        background: #fff;
-        border: 1px solid #f1f5f9;
-        box-shadow: 0 25px 50px -12px rgba(30,58,138,0.12);
-        padding: 32px 28px;
-        overflow-y: auto;
-        min-height: 0;
-      }
-      @media (min-width: 640px) { .vo-card { padding: 40px 40px; } }
-
-      .vo-iconrow { display: flex; justify-content: center; margin-bottom: 22px; }
-      .vo-iconbadge {
-        width: 64px; height: 64px;
-        border-radius: 18px;
-        background: linear-gradient(to bottom right, #4f46e5, #3b82f6);
+      .vo-brand-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 10px 25px -5px rgba(79,70,229,0.35);
+        color: white;
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 5px 14px rgba(5, 150, 105, 0.22);
       }
-      .vo-iconsvg { width: 32px; height: 32px; color: #fff; }
+
+      .vo-card {
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #d1fae5;
+        border-radius: 26px;
+        padding: 38px 36px;
+        box-shadow:
+          0 25px 60px rgba(6, 78, 59, 0.08),
+          0 4px 12px rgba(6, 78, 59, 0.03);
+        animation: vo-card-in 0.6s ease both;
+      }
+
+      @keyframes vo-card-in {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .vo-card-decoration {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          #059669,
+          #34d399,
+          #047857
+        );
+      }
+
+      .vo-iconrow {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 23px;
+      }
+
+      .vo-iconbadge {
+        width: 76px;
+        height: 76px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        border-radius: 23px;
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 12px 25px rgba(5, 150, 105, 0.25);
+        animation: vo-float 3s ease-in-out infinite;
+      }
+
+      @keyframes vo-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+
+      .vo-icon-sparkle {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #047857;
+        background: #d1fae5;
+        border: 3px solid white;
+        border-radius: 50%;
+      }
+
+      .vo-heading {
+        text-align: center;
+      }
+
+      .vo-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #059669;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 10px;
+      }
+
+      .vo-eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px #d1fae5;
+      }
 
       .vo-title {
         margin: 0;
-        text-align: center;
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: -0.01em;
-        color: #0f172a;
+        color: #064e3b;
+        font-size: 29px;
+        font-weight: 850;
+        letter-spacing: -0.8px;
       }
-      @media (min-width: 640px) { .vo-title { font-size: 30px; } }
 
       .vo-subtitle {
-        margin: 8px 0 28px;
-        text-align: center;
-        font-size: 14px;
+        max-width: 330px;
+        margin: 11px auto 27px;
         color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
       }
 
       .vo-emailbox {
-        margin-bottom: 26px;
-        border-radius: 16px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        padding: 12px 16px;
-        text-align: center;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 14px;
+        margin-bottom: 27px;
+        border: 1px solid #d1fae5;
+        border-radius: 14px;
+        background: #f0fdf8;
       }
-      .vo-emailbox__label {
-        margin: 0;
-        font-size: 11px;
+
+      .vo-email-icon {
+        flex-shrink: 0;
+        width: 39px;
+        height: 39px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #059669;
+        background: #d1fae5;
+        border-radius: 11px;
+      }
+
+      .vo-email-content {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .vo-email-label {
+        margin: 0 0 4px;
+        color: #64748b;
+        font-size: 10px;
         font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #94a3b8;
       }
-      .vo-emailbox__value {
-        margin: 4px 0 0;
-        font-weight: 700;
-        font-size: 14px;
-        color: #4f46e5;
+
+      .vo-email-value {
+        margin: 0;
+        color: #065f46;
+        font-size: 12px;
+        font-weight: 750;
         word-break: break-all;
+      }
+
+      .vo-email-check {
+        flex-shrink: 0;
+        color: #10b981;
+      }
+
+      .vo-SKU-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .vo-SKU-heading label {
+        color: #334155;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .vo-SKU-heading span {
+        color: #059669;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
       }
 
       .vo-otprow {
         display: flex;
         justify-content: center;
         gap: 10px;
-        margin-bottom: 26px;
+        margin-bottom: 27px;
       }
-      @media (min-width: 640px) { .vo-otprow { gap: 12px; } }
 
       .vo-otpbox {
-        width: 46px; height: 56px;
-        border-radius: 14px;
-        border: 1px solid #e2e8f0;
+        width: 49px;
+        height: 57px;
+        border: 1.5px solid #d1d5db;
+        border-radius: 13px;
+        outline: none;
         background: #f8fafc;
         text-align: center;
-        font-size: 24px;
-        font-weight: 700;
-        color: #1e293b;
-        outline: none;
-        transition: all 0.15s ease;
+        font-size: 23px;
+        font-weight: 800;
+        color: #065f46;
+        transition: all 0.2s ease;
+        caret-color: #059669;
       }
-      @media (min-width: 640px) { .vo-otpbox { width: 52px; height: 60px; } }
+
       .vo-otpbox:focus {
-        background: #fff;
-        border-color: #6366f1;
-        box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        background: #ffffff;
+        border-color: #059669;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+        transform: translateY(-2px);
       }
-      .vo-otpbox--filled { background: #fff; border-color: #c7d2fe; }
+
+      .vo-otpbox-filled {
+        background: #ecfdf5;
+        border-color: #6ee7b7;
+      }
 
       .vo-submitbtn {
         width: 100%;
+        min-height: 52px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        color: #fff;
-        padding: 14px;
-        border-radius: 16px;
+        gap: 10px;
         border: none;
-        font-weight: 700;
-        font-size: 16px;
+        border-radius: 14px;
+        color: #ffffff;
+        background: linear-gradient(110deg, #059669, #047857);
+        box-shadow: 0 8px 18px rgba(5, 150, 105, 0.22);
+        font-size: 14px;
+        font-weight: 750;
         cursor: pointer;
-        background: linear-gradient(to right, #4f46e5, #2563eb);
-        box-shadow: 0 10px 20px -5px rgba(79,70,229,0.3);
-        transition: all 0.15s ease;
+        transition: all 0.2s ease;
       }
-      .vo-submitbtn:hover { background: linear-gradient(to right, #4338ca, #1d4ed8); }
-      .vo-submitbtn:active { transform: scale(0.99); }
+
+      .vo-submitbtn:hover {
+        background: linear-gradient(110deg, #047857, #065f46);
+        box-shadow: 0 11px 23px rgba(5, 150, 105, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .vo-submitbtn:active {
+        transform: scale(0.98);
+      }
+
+      .vo-security-note {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 22px;
+        color: #94a3b8;
+        font-size: 11px;
+      }
+
+      .vo-security-note svg {
+        color: #10b981;
+      }
 
       .vo-footnote {
-        margin: 18px 0 0;
+        margin: 20px 0 0;
         text-align: center;
-        font-size: 12px;
-        color: #94a3b8;
+        color: #64748b;
+        font-size: 11px;
       }
 
-      /* TOAST */
+      .vo-copyright {
+        margin-top: 24px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 10px;
+      }
+
+      /* Toast */
       .vo-toast {
         position: fixed;
-        top: 20px;
-        right: 20px;
         z-index: 9999;
+        top: 22px;
+        right: 22px;
+        width: calc(100% - 44px);
+        max-width: 390px;
         display: flex;
         align-items: flex-start;
         gap: 12px;
-        width: calc(100% - 40px);
-        max-width: 380px;
-        border-radius: 16px;
-        background: #fff;
+        padding: 15px;
         border: 1px solid;
-        padding: 14px 16px;
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        border-radius: 15px;
+        background: white;
+        box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
         animation: vo-toast-in 0.25s ease;
       }
+
       @keyframes vo-toast-in {
-        from { opacity: 0; transform: translateY(-8px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
 
-      .vo-toast--success { border-color: #bbf7d0; }
-      .vo-toast--error { border-color: #fecaca; }
+      .vo-toast-success {
+        border-color: #bbf7d0;
+      }
 
-      .vo-toast__iconwrap {
-        flex: none;
-        width: 34px; height: 34px;
-        border-radius: 999px;
+      .vo-toast-error {
+        border-color: #fecaca;
+      }
+
+      .vo-toast-icon {
+        width: 35px;
+        height: 35px;
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
+        border-radius: 50%;
       }
-      .vo-toast__iconwrap--success { background: #f0fdf4; }
-      .vo-toast__iconwrap--error { background: #fef2f2; }
 
-      .vo-toast__content { min-width: 0; flex: 1; }
-      .vo-toast__title { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
-      .vo-toast__message { margin: 2px 0 0; font-size: 13px; color: #64748b; }
+      .vo-toast-icon-success {
+        color: #059669;
+        background: #ecfdf5;
+      }
 
-      .vo-toast__close {
-        flex: none;
+      .vo-toast-icon-error {
+        color: #dc2626;
+        background: #fef2f2;
+      }
+
+      .vo-toast-content {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .vo-toast-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .vo-toast-message {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .vo-toast-close {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 24px; height: 24px;
+        padding: 3px;
         border: none;
         background: transparent;
         color: #94a3b8;
         cursor: pointer;
-        padding: 0;
-        transition: color 0.15s ease;
       }
-      .vo-toast__close:hover { color: #475569; }
+
+      .vo-toast-close:hover {
+        color: #334155;
+      }
+
+      @media (max-width: 480px) {
+        .vo-page {
+          padding: 22px 15px;
+        }
+
+        .vo-card {
+          padding: 32px 19px;
+          border-radius: 22px;
+        }
+
+        .vo-title {
+          font-size: 25px;
+        }
+
+        .vo-otprow {
+          gap: 7px;
+        }
+
+        .vo-otpbox {
+          width: 43px;
+          height: 52px;
+          font-size: 21px;
+        }
+
+        .vo-dot-pattern {
+          display: none;
+        }
+
+        .vo-toast {
+          top: 12px;
+          right: 12px;
+          width: calc(100% - 24px);
+        }
+      }
     `}</style>
   );
 }

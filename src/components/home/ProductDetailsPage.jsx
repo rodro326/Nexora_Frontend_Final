@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
@@ -23,10 +24,15 @@ export default function ProductDetailsPage() {
 
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [activeTab, setActiveTab] = useState("specification");
-  const [quantity, setQuantity] = useState(1);
 
-  // Cart success toast
+  const [quantity, setQuantity] = useState(1);
+  const [quantityInput, setQuantityInput] = useState("1");
+
   const [cartToast, setCartToast] = useState(false);
+
+  // =====================================================
+  // FETCH PRODUCT
+  // =====================================================
 
   useEffect(() => {
     let isMounted = true;
@@ -35,10 +41,14 @@ export default function ProductDetailsPage() {
       setLoading(true);
       setNotFound(false);
       setQuantity(1);
+      setQuantityInput("1");
       setActiveTab("specification");
 
       try {
-        const res = await axios.get(`${API_BASE}/api/products/${id}`);
+        const res = await axios.get(
+          `${API_BASE}/api/products/${id}`
+        );
+
         const data = res.data?.data || res.data;
 
         if (!isMounted) return;
@@ -70,6 +80,10 @@ export default function ProductDetailsPage() {
     };
   }, [id]);
 
+  // =====================================================
+  // FETCH RELATED PRODUCTS
+  // =====================================================
+
   useEffect(() => {
     let isMounted = true;
 
@@ -77,10 +91,14 @@ export default function ProductDetailsPage() {
       if (!product) return;
 
       const categoryId =
-        product.category_id ?? product.category?.id ?? null;
+        product.category_id ??
+        product.category?.id ??
+        null;
 
       try {
-        const res = await axios.get(`${API_BASE}/api/products`);
+        const res = await axios.get(
+          `${API_BASE}/api/products`
+        );
 
         const all = res.data?.data || res.data || [];
 
@@ -91,9 +109,9 @@ export default function ProductDetailsPage() {
             p.category_id ?? p.category?.id ?? null;
 
           return (
-            p.id !== product.id &&
+            Number(p.id) !== Number(product.id) &&
             categoryId !== null &&
-            pCategoryId === categoryId
+            Number(pCategoryId) === Number(categoryId)
           );
         });
 
@@ -112,7 +130,10 @@ export default function ProductDetailsPage() {
     };
   }, [product]);
 
-  // ---------- Loading state ----------
+  // =====================================================
+  // LOADING STATE
+  // =====================================================
+
   if (loading) {
     return (
       <div
@@ -158,7 +179,6 @@ export default function ProductDetailsPage() {
             from {
               transform: rotate(0deg);
             }
-
             to {
               transform: rotate(360deg);
             }
@@ -168,7 +188,10 @@ export default function ProductDetailsPage() {
     );
   }
 
-  // ---------- Not found state ----------
+  // =====================================================
+  // NOT FOUND STATE
+  // =====================================================
+
   if (notFound || !product) {
     return (
       <div
@@ -206,8 +229,8 @@ export default function ProductDetailsPage() {
               margin: 0,
             }}
           >
-            The product you're looking for doesn't exist or may
-            have been removed.
+            The product you're looking for doesn't exist
+            or may have been removed.
           </p>
 
           <button
@@ -231,7 +254,9 @@ export default function ProductDetailsPage() {
     );
   }
 
-  // ---------- Derived data ----------
+  // =====================================================
+  // DERIVED DATA
+  // =====================================================
 
   const brand =
     product.brand?.name || "Unknown Brand";
@@ -255,14 +280,15 @@ export default function ProductDetailsPage() {
       Number(product.discount_price)
     : 0;
 
-  const discountPercent = hasDiscount
-    ? Math.round(
-        ((Number(product.price) -
-          Number(product.discount_price)) /
-          Number(product.price)) *
-          100
-      )
-    : 0;
+  const discountPercent =
+    hasDiscount && Number(product.price) > 0
+      ? Math.round(
+          ((Number(product.price) -
+            Number(product.discount_price)) /
+            Number(product.price)) *
+            100
+        )
+      : 0;
 
   const stockCount = Number(product.stock) || 0;
 
@@ -273,15 +299,145 @@ export default function ProductDetailsPage() {
       ? "Low Stock"
       : "In Stock";
 
-  const rating = Number(product.rating) || 4.5;
+  const warrantyText = product.warranty || "";
 
-  const reviewsCount =
-    Number(product.reviews_count) || 0;
+  // =====================================================
+  // QUANTITY FUNCTIONS
+  // =====================================================
 
-  const warrantyText =
-    product.warranty || "";
+  const handleDecrease = () => {
+    const newQuantity = Math.max(1, quantity - 1);
 
-  // Safely parse specification JSON
+    setQuantity(newQuantity);
+    setQuantityInput(String(newQuantity));
+  };
+
+  const handleIncrease = () => {
+    const newQuantity = Math.min(
+      stockCount || 99,
+      quantity + 1
+    );
+
+    setQuantity(newQuantity);
+    setQuantityInput(String(newQuantity));
+  };
+
+  // MANUAL QUANTITY INPUT
+
+  const handleManualQuantity = (value) => {
+    if (!/^\d*$/.test(value)) return;
+  
+    const stock = stockCount;
+  
+    // Empty input temporarily allow typing
+    if (value === "") {
+      setQuantityInput("");
+      return;
+    }
+  
+    const entered = Number(value);
+  
+    
+    if (entered > stock) {
+      setQuantityInput(String(stock));
+      setQuantity(stock);
+      return;
+    }
+  
+    setQuantityInput(value);
+  };
+
+  // SAVE MANUAL QUANTITY
+
+  const handleQuantityBlur = () => {
+    const stock = Math.max(1, stockCount || 1);
+  
+    const entered = Number.parseInt(quantityInput, 10);
+  
+    const finalQuantity = Number.isNaN(entered)
+      ? 1
+      : Math.max(1, Math.min(entered, stock));
+  
+    setQuantity(finalQuantity);
+    setQuantityInput(String(finalQuantity));
+  };
+
+  // =====================================================
+  // ADD TO CART
+  // =====================================================
+
+  const handleAddToCart = () => {
+    if (stockCount <= 0) return;
+
+    let cart = [];
+
+    try {
+      const savedCart =
+        localStorage.getItem("nexora_cart");
+
+      cart = savedCart ? JSON.parse(savedCart) : [];
+
+      if (!Array.isArray(cart)) {
+        cart = [];
+      }
+    } catch (error) {
+      cart = [];
+    }
+
+    const existingIndex = cart.findIndex(
+      (item) =>
+        Number(item.id) === Number(product.id)
+    );
+
+    const cartItem = {
+      id: product.id,
+      name: product.name,
+      image: product.image || null,
+      price: Number(displayPrice) || 0,
+      originalPrice: Number(originalPrice) || 0,
+      quantity,
+      stock: stockCount,
+      SKU: product.SKU || "",
+      brand,
+      warranty: warrantyText,
+    };
+
+    if (existingIndex !== -1) {
+      const currentQuantity =
+        Number(cart[existingIndex].quantity) || 0;
+
+      cart[existingIndex] = {
+        ...cart[existingIndex],
+        ...cartItem,
+        quantity: Math.min(
+          currentQuantity + quantity,
+          stockCount || 99
+        ),
+      };
+    } else {
+      cart.push(cartItem);
+    }
+
+    localStorage.setItem(
+      "nexora_cart",
+      JSON.stringify(cart)
+    );
+
+    window.dispatchEvent(
+      new Event("cartUpdated")
+    );
+
+    setCartToast(true);
+
+    setTimeout(() => {
+      setCartToast(false);
+    }, 2500);
+  };
+
+  // =====================================================
+  // SPECIFICATION
+  // =====================================================
+
   let specEntries = [];
 
   if (product.specification) {
@@ -303,109 +459,13 @@ export default function ProductDetailsPage() {
     }
   }
 
-  // ---------- Quantity ----------
-
-  const handleDecrease = () => {
-    setQuantity((q) =>
-      Math.max(1, q - 1)
-    );
-  };
-
-  const handleIncrease = () => {
-    setQuantity((q) =>
-      Math.min(
-        stockCount || 99,
-        q + 1
-      )
-    );
-  };
-
-  // ---------- Add to Cart ----------
-
-  const handleAddToCart = () => {
-    if (stockCount <= 0) {
-      return;
-    }
-
-    let cart = [];
-
-    try {
-      const savedCart =
-        localStorage.getItem("molla_cart");
-
-      cart = savedCart
-        ? JSON.parse(savedCart)
-        : [];
-
-      if (!Array.isArray(cart)) {
-        cart = [];
-      }
-    } catch (error) {
-      cart = [];
-    }
-
-    const existingIndex =
-      cart.findIndex(
-        (item) =>
-          Number(item.id) ===
-          Number(product.id)
-      );
-
-    const cartItem = {
-      id: product.id,
-      name: product.name,
-      image: product.image || null,
-      price:
-        Number(displayPrice) || 0,
-      originalPrice:
-        Number(originalPrice) || 0,
-      quantity,
-      stock: stockCount,
-      sku: product.sku || "",
-      brand,
-      warranty: warrantyText,
-    };
-
-    if (existingIndex !== -1) {
-      const currentQuantity =
-        Number(
-          cart[existingIndex].quantity
-        ) || 0;
-
-      cart[existingIndex] = {
-        ...cart[existingIndex],
-        ...cartItem,
-        quantity: Math.min(
-          currentQuantity + quantity,
-          stockCount || 99
-        ),
-      };
-    } else {
-      cart.push(cartItem);
-    }
-
-    localStorage.setItem(
-      "molla_cart",
-      JSON.stringify(cart)
-    );
-
-    window.dispatchEvent(
-      new Event("cartUpdated")
-    );
-
-    // Show success toast
-    setCartToast(true);
-
-    setTimeout(() => {
-      setCartToast(false);
-    }, 2500);
-  };
+  // =====================================================
+  // MAIN PAGE
+  // =====================================================
 
   return (
     <>
-      {/* ================================
-          CART SUCCESS TOAST
-      ================================= */}
+      {/* CART SUCCESS TOAST */}
 
       {cartToast && (
         <div
@@ -416,60 +476,37 @@ export default function ProductDetailsPage() {
             top: "24px",
             right: "24px",
             zIndex: 9999,
-
             display: "flex",
             alignItems: "center",
             gap: "12px",
-
-            width:
-              "min(360px, calc(100vw - 32px))",
-
+            width: "min(360px, calc(100vw - 32px))",
             padding: "14px 16px",
-
             borderRadius: "14px",
-
             backgroundColor: "#ffffff",
-
-            border:
-              "1px solid #bbf7d0",
-
+            border: "1px solid #bbf7d0",
             boxShadow:
               "0 14px 35px rgba(15, 23, 42, 0.16)",
           }}
         >
-          {/* Success Icon */}
-
           <div
             style={{
               width: "36px",
               height: "36px",
               borderRadius: "50%",
-
-              backgroundColor:
-                "#dcfce7",
-
+              backgroundColor: "#dcfce7",
               color: "#16a34a",
-
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-
               fontSize: "19px",
               fontWeight: 800,
-
               flexShrink: 0,
             }}
           >
             ✓
           </div>
 
-          {/* Toast Text */}
-
-          <div
-            style={{
-              minWidth: 0,
-            }}
-          >
+          <div style={{ minWidth: 0 }}>
             <div
               style={{
                 fontSize: "14px",
@@ -486,7 +523,6 @@ export default function ProductDetailsPage() {
                 fontSize: "12px",
                 lineHeight: 1.4,
                 color: "#64748b",
-
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -498,9 +534,7 @@ export default function ProductDetailsPage() {
         </div>
       )}
 
-      {/* ================================
-          MAIN PAGE
-      ================================= */}
+      {/* MAIN PAGE */}
 
       <div
         style={{
@@ -515,9 +549,7 @@ export default function ProductDetailsPage() {
             padding: "24px",
           }}
         >
-          {/* ================================
-              Breadcrumb
-          ================================= */}
+          {/* BREADCRUMB */}
 
           <div
             style={{
@@ -541,10 +573,7 @@ export default function ProductDetailsPage() {
             </Link>
 
             <ChevronRight
-              style={{
-                width: "14px",
-                height: "14px",
-              }}
+              style={{ width: "14px", height: "14px" }}
             />
 
             {product.category?.name ? (
@@ -578,53 +607,33 @@ export default function ProductDetailsPage() {
             </span>
           </div>
 
-          {/* ================================
-              Main Product Section
-          ================================= */}
+          {/* MAIN PRODUCT SECTION */}
 
           <div
             className="pdp-main-grid"
             style={{
               display: "grid",
-              gridTemplateColumns:
-                "minmax(0, 460px) 1fr",
-
+              gridTemplateColumns: "minmax(0, 460px) 1fr",
               gap: "40px",
-
               backgroundColor: "#ffffff",
-
-              border:
-                "1px solid #eef1f5",
-
+              border: "1px solid #eef1f5",
               borderRadius: "24px",
-
               padding: "32px",
-
               boxSizing: "border-box",
             }}
           >
-            {/* ================================
-                Product Image
-            ================================= */}
+            {/* PRODUCT IMAGE */}
 
             <div
               style={{
                 position: "relative",
                 width: "100%",
-
                 aspectRatio: "4 / 3",
-
-                backgroundColor:
-                  "#fafbfc",
-
+                backgroundColor: "#fafbfc",
                 borderRadius: "18px",
-
                 overflow: "hidden",
-
                 padding: "24px",
-
                 boxSizing: "border-box",
-
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -637,9 +646,7 @@ export default function ProductDetailsPage() {
                   style={{
                     width: "100%",
                     height: "100%",
-
                     objectFit: "contain",
-
                     display: "block",
                   }}
                 />
@@ -648,11 +655,9 @@ export default function ProductDetailsPage() {
                   style={{
                     width: "100%",
                     height: "100%",
-
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-
                     color: "#94a3b8",
                     fontSize: "14px",
                   }}
@@ -665,22 +670,14 @@ export default function ProductDetailsPage() {
                 <span
                   style={{
                     position: "absolute",
-
                     top: "16px",
                     left: "16px",
-
-                    backgroundColor:
-                      "#e11d48",
-
+                    backgroundColor: "#e11d48",
                     color: "#ffffff",
-
                     fontSize: "12px",
                     fontWeight: 700,
-
                     padding: "5px 11px",
-
                     borderRadius: "999px",
-
                     boxShadow:
                       "0 4px 10px rgba(225, 29, 72, 0.25)",
                   }}
@@ -690,9 +687,7 @@ export default function ProductDetailsPage() {
               )}
             </div>
 
-            {/* ================================
-                Product Information
-            ================================= */}
+            {/* PRODUCT INFORMATION */}
 
             <div
               style={{
@@ -700,8 +695,6 @@ export default function ProductDetailsPage() {
                 flexDirection: "column",
               }}
             >
-              {/* Brand */}
-
               <span
                 style={{
                   color: "#2563eb",
@@ -713,32 +706,25 @@ export default function ProductDetailsPage() {
                 {brand}
               </span>
 
-              {/* Product Name */}
-
               <h1
                 style={{
                   fontSize: "28px",
                   fontWeight: 800,
                   color: "#0f172a",
-
-                  margin:
-                    "8px 0 12px",
-
+                  margin: "8px 0 12px",
                   lineHeight: 1.3,
                 }}
               >
                 {title}
               </h1>
 
-              {/* Price */}
+              {/* PRICE */}
 
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-
                   flexWrap: "wrap",
-
                   gap: "12px",
                 }}
               >
@@ -747,9 +733,7 @@ export default function ProductDetailsPage() {
                     fontSize: "32px",
                     fontWeight: 800,
                     color: "#0f172a",
-
-                    letterSpacing:
-                      "-0.01em",
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   &#2547;{displayPrice}
@@ -760,9 +744,7 @@ export default function ProductDetailsPage() {
                     style={{
                       fontSize: "17px",
                       color: "#94a3b8",
-
-                      textDecoration:
-                        "line-through",
+                      textDecoration: "line-through",
                     }}
                   >
                     &#2547;{originalPrice}
@@ -770,68 +752,45 @@ export default function ProductDetailsPage() {
                 )}
               </div>
 
-              {/* Discount */}
+              {/* DISCOUNT */}
 
-              {hasDiscount &&
-                discountAmount > 0 && (
-                  <span
-                    style={{
-                      display:
-                        "inline-flex",
+              {hasDiscount && discountAmount > 0 && (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    width: "fit-content",
+                    alignItems: "center",
+                    backgroundColor: "#ecfdf5",
+                    color: "#16a34a",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    padding: "4px 10px",
+                    borderRadius: "999px",
+                    marginTop: "10px",
+                  }}
+                >
+                  &#2547;{discountAmount} OFF
+                </span>
+              )}
 
-                      width: "fit-content",
-
-                      alignItems: "center",
-
-                      backgroundColor:
-                        "#ecfdf5",
-
-                      color: "#16a34a",
-
-                      fontSize: "12px",
-                      fontWeight: 700,
-
-                      padding: "4px 10px",
-
-                      borderRadius: "999px",
-
-                      marginTop: "10px",
-                    }}
-                  >
-                    &#2547;{discountAmount} OFF
-                  </span>
-                )}
-
-              {/* ================================
-                  Stock + SKU
-              ================================= */}
+              {/* STOCK + SKU */}
 
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-
                   gap: "16px",
-
                   marginTop: "18px",
-
                   flexWrap: "wrap",
                 }}
               >
-                {/* Stock */}
-
                 <span
                   style={{
-                    display:
-                      "inline-flex",
-
+                    display: "inline-flex",
                     alignItems: "center",
-
                     gap: "6px",
-
                     fontSize: "13px",
                     fontWeight: 600,
-
                     color:
                       stockCount === 0
                         ? "#dc2626"
@@ -844,10 +803,7 @@ export default function ProductDetailsPage() {
                     style={{
                       width: "8px",
                       height: "8px",
-
-                      borderRadius:
-                        "50%",
-
+                      borderRadius: "50%",
                       backgroundColor:
                         stockCount === 0
                           ? "#dc2626"
@@ -860,8 +816,6 @@ export default function ProductDetailsPage() {
                   {stockStatus}
                 </span>
 
-                {/* SKU */}
-
                 <span
                   style={{
                     fontSize: "13px",
@@ -870,96 +824,67 @@ export default function ProductDetailsPage() {
                   }}
                 >
                   SKU:{" "}
-                  <span
-                    style={{
-                      color: "#0f172a",
-                    }}
-                  >
-                    {product.sku ||
-                      "N/A"}
+                  <span style={{ color: "#0f172a" }}>
+                    {product.SKU || "N/A"}
                   </span>
                 </span>
               </div>
 
-              {/* Short Description */}
+              {/* SHORT DESCRIPTION */}
 
               {product.short_description && (
                 <p
                   style={{
                     fontSize: "14.5px",
                     color: "#475569",
-
                     lineHeight: 1.7,
-
-                    margin:
-                      "18px 0 0",
+                    margin: "18px 0 0",
                   }}
                 >
-                  {
-                    product.short_description
-                  }
+                  {product.short_description}
                 </p>
               )}
 
-              {/* ================================
-                  Quantity + Add To Cart
-              ================================= */}
+              {/* QUANTITY + ADD TO CART */}
 
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-
                   gap: "16px",
-
                   marginTop: "26px",
-
                   flexWrap: "wrap",
                 }}
               >
-                {/* Quantity Box */}
+                {/* QUANTITY BOX */}
 
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
-
-                    border:
-                      "1.5px solid #e2e8f0",
-
+                    border: "1.5px solid #e2e8f0",
                     borderRadius: "12px",
-
                     overflow: "hidden",
                   }}
                 >
-                  {/* Minus */}
+                  {/* MINUS */}
 
                   <button
-                    onClick={
-                      handleDecrease
-                    }
-                    disabled={
-                      stockCount === 0
-                    }
+                    type="button"
+                    onClick={handleDecrease}
+                    disabled={stockCount === 0 || quantity <= 1}
                     style={{
                       width: "40px",
                       height: "44px",
-
                       display: "flex",
                       alignItems: "center",
-                      justifyContent:
-                        "center",
-
-                      backgroundColor:
-                        "#f8fafc",
-
+                      justifyContent: "center",
+                      backgroundColor: "#f8fafc",
                       border: "none",
-
                       cursor:
-                        stockCount > 0
+                        stockCount > 0 && quantity > 1
                           ? "pointer"
                           : "not-allowed",
-
                       color: "#334155",
                     }}
                   >
@@ -971,52 +896,60 @@ export default function ProductDetailsPage() {
                     />
                   </button>
 
-                  {/* Quantity */}
+                  {/* MANUAL QUANTITY INPUT */}
 
-                  <span
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label="Product quantity"
+                    value={quantityInput}
+                    onChange={(e) =>
+                      handleManualQuantity(e.target.value)
+                    }
+                    onBlur={handleQuantityBlur}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.currentTarget.blur();
+                      }
+                    }}
+                    disabled={stockCount === 0}
                     style={{
                       width: "44px",
-
+                      height: "44px",
                       textAlign: "center",
-
                       fontSize: "15px",
-
                       fontWeight: 700,
-
                       color: "#0f172a",
+                      backgroundColor: "#ffffff",
+                      border: "none",
+                      outline: "none",
+                      padding: 0,
+                      cursor: "text",
                     }}
-                  >
-                    {quantity}
-                  </span>
+                  />
 
-                  {/* Plus */}
+                  {/* PLUS */}
 
                   <button
-                    onClick={
-                      handleIncrease
-                    }
+                    type="button"
+                    onClick={handleIncrease}
                     disabled={
-                      stockCount === 0
+                      stockCount === 0 ||
+                      quantity >= stockCount
                     }
                     style={{
                       width: "40px",
                       height: "44px",
-
                       display: "flex",
                       alignItems: "center",
-                      justifyContent:
-                        "center",
-
-                      backgroundColor:
-                        "#f8fafc",
-
+                      justifyContent: "center",
+                      backgroundColor: "#f8fafc",
                       border: "none",
-
                       cursor:
-                        stockCount > 0
+                        stockCount > 0 &&
+                        quantity < stockCount
                           ? "pointer"
                           : "not-allowed",
-
                       color: "#334155",
                     }}
                   >
@@ -1029,54 +962,47 @@ export default function ProductDetailsPage() {
                   </button>
                 </div>
 
-                {/* Add To Cart */}
+                {/* ADD TO CART */}
 
                 <button
-                  onClick={
-                    handleAddToCart
-                  }
-                  disabled={
-                    stockCount === 0
-                  }
+                  type="button"
+                  onClick={() => {
+                    handleQuantityBlur();
+                    handleAddToCart();
+                  }}
+                  disabled={stockCount === 0}
                   style={{
                     flex: 1,
-
                     minWidth: "200px",
-
                     display: "flex",
                     alignItems: "center",
-                    justifyContent:
-                      "center",
-
-                    gap: "8px",
-
-                    backgroundColor:
+                    justifyContent: "center",
+                    gap: "10px",
+                    background:
                       stockCount === 0
                         ? "#cbd5e1"
-                        : "#2563eb",
-
+                        : "linear-gradient(145deg, #a78bfa 0%, #7c3aed 50%, #5b21b6 100%)",
                     color: "#ffffff",
-
-                    fontWeight: 600,
-
+                    fontWeight: 700,
                     fontSize: "15px",
-
-                    border: "none",
-
-                    borderRadius: "12px",
-
-                    padding: "13px",
-
+                    border: "1px solid #8b5cf6",
+                    borderRadius: "50px",
+                    padding: "14px 22px",
                     cursor:
                       stockCount > 0
                         ? "pointer"
                         : "not-allowed",
+                    boxShadow:
+                      stockCount === 0
+                        ? "none"
+                        : "0 6px 0 #4c1d95, 0 9px 18px rgba(91, 33, 182, 0.3)",
+                    transition: "all 0.2s ease",
                   }}
                 >
                   <ShoppingCart
                     style={{
-                      width: "18px",
-                      height: "18px",
+                      width: "20px",
+                      height: "20px",
                     }}
                   />
 
@@ -1086,25 +1012,16 @@ export default function ProductDetailsPage() {
             </div>
           </div>
 
-          {/* ================================
-              Warranty
-          ================================= */}
+          {/* WARRANTY */}
 
           <div
             style={{
               backgroundColor: "#ffffff",
-
-              border:
-                "1px solid #eef1f5",
-
+              border: "1px solid #eef1f5",
               borderRadius: "24px",
-
               marginTop: "24px",
-
               padding: "8px",
-
-              boxSizing:
-                "border-box",
+              boxSizing: "border-box",
             }}
           >
             <div
@@ -1115,28 +1032,15 @@ export default function ProductDetailsPage() {
               }}
             >
               <button
-                onClick={() =>
-                  setActiveTab(
-                    "warranty"
-                  )
-                }
+                onClick={() => setActiveTab("warranty")}
                 style={{
-                  padding:
-                    "12px 22px",
-
+                  padding: "12px 22px",
                   borderRadius: "12px",
-
                   border: "none",
-
                   fontSize: "14.5px",
-
                   fontWeight: 700,
-
                   cursor: "pointer",
-
-                  backgroundColor:
-                    "#2563eb",
-
+                  backgroundColor: "#2563eb",
                   color: "#ffffff",
                 }}
               >
@@ -1146,18 +1050,14 @@ export default function ProductDetailsPage() {
 
             <div
               style={{
-                padding:
-                  "12px 24px 28px",
+                padding: "12px 24px 28px",
               }}
             >
               <p
                 style={{
                   color: "#334155",
-
                   fontSize: "14.5px",
-
                   lineHeight: 1.7,
-
                   margin: 0,
                 }}
               >
@@ -1166,39 +1066,25 @@ export default function ProductDetailsPage() {
             </div>
           </div>
 
-          {/* ================================
-              Product Description
-          ================================= */}
+          {/* PRODUCT DESCRIPTION */}
 
           {product.description && (
             <div
               style={{
-                backgroundColor:
-                  "#ffffff",
-
-                border:
-                  "1px solid #eef1f5",
-
+                backgroundColor: "#ffffff",
+                border: "1px solid #eef1f5",
                 borderRadius: "24px",
-
                 marginTop: "24px",
-
                 padding: "28px",
-
-                boxSizing:
-                  "border-box",
+                boxSizing: "border-box",
               }}
             >
               <h2
                 style={{
                   fontSize: "19px",
-
                   fontWeight: 800,
-
                   color: "#0f172a",
-
-                  margin:
-                    "0 0 14px",
+                  margin: "0 0 14px",
                 }}
               >
                 Product Description
@@ -1207,15 +1093,10 @@ export default function ProductDetailsPage() {
               <p
                 style={{
                   fontSize: "14.5px",
-
                   color: "#475569",
-
                   lineHeight: 1.8,
-
                   margin: 0,
-
-                  whiteSpace:
-                    "pre-line",
+                  whiteSpace: "pre-line",
                 }}
               >
                 {product.description}
@@ -1223,29 +1104,21 @@ export default function ProductDetailsPage() {
             </div>
           )}
 
-          {/* ================================
-              Related Products
-          ================================= */}
+          {/* RELATED PRODUCTS */}
 
-          {relatedProducts.length >
-            0 && (
+          {relatedProducts.length > 0 && (
             <div
               style={{
                 marginTop: "40px",
-
                 marginBottom: "40px",
               }}
             >
               <h2
                 style={{
                   fontSize: "22px",
-
                   fontWeight: 800,
-
                   color: "#0f172a",
-
-                  margin:
-                    "0 0 20px",
+                  margin: "0 0 20px",
                 }}
               >
                 Related Products
@@ -1254,40 +1127,26 @@ export default function ProductDetailsPage() {
               <div
                 style={{
                   display: "grid",
-
                   gridTemplateColumns:
                     "repeat(auto-fill, minmax(240px, 1fr))",
-
                   gap: "20px",
                 }}
               >
-                {relatedProducts.map(
-                  (relatedProduct) => (
-                    <ProductCard
-                      key={
-                        relatedProduct.id
-                      }
-                      product={
-                        relatedProduct
-                      }
-                      onViewSpecification={(
-                        p
-                      ) =>
-                        navigate(
-                          `/products/${p.id}`
-                        )
-                      }
-                    />
-                  )
-                )}
+                {relatedProducts.map((relatedProduct) => (
+                  <ProductCard
+                    key={relatedProduct.id}
+                    product={relatedProduct}
+                    onViewSpecification={(p) =>
+                      navigate(`/products/${p.id}`)
+                    }
+                  />
+                ))}
               </div>
             </div>
           )}
         </div>
 
-        {/* ================================
-            Responsive CSS
-        ================================= */}
+        {/* RESPONSIVE CSS */}
 
         <style>{`
           @media (max-width: 860px) {

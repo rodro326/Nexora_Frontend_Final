@@ -150,6 +150,7 @@ import ServiceRequestList from "../pages/admin/service/ServiceRequestList";
 
 import TechnicianDashboard from "../pages/technician/TechnicianDashboard";
 import MyAssignmentView from "../pages/technician/assignments/MyAssignmentView";
+import SalesReport from "../components/admin/SalesReport";
 
 // =====================================================
 // STORAGE HELPER
@@ -336,6 +337,7 @@ function AppRouter() {
             path="/categories"
             element={<Categories />}
           />
+
 
           {/* SHOP */}
 
@@ -594,6 +596,12 @@ function AppRouter() {
               path="/admin/dashboard"
               element={<Dashboard />}
             />
+                      {/* Sales Report */}
+
+          <Route
+  path="/admin/sales-report"
+  element={<SalesReport />}
+/>
 
             <Route
               path="/admin/notifications"

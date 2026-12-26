@@ -231,7 +231,7 @@ const styles = `
     color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
   }
   @media (min-width: 640px) {
     .vt-name { font-size: 24px; }
@@ -258,7 +258,7 @@ const styles = `
   .vt-spec-chip span {
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
   }
   .vt-status-badge {
     display: inline-flex;

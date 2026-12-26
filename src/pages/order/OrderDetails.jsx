@@ -740,7 +740,7 @@ export default function OrderDetails() {
                         <span>
                           SKU:{" "}
                           <strong>
-                            {product.sku || "-"}
+                            {product.SKU || "-"}
                           </strong>
                         </span>
 
@@ -816,15 +816,7 @@ export default function OrderDetails() {
                 </span>
               </div>
 
-              <div className="ods-summaryrow">
-                <span className="ods-summaryrow__label">
-                  Installation
-                </span>
-
-                <span className="ods-summaryrow__value ods-text-green">
-                  Free
-                </span>
-              </div>
+              
 
               <div className="ods-summarytotal">
                 <span className="ods-summarytotal__label">
@@ -1374,7 +1366,7 @@ function Styles() {
       .ods-productdetails__name {
         margin: 0;
         overflow: hidden;
-        text-overflow: ellipsis;
+        text-overflow: ellMobileis;
         white-space: nowrap;
         font-size: 16px;
         font-weight: 800;

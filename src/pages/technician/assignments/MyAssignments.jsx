@@ -1859,7 +1859,7 @@ export default function MyAssignments() {
                                         overflow:
                                           "hidden",
                                         textOverflow:
-                                          "ellipsis",
+                                          "ellMobileis",
                                         whiteSpace:
                                           "nowrap",
                                       }}

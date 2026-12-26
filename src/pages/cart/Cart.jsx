@@ -15,6 +15,7 @@ export default function Cart() {
   const navigate = useNavigate();
 
   const [cart, setCart] = useState([]);
+  const [quantityInputs, setQuantityInputs] = useState({});
 
   // =====================================================
   // LOAD CART
@@ -22,7 +23,7 @@ export default function Cart() {
 
   const loadCart = () => {
     try {
-      const savedCart = localStorage.getItem("molla_cart");
+      const savedCart = localStorage.getItem("nexora_cart");
 
       if (!savedCart) {
         setCart([]);
@@ -67,7 +68,7 @@ export default function Cart() {
     setCart(updatedCart);
 
     localStorage.setItem(
-      "molla_cart",
+      "nexora_cart",
       JSON.stringify(updatedCart)
     );
 
@@ -76,10 +77,16 @@ export default function Cart() {
 
   // =====================================================
   // INCREASE QUANTITY
-  // Maximum same product quantity = 7
+  // Quantity cannot exceed available stock.
   // =====================================================
 
   const increaseQuantity = (id) => {
+    setQuantityInputs((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
     const updatedCart = cart.map((item) => {
       if (Number(item.id) !== Number(id)) {
         return item;
@@ -88,12 +95,6 @@ export default function Cart() {
       const currentQuantity = Number(item.quantity) || 1;
       const stock = Number(item.stock) || 99;
 
-      // Maximum 7 of the same product
-      if (currentQuantity >= 7) {
-        return item;
-      }
-
-      // Stock limit
       if (currentQuantity >= stock) {
         return item;
       }
@@ -109,9 +110,16 @@ export default function Cart() {
 
   // =====================================================
   // DECREASE QUANTITY
+  // Minimum quantity is 1.
   // =====================================================
 
   const decreaseQuantity = (id) => {
+    setQuantityInputs((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
     const updatedCart = cart.map((item) => {
       if (Number(item.id) !== Number(id)) {
         return item;
@@ -133,6 +141,35 @@ export default function Cart() {
   };
 
   // =====================================================
+  // MANUAL QUANTITY INPUT
+  // Minimum 1; maximum is the available product stock.
+  // =====================================================
+
+  const updateQuantity = (id, value) => {
+    const item = cart.find(
+      (cartItem) => Number(cartItem.id) === Number(id)
+    );
+  
+    if (!item) return;
+  
+    const stock = Math.max(1, Number(item.stock) || 1);
+  
+    const enteredQuantity = Number.parseInt(value, 10);
+  
+    const quantity = Number.isNaN(enteredQuantity)
+      ? 1
+      : Math.max(1, Math.min(enteredQuantity, stock));
+  
+    const updatedCart = cart.map((cartItem) =>
+      Number(cartItem.id) === Number(id)
+        ? { ...cartItem, quantity }
+        : cartItem
+    );
+  
+    saveCart(updatedCart);
+  };
+
+  // =====================================================
   // REMOVE ITEM
   // =====================================================
 
@@ -149,7 +186,7 @@ export default function Cart() {
   // =====================================================
 
   const clearCart = () => {
-    localStorage.removeItem("molla_cart");
+    localStorage.removeItem("nexora_cart");
 
     setCart([]);
 
@@ -540,7 +577,7 @@ export default function Cart() {
                         marginBottom: "5px",
                       }}
                     >
-                      {item.brand || "Molla IPS"}
+                      {item.brand || "nexora Mobile"}
                     </div>
 
                     <h2
@@ -556,7 +593,7 @@ export default function Cart() {
                       {item.name}
                     </h2>
 
-                    {item.sku && (
+                    {item.SKU && (
                       <p
                         style={{
                           margin: "5px 0 0",
@@ -565,7 +602,7 @@ export default function Cart() {
                           overflowWrap: "anywhere",
                         }}
                       >
-                        SKU: {item.sku}
+                        SKU: {item.SKU}
                       </p>
                     )}
 
@@ -634,17 +671,60 @@ export default function Cart() {
                         <FiMinus size={14} />
                       </button>
 
-                      <span
-                        style={{
-                          width: "38px",
-                          textAlign: "center",
-                          fontSize: "13px",
-                          fontWeight: 700,
-                          color: "#0f172a",
-                        }}
-                      >
-                        {item.quantity}
-                      </span>
+                      <input
+  type="number"
+  min="1"
+  max={Number(item.stock) || 1}
+  value={quantityInputs[item.id] ?? String(item.quantity)}
+  onChange={(e) => {
+    const value = e.target.value;
+
+    // Allow temporary empty input while typing.
+    if (value === "") {
+      setQuantityInputs((prev) => ({
+        ...prev,
+        [item.id]: "",
+      }));
+      return;
+    }
+
+    const stock = Math.max(1, Number(item.stock) || 1);
+    const entered = Number(value);
+
+    // Never allow manual input above stock.
+    const limitedValue = Math.min(entered, stock);
+
+    setQuantityInputs((prev) => ({
+      ...prev,
+      [item.id]: String(limitedValue),
+    }));
+  }}
+  onBlur={(e) => {
+    updateQuantity(item.id, e.target.value);
+
+    setQuantityInputs((prev) => {
+      const next = { ...prev };
+      delete next[item.id];
+      return next;
+    });
+  }}
+  onKeyDown={(e) => {
+    if (e.key === "Enter") {
+      e.currentTarget.blur();
+    }
+  }}
+  style={{
+    width: "55px",
+    height: "38px",
+    border: "none",
+    outline: "none",
+    textAlign: "center",
+    fontSize: "14px",
+    fontWeight: 700,
+    color: "#0f172a",
+    backgroundColor: "#ffffff",
+  }}
+/>
 
                       <button
                         type="button"
@@ -652,27 +732,26 @@ export default function Cart() {
                           increaseQuantity(item.id)
                         }
                         disabled={
-                          Number(item.quantity) >= 7 ||
                           Number(item.quantity) >=
-                            Number(item.stock || 99)
+                          Number(item.stock || 99)
                         }
                         style={{
                           width: "32px",
                           height: "34px",
                           border: "none",
                           backgroundColor:
-                            Number(item.quantity) >= 7
+                            Number(item.quantity) >= Number(item.stock || 99)
                               ? "#f1f5f9"
                               : "#f8fafc",
                           color:
-                            Number(item.quantity) >= 7
+                            Number(item.quantity) >= Number(item.stock || 99)
                               ? "#cbd5e1"
                               : "#475569",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor:
-                            Number(item.quantity) >= 7
+                            Number(item.quantity) >= Number(item.stock || 99)
                               ? "not-allowed"
                               : "pointer",
                         }}

@@ -11,7 +11,7 @@ const schedule = [
     date: "12 August 2026",
     time: "10:00 AM",
     customer: "Rahim Ahmed",
-    service: "IPS Installation",
+    service: "Mobile Installation",
     location: "Dhaka",
     status: "Pending",
   },

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 /**
  * Refund & Cancellation Policy Page
- * Molla IPS & Solar
+ * Nexora
  * Built with raw CSS
  */
 
@@ -282,7 +282,7 @@ const importantInfo = [
   "Only paid online orders are eligible for a refund request.",
   "A refund request cannot be submitted more than once for the same order.",
   "Refund requests are reviewed by the admin before the refund is processed.",
-  "Requests submitted after the 3-hour refund period are not eligible.",
+  "Requests submitted after the 24-hour refund period are not eligible.",
 ];
 
 const trustBar = [
@@ -324,7 +324,7 @@ function Hero() {
           <div className="hero-badge">
             <span className="hero-badge-dot" />
             <span className="hero-badge-label">
-              Molla IPS &amp; Solar
+              nexora Mobile &amp; Solar
             </span>
           </div>
 
@@ -340,7 +340,7 @@ function Hero() {
             completing your payment or placing your order.
           </p>
 
-          <div className="hero-chips">
+          <div className="hero-chMobile">
             <div className="hero-chip">
               <ShieldIcon className="icon-16 icon-emerald" />
               Secure Policy
@@ -685,7 +685,7 @@ function Footer() {
             </p>
 
             <p className="footer-about">
-              Reliable IPS and solar solutions for homes,
+              Reliable Mobile and solar solutions for homes,
               businesses and everyday power needs.
             </p>
           </div>
@@ -750,7 +750,7 @@ function Footer() {
                 <MailIcon className="icon-16 icon-emerald-light" />
 
                 <span>
-                  support@mollaeips.com
+                  support@nexora.com
                 </span>
               </li>
 
@@ -773,7 +773,7 @@ function Footer() {
 
         <div className="footer-bottom-inner">
           <p className="footer-copyright">
-            © 2024 Molla IPS &amp; Solar. All rights reserved.
+            © 2024 nexora Mobile &amp; Solar. All rights reserved.
           </p>
         </div>
       </div>
@@ -1094,7 +1094,7 @@ export default function RefundCancellationPolicy() {
           color: #475569;
         }
 
-        .hero-chips {
+        .hero-chMobile {
           margin-top: 24px;
           display: flex;
           flex-wrap: wrap;

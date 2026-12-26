@@ -20,7 +20,7 @@ export default function CODPayment() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const storedCheckout = localStorage.getItem("molla_checkout");
+    const storedCheckout = localStorage.getItem("nexora_checkout");
 
     if (!storedCheckout) {
       navigate("/cart");
@@ -197,7 +197,7 @@ export default function CODPayment() {
       };
 
       localStorage.setItem(
-        "molla_payment",
+        "nexora_payment",
         JSON.stringify(paymentData)
       );
 
@@ -209,7 +209,7 @@ export default function CODPayment() {
 
       if (data.order) {
         localStorage.setItem(
-          "molla_order",
+          "nexora_order",
           JSON.stringify(data.order)
         );
       }
@@ -307,7 +307,7 @@ export default function CODPayment() {
                 viewBox="0 0 220 180"
                 className="cod-illustration__svg"
               >
-                <ellipse
+                <ellMobilee
                   cx="140"
                   cy="150"
                   rx="90"

@@ -101,8 +101,8 @@ function InventoryList() {
     const name =
       product.name?.toLowerCase() || "";
 
-    const sku =
-      product.sku?.toLowerCase() || "";
+    const SKU =
+      product.SKU?.toLowerCase() || "";
 
     const id =
       String(product.id);
@@ -112,7 +112,7 @@ function InventoryList() {
 
     return (
       name.includes(search) ||
-      sku.includes(search) ||
+      SKU.includes(search) ||
       id.includes(search) ||
       status.includes(search)
     );
@@ -242,7 +242,7 @@ function InventoryList() {
       color: "#0f172a",
     },
 
-    sku: {
+    SKU: {
       fontSize: "13px",
       fontWeight: 600,
       color: "#64748b",
@@ -317,7 +317,7 @@ function InventoryList() {
       color: "#0f172a",
     },
 
-    mobileSku: {
+    mobileSKU: {
       margin: "4px 0 0",
       fontSize: "12px",
       color: "#64748b",
@@ -396,7 +396,7 @@ function InventoryList() {
           onChange={(e) =>
             setSearchTerm(e.target.value)
           }
-          placeholder="Search product, SKU, ID or stock status..."
+          placeholder="Search product, Product SKU, ID or stock status..."
           style={styles.searchInput}
         />
       </div>
@@ -453,7 +453,7 @@ function InventoryList() {
                   </th>
 
                   <th style={styles.th}>
-                    SKU
+                    Product SKU
                   </th>
 
                   <th style={styles.th}>
@@ -535,9 +535,9 @@ function InventoryList() {
                         {/* SKU */}
                         <td style={styles.td}>
                           <span
-                            style={styles.sku}
+                            style={styles.SKU}
                           >
-                            {product.sku || "-"}
+                            {product.SKU || "-"}
                           </span>
                         </td>
 
@@ -676,11 +676,11 @@ function InventoryList() {
 
                       <p
                         style={
-                          styles.mobileSku
+                          styles.mobileSKU
                         }
                       >
                         #{product.id} ·{" "}
-                        {product.sku || "-"}
+                        {product.SKU || "-"}
                       </p>
                     </div>
 

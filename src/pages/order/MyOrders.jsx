@@ -299,13 +299,13 @@ export default function MyOrders() {
           product?.name || ""
         ).toLowerCase();
 
-        const sku = String(
-          product?.sku || ""
+        const SKU = String(
+          product?.SKU || ""
         ).toLowerCase();
 
         return (
           productName.includes(query) ||
-          sku.includes(query)
+          SKU.includes(query)
         );
       });
 
@@ -808,7 +808,7 @@ export default function MyOrders() {
                                       <span>
                                         SKU:{" "}
                                         <strong>
-                                          {product.sku ||
+                                          {product.SKU ||
                                             "-"}
                                         </strong>
                                       </span>
@@ -1069,7 +1069,7 @@ export default function MyOrders() {
                 </h3>
 
                 <p>
-                  SKU: {reviewProduct.sku || "-"}
+                  SKU: {reviewProduct.SKU || "-"}
                 </p>
 
                 <p>

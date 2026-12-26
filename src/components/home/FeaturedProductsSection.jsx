@@ -301,7 +301,7 @@ export default function FeaturedProducts() {
               margin: 0,
             }}
           >
-            Featured Products
+            Products
           </h2>
 
           <p
@@ -394,7 +394,7 @@ export default function FeaturedProducts() {
                 wordBreak: "break-word",
               }}
             >
-              Featured Products
+               Products
             </h2>
 
             <p

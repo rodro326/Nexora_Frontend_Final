@@ -337,7 +337,7 @@ const styles = `
     color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
   }
   .tl-tech-email-row {
     margin-top: 4px;
@@ -351,7 +351,7 @@ const styles = `
   .tl-tech-email-row span {
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
   }
   .tl-phone-cell {
     display: flex;
@@ -571,7 +571,7 @@ const styles = `
     color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
   }
   .tl-mobile-email {
     margin-top: 4px;
@@ -579,7 +579,7 @@ const styles = `
     color: #64748b;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
   }
   .tl-mobile-id {
     margin-top: 8px;
@@ -908,7 +908,7 @@ export default function TechnicianList() {
           </h1>
 
           <p className="tl-subtitle">
-            Manage technicians working with Molla IPS & Solar House.
+            Manage technicians working with Nexora.
           </p>
         </div>
 

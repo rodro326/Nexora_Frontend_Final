@@ -19,7 +19,7 @@ const featureData = {
     iconBg: "#eaf0ff",
     iconColor: "#2563eb",
     description:
-      "Molla IPS & Solar only provides 100% genuine and authentic products. We source our IPS, UPS, batteries, solar panels, inverters, and accessories from trusted manufacturers and authorized sources. This ensures that you receive original products with reliable performance and long-lasting quality.",
+      "Nexora only provides 100% genuine and authentic products. We source our Mobile, UPS, batteries, solar panels, inverters, and accessories from trusted manufacturers and authorized sources. This ensures that you receive original products with reliable performance and long-lasting quality.",
   },
 
   warranty: {
@@ -49,7 +49,7 @@ const featureData = {
     iconBg: "#f3ebff",
     iconColor: "#7c3aed",
     description:
-      "Our professional installation service helps ensure that your IPS, inverter, battery, and solar systems are installed correctly and safely. Our experienced technicians focus on proper wiring, configuration, testing, and system setup.",
+      "Our E-Commerce platform helps to ",
   },
 
   payment: {
@@ -255,7 +255,7 @@ export default function WhyChooseDetail() {
                 marginBottom: "10px",
               }}
             >
-              Why Choose Molla IPS & Solar
+              Why Choose Nexora
             </div>
 
             {/* TITLE */}

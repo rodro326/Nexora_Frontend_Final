@@ -8,7 +8,7 @@ const checklist = [
 ];
 
 const recommendations = [
-  { label: "Recommended IPS", value: "Rahimafrooz 1200VA" },
+  { label: "Recommended Mobile", value: "Rahimafrooz 1200VA" },
   { label: "Battery", value: "200Ah Tall Tubular" },
   { label: "Solar (Optional)", value: "400W Panel" },
 ];
@@ -320,7 +320,7 @@ export default function AiRecommendationBanner() {
         }
       `}</style>
 
-      <div className="ai-inner">
+      {/* <div className="ai-inner">
         <div className="ai-card">
           <div className="ai-left">
             <span className="ai-badge">
@@ -332,7 +332,7 @@ export default function AiRecommendationBanner() {
 
             <p className="ai-desc">
               Our AI analyzes your home's power needs, budget, and usage
-              patterns to recommend the perfect IPS, battery, and solar
+              patterns to recommend the perfect Mobile, battery, and solar
               solution.
             </p>
 
@@ -394,7 +394,7 @@ export default function AiRecommendationBanner() {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </section>
   );
 }

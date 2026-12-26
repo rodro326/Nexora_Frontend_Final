@@ -326,7 +326,7 @@ export default function Invoice() {
     order.invoice_number ||
     order.invoiceNumber ||
     `INV-${String(order.id || orderId).replace(
-      "MOLLA-",
+      "NEXO-",
       ""
     )}`;
 
@@ -441,18 +441,17 @@ export default function Invoice() {
 
                   <div>
                     <h1 className="inv-brand__name">
-                      MOLLA
+                      NEXORA
                     </h1>
 
                     <p className="inv-brand__sub">
-                      IPS &amp; Solar House
+                      Mobile &amp; Electroniccs
                     </p>
                   </div>
                 </div>
 
                 <p className="inv-brand__desc">
-                  Quality IPS, battery and solar solutions
-                  with reliable installation service.
+                  Mobile and Electronics
                 </p>
               </div>
 
@@ -686,9 +685,9 @@ export default function Invoice() {
                         unitPrice * quantity
                     );
 
-                    const sku =
-                      product.sku ||
-                      item.sku ||
+                    const SKU =
+                      product.SKU ||
+                      item.SKU ||
                       product.SKU ||
                       item.SKU ||
                       "-";
@@ -715,7 +714,7 @@ export default function Invoice() {
                         </td>
 
                         <td className="inv-td inv-td--muted">
-                          {sku}
+                          {SKU}
                         </td>
 
                         <td className="inv-td inv-td--center">
@@ -759,9 +758,9 @@ export default function Invoice() {
                     unitPrice * quantity
                 );
 
-                const sku =
-                  product.sku ||
-                  item.sku ||
+                const SKU =
+                  product.SKU ||
+                  item.SKU ||
                   product.SKU ||
                   item.SKU ||
                   "-";
@@ -787,8 +786,8 @@ export default function Invoice() {
                           {name}
                         </p>
 
-                        <p className="inv-mobileitem__sku">
-                          SKU: {sku}
+                        <p className="inv-mobileitem__SKU">
+                          SKU: {SKU}
                         </p>
                       </div>
 
@@ -830,24 +829,16 @@ export default function Invoice() {
                 </div>
 
                 <div className="inv-totalrow">
-                  <span className="inv-totalrow__label">
-                    Delivery
-                  </span>
+  <span className="inv-totalrow__label">
+    Delivery
+  </span>
 
-                  <span className="inv-totalrow__value">
-                    ৳{deliveryFee.toLocaleString()}
-                  </span>
-                </div>
+  <span className="inv-totalrow__value">
+    Included
+  </span>
+</div>
 
-                <div className="inv-totalrow">
-                  <span className="inv-totalrow__label">
-                    Installation
-                  </span>
-
-                  <span className="inv-totalrow__value inv-text-green">
-                    Free
-                  </span>
-                </div>
+                
 
                 <div className="inv-grandtotal">
                   <span className="inv-grandtotal__label">
@@ -874,8 +865,8 @@ export default function Invoice() {
 
             <div>
               <p className="inv-footer__title">
-                Thank you for choosing Molla IPS &amp;
-                Solar House.
+                Thank you for choosing Nexora Mobile &amp;
+                Electroniccs.
               </p>
 
               <p className="inv-footer__sub">
@@ -1296,7 +1287,7 @@ function PrintStyles() {
       .inv-paymentrow__txid {
         max-width: 180px;
         overflow: hidden;
-        text-overflow: ellipsis;
+        text-overflow: ellMobileis;
         white-space: nowrap;
         font-size: 12px;
         font-weight: 700;
@@ -1484,7 +1475,7 @@ function PrintStyles() {
         font-weight: 800;
       }
 
-      .inv-mobileitem__sku {
+      .inv-mobileitem__SKU {
         margin: 4px 0 0;
         font-size: 12px;
         color: #94a3b8;

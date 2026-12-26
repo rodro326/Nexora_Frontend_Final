@@ -27,7 +27,7 @@ export default function Payment() {
   // =====================================================
 
   useEffect(() => {
-    const storedCheckout = localStorage.getItem("molla_checkout");
+    const storedCheckout = localStorage.getItem("nexora_checkout");
 
     if (!storedCheckout) {
       navigate("/cart");
@@ -751,7 +751,7 @@ const PAYMENT_STYLES = `
   .pmt-select-desc {
     margin-top: 3px;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
     white-space: nowrap;
     font-size: 13px;
     color: #94a3b8;
@@ -1049,7 +1049,7 @@ const PAYMENT_STYLES = `
   .pmt-summary-item-name {
     margin: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellMobileis;
     white-space: nowrap;
     font-size: 14px;
     font-weight: 600;

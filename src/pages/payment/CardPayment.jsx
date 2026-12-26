@@ -697,7 +697,7 @@ export default function CardPayment() {
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
-    const storedCheckout = localStorage.getItem("molla_checkout");
+    const storedCheckout = localStorage.getItem("nexora_checkout");
 
     if (!storedCheckout) {
       navigate("/cart");
@@ -871,12 +871,12 @@ delivery_location: checkout.delivery?.location || "",
       };
 
       localStorage.setItem(
-        "molla_payment",
+        "nexora_payment",
         JSON.stringify(paymentData)
       );
 
       localStorage.setItem(
-        "molla_order",
+        "nexora_order",
         JSON.stringify(realOrder)
       );
 
@@ -1216,20 +1216,7 @@ delivery_location: checkout.delivery?.location || "",
                 </span>
               </div>
 
-              <div className="cp-summary-row">
-                <Wrench
-                  size={16}
-                  className="cp-summary-row-icon"
-                />
-
-                <span className="cp-summary-row-label">
-                  Installation
-                </span>
-
-                <span className="cp-summary-row-value free">
-                  Free
-                </span>
-              </div>
+              
             </div>
 
             <div className="cp-total-box">

@@ -80,7 +80,7 @@ export default function ServiceRequest() {
       fee: 300,
     },
     {
-      name: "IPS Service",
+      name: "Mobile Service",
       fee: 700,
     },
     {
@@ -401,7 +401,7 @@ export default function ServiceRequest() {
   // =====================================================
 
   return (
-    <main className="molla-service-request-page">
+    <main className="nexora-service-request-page">
 
       {/* =================================================
           CSS
@@ -409,7 +409,7 @@ export default function ServiceRequest() {
 
       <style>{`
 
-        .molla-service-request-page {
+        .nexora-service-request-page {
           min-height: calc(100vh - 80px);
           background: #f8fafc;
           color: #0f172a;
@@ -424,9 +424,9 @@ export default function ServiceRequest() {
             sans-serif;
         }
 
-        .molla-service-request-page *,
-        .molla-service-request-page *::before,
-        .molla-service-request-page *::after {
+        .nexora-service-request-page *,
+        .nexora-service-request-page *::before,
+        .nexora-service-request-page *::after {
           box-sizing: border-box;
         }
 
@@ -434,7 +434,7 @@ export default function ServiceRequest() {
            NOTIFICATION
         ================================================== */
 
-        .molla-service-notification {
+        .nexora-service-notification {
           position: fixed;
 
           top: 24px;
@@ -463,11 +463,11 @@ export default function ServiceRequest() {
             rgba(15, 23, 42, 0.18);
 
           animation:
-            mollaNotificationIn
+            nexoraNotificationIn
             0.25s ease;
         }
 
-        @keyframes mollaNotificationIn {
+        @keyframes nexoraNotificationIn {
           from {
             opacity: 0;
             transform: translateY(-12px);
@@ -479,17 +479,17 @@ export default function ServiceRequest() {
           }
         }
 
-        .molla-service-notification.success {
+        .nexora-service-notification.success {
           border:
             1px solid #bbf7d0;
         }
 
-        .molla-service-notification.error {
+        .nexora-service-notification.error {
           border:
             1px solid #fecaca;
         }
 
-        .molla-service-notification-icon {
+        .nexora-service-notification-icon {
           width: 44px;
           height: 44px;
 
@@ -502,24 +502,24 @@ export default function ServiceRequest() {
           border-radius: 13px;
         }
 
-        .molla-service-notification.success
-        .molla-service-notification-icon {
+        .nexora-service-notification.success
+        .nexora-service-notification-icon {
           background: #dcfce7;
           color: #16a34a;
         }
 
-        .molla-service-notification.error
-        .molla-service-notification-icon {
+        .nexora-service-notification.error
+        .nexora-service-notification-icon {
           background: #fee2e2;
           color: #dc2626;
         }
 
-        .molla-service-notification-content {
+        .nexora-service-notification-content {
           flex: 1;
           min-width: 0;
         }
 
-        .molla-service-notification-title {
+        .nexora-service-notification-title {
           margin-bottom: 3px;
 
           color: #0f172a;
@@ -528,7 +528,7 @@ export default function ServiceRequest() {
           font-weight: 750;
         }
 
-        .molla-service-notification-message {
+        .nexora-service-notification-message {
           color: #64748b;
 
           font-size: 13px;
@@ -536,7 +536,7 @@ export default function ServiceRequest() {
           line-height: 1.45;
         }
 
-        .molla-service-notification-close {
+        .nexora-service-notification-close {
           width: 28px;
           height: 28px;
 
@@ -555,7 +555,7 @@ export default function ServiceRequest() {
           cursor: pointer;
         }
 
-        .molla-service-notification-close:hover {
+        .nexora-service-notification-close:hover {
           color: #475569;
         }
 
@@ -563,7 +563,7 @@ export default function ServiceRequest() {
            CONTAINER
         ================================================== */
 
-        .molla-service-request-container {
+        .nexora-service-request-container {
           width: 100%;
 
           max-width: 1100px;
@@ -578,7 +578,7 @@ export default function ServiceRequest() {
            BACK
         ================================================== */
 
-        .molla-service-back-btn {
+        .nexora-service-back-btn {
           display: inline-flex;
 
           align-items: center;
@@ -606,7 +606,7 @@ export default function ServiceRequest() {
             transform 0.2s ease;
         }
 
-        .molla-service-back-btn:hover {
+        .nexora-service-back-btn:hover {
           color: #2563eb;
 
           transform:
@@ -617,7 +617,7 @@ export default function ServiceRequest() {
            HEADER
         ================================================== */
 
-        .molla-service-request-header {
+        .nexora-service-request-header {
           text-align: center;
 
           max-width: 760px;
@@ -626,7 +626,7 @@ export default function ServiceRequest() {
             0 auto 26px;
         }
 
-        .molla-service-request-label {
+        .nexora-service-request-label {
           display: inline-flex;
 
           align-items: center;
@@ -644,7 +644,7 @@ export default function ServiceRequest() {
           margin-bottom: 12px;
         }
 
-        .molla-service-request-header h1 {
+        .nexora-service-request-header h1 {
           margin: 0;
 
           color: #0f172a;
@@ -659,7 +659,7 @@ export default function ServiceRequest() {
           font-weight: 800;
         }
 
-        .molla-service-request-header p {
+        .nexora-service-request-header p {
           max-width: 680px;
 
           margin:
@@ -676,7 +676,7 @@ export default function ServiceRequest() {
            GAZIPUR SERVICE NOTICE
         ================================================== */
 
-        .molla-service-area-notice {
+        .nexora-service-area-notice {
           max-width: 790px;
 
           margin:
@@ -708,7 +708,7 @@ export default function ServiceRequest() {
             rgba(37, 99, 235, 0.05);
         }
 
-        .molla-service-area-notice-icon {
+        .nexora-service-area-notice-icon {
           width: 40px;
           height: 40px;
 
@@ -727,13 +727,13 @@ export default function ServiceRequest() {
           color: #2563eb;
         }
 
-        .molla-service-area-notice-content {
+        .nexora-service-area-notice-content {
           flex: 1;
 
           min-width: 0;
         }
 
-        .molla-service-area-notice-title {
+        .nexora-service-area-notice-title {
           margin-bottom: 3px;
 
           color: #1e3a8a;
@@ -743,7 +743,7 @@ export default function ServiceRequest() {
           font-weight: 800;
         }
 
-        .molla-service-area-notice-text {
+        .nexora-service-area-notice-text {
           color: #475569;
 
           font-size: 12px;
@@ -751,7 +751,7 @@ export default function ServiceRequest() {
           line-height: 1.55;
         }
 
-        .molla-service-area-notice-highlight {
+        .nexora-service-area-notice-highlight {
           color: #1d4ed8;
 
           font-weight: 750;
@@ -761,7 +761,7 @@ export default function ServiceRequest() {
            CARD
         ================================================== */
 
-        .molla-service-request-card {
+        .nexora-service-request-card {
           max-width: 790px;
 
           margin: 0 auto;
@@ -784,11 +784,11 @@ export default function ServiceRequest() {
            FORM GROUP
         ================================================== */
 
-        .molla-service-form-group {
+        .nexora-service-form-group {
           margin-bottom: 26px;
         }
 
-        .molla-service-form-label {
+        .nexora-service-form-label {
           display: block;
 
           margin-bottom: 9px;
@@ -800,7 +800,7 @@ export default function ServiceRequest() {
           font-weight: 750;
         }
 
-        .molla-service-required {
+        .nexora-service-required {
           color: #ef4444;
         }
 
@@ -808,7 +808,7 @@ export default function ServiceRequest() {
            SELECT
         ================================================== */
 
-        .molla-service-select {
+        .nexora-service-select {
           width: 100%;
 
           min-height: 52px;
@@ -836,7 +836,7 @@ export default function ServiceRequest() {
             box-shadow 0.2s ease;
         }
 
-        .molla-service-select:focus {
+        .nexora-service-select:focus {
           border-color: #2563eb;
 
           box-shadow:
@@ -848,7 +848,7 @@ export default function ServiceRequest() {
            INPUT
         ================================================== */
 
-        .molla-service-input {
+        .nexora-service-input {
           width: 100%;
 
           min-height: 50px;
@@ -874,7 +874,7 @@ export default function ServiceRequest() {
             box-shadow 0.2s ease;
         }
 
-        .molla-service-input:focus {
+        .nexora-service-input:focus {
           border-color: #2563eb;
 
           box-shadow:
@@ -882,7 +882,7 @@ export default function ServiceRequest() {
             rgba(37, 99, 235, 0.1);
         }
 
-        .molla-service-input::placeholder {
+        .nexora-service-input::placeholder {
           color: #94a3b8;
         }
 
@@ -890,7 +890,7 @@ export default function ServiceRequest() {
            AUTO FEE
         ================================================== */
 
-        .molla-service-fee-box {
+        .nexora-service-fee-box {
           min-height: 50px;
 
           display: flex;
@@ -910,7 +910,7 @@ export default function ServiceRequest() {
           background: #eff6ff;
         }
 
-        .molla-service-fee-label {
+        .nexora-service-fee-label {
           display: flex;
 
           align-items: center;
@@ -924,7 +924,7 @@ export default function ServiceRequest() {
           font-weight: 650;
         }
 
-        .molla-service-fee-value {
+        .nexora-service-fee-value {
           color: #1d4ed8;
 
           font-size: 18px;
@@ -932,7 +932,7 @@ export default function ServiceRequest() {
           font-weight: 800;
         }
 
-        .molla-service-fee-note {
+        .nexora-service-fee-note {
           margin-top: 6px;
 
           color: #94a3b8;
@@ -944,7 +944,7 @@ export default function ServiceRequest() {
            TWO COLUMN
         ================================================== */
 
-        .molla-service-two-column {
+        .nexora-service-two-column {
           display: grid;
 
           grid-template-columns:
@@ -957,7 +957,7 @@ export default function ServiceRequest() {
            TEXTAREA
         ================================================== */
 
-        .molla-service-textarea {
+        .nexora-service-textarea {
           width: 100%;
 
           min-height: 190px;
@@ -989,11 +989,11 @@ export default function ServiceRequest() {
             box-shadow 0.2s ease;
         }
 
-        .molla-service-textarea::placeholder {
+        .nexora-service-textarea::placeholder {
           color: #94a3b8;
         }
 
-        .molla-service-textarea:focus {
+        .nexora-service-textarea:focus {
           border-color: #2563eb;
 
           box-shadow:
@@ -1001,7 +1001,7 @@ export default function ServiceRequest() {
             rgba(37, 99, 235, 0.1);
         }
 
-        .molla-service-character-count {
+        .nexora-service-character-count {
           display: flex;
 
           justify-content: flex-end;
@@ -1017,7 +1017,7 @@ export default function ServiceRequest() {
            COD BOX
         ================================================== */
 
-        .molla-service-cod-box {
+        .nexora-service-cod-box {
           display: flex;
 
           align-items: center;
@@ -1037,7 +1037,7 @@ export default function ServiceRequest() {
           background: #f0fdf4;
         }
 
-        .molla-service-cod-icon {
+        .nexora-service-cod-icon {
           width: 38px;
           height: 38px;
 
@@ -1056,7 +1056,7 @@ export default function ServiceRequest() {
           color: #16a34a;
         }
 
-        .molla-service-cod-content {
+        .nexora-service-cod-content {
           display: flex;
 
           flex-direction: column;
@@ -1064,7 +1064,7 @@ export default function ServiceRequest() {
           gap: 2px;
         }
 
-        .molla-service-cod-title {
+        .nexora-service-cod-title {
           color: #166534;
 
           font-size: 13px;
@@ -1072,7 +1072,7 @@ export default function ServiceRequest() {
           font-weight: 800;
         }
 
-        .molla-service-cod-text {
+        .nexora-service-cod-text {
           color: #4d7c0f;
 
           font-size: 11px;
@@ -1084,7 +1084,7 @@ export default function ServiceRequest() {
            SUBMIT
         ================================================== */
 
-        .molla-service-submit-btn {
+        .nexora-service-submit-btn {
           width: 100%;
 
           min-height: 52px;
@@ -1117,7 +1117,7 @@ export default function ServiceRequest() {
             box-shadow 0.2s ease;
         }
 
-        .molla-service-submit-btn:hover:not(:disabled) {
+        .nexora-service-submit-btn:hover:not(:disabled) {
           background: #1d4ed8;
 
           transform:
@@ -1128,7 +1128,7 @@ export default function ServiceRequest() {
             rgba(37, 99, 235, 0.2);
         }
 
-        .molla-service-submit-btn:disabled {
+        .nexora-service-submit-btn:disabled {
           background: #93c5fd;
 
           cursor: not-allowed;
@@ -1138,7 +1138,7 @@ export default function ServiceRequest() {
            SPINNER
         ================================================== */
 
-        .molla-service-spinner {
+        .nexora-service-spinner {
           width: 17px;
           height: 17px;
 
@@ -1151,11 +1151,11 @@ export default function ServiceRequest() {
           border-radius: 50%;
 
           animation:
-            mollaServiceSpin
+            nexoraServiceSpin
             0.7s linear infinite;
         }
 
-        @keyframes mollaServiceSpin {
+        @keyframes nexoraServiceSpin {
           to {
             transform: rotate(360deg);
           }
@@ -1165,7 +1165,7 @@ export default function ServiceRequest() {
            INFO
         ================================================== */
 
-        .molla-service-info-row {
+        .nexora-service-info-row {
           max-width: 790px;
 
           margin:
@@ -1179,7 +1179,7 @@ export default function ServiceRequest() {
           gap: 12px;
         }
 
-        .molla-service-info-item {
+        .nexora-service-info-item {
           display: flex;
 
           align-items: center;
@@ -1199,7 +1199,7 @@ export default function ServiceRequest() {
           background: #ffffff;
         }
 
-        .molla-service-info-icon {
+        .nexora-service-info-icon {
           width: 34px;
           height: 34px;
 
@@ -1218,7 +1218,7 @@ export default function ServiceRequest() {
           color: #2563eb;
         }
 
-        .molla-service-info-item span {
+        .nexora-service-info-item span {
           color: #475569;
 
           font-size: 11px;
@@ -1232,7 +1232,7 @@ export default function ServiceRequest() {
            LOGIN NOTICE
         ================================================== */
 
-        .molla-service-login-notice {
+        .nexora-service-login-notice {
           max-width: 790px;
 
           margin:
@@ -1267,20 +1267,20 @@ export default function ServiceRequest() {
 
         @media (max-width: 800px) {
 
-          .molla-service-request-container {
+          .nexora-service-request-container {
             padding:
               40px 20px 60px;
           }
 
-          .molla-service-request-card {
+          .nexora-service-request-card {
             padding: 26px;
           }
 
-          .molla-service-info-row {
+          .nexora-service-info-row {
             grid-template-columns: 1fr;
           }
 
-          .molla-service-two-column {
+          .nexora-service-two-column {
             grid-template-columns: 1fr;
           }
 
@@ -1288,52 +1288,52 @@ export default function ServiceRequest() {
 
         @media (max-width: 600px) {
 
-          .molla-service-request-container {
+          .nexora-service-request-container {
             padding:
               30px 16px 50px;
           }
 
-          .molla-service-request-header {
+          .nexora-service-request-header {
             margin-bottom: 22px;
           }
 
-          .molla-service-request-header h1 {
+          .nexora-service-request-header h1 {
             font-size: 36px;
           }
 
-          .molla-service-request-header p {
+          .nexora-service-request-header p {
             font-size: 14px;
           }
 
-          .molla-service-area-notice {
+          .nexora-service-area-notice {
             padding: 14px;
           }
 
-          .molla-service-area-notice-icon {
+          .nexora-service-area-notice-icon {
             width: 36px;
             height: 36px;
             min-width: 36px;
           }
 
-          .molla-service-area-notice-title {
+          .nexora-service-area-notice-title {
             font-size: 13px;
           }
 
-          .molla-service-area-notice-text {
+          .nexora-service-area-notice-text {
             font-size: 11px;
           }
 
-          .molla-service-request-card {
+          .nexora-service-request-card {
             padding: 20px;
 
             border-radius: 16px;
           }
 
-          .molla-service-textarea {
+          .nexora-service-textarea {
             min-height: 180px;
           }
 
-          .molla-service-notification {
+          .nexora-service-notification {
             top: 16px;
 
             right: 16px;
@@ -1353,12 +1353,12 @@ export default function ServiceRequest() {
       {notification.show && (
         <div
           className={
-            `molla-service-notification ` +
+            `nexora-service-notification ` +
             notification.type
           }
         >
 
-          <div className="molla-service-notification-icon">
+          <div className="nexora-service-notification-icon">
 
             {notification.type === "success" ? (
               <CheckCircle2 size={23} />
@@ -1368,13 +1368,13 @@ export default function ServiceRequest() {
 
           </div>
 
-          <div className="molla-service-notification-content">
+          <div className="nexora-service-notification-content">
 
-            <div className="molla-service-notification-title">
+            <div className="nexora-service-notification-title">
               {notification.title}
             </div>
 
-            <div className="molla-service-notification-message">
+            <div className="nexora-service-notification-message">
               {notification.message}
             </div>
 
@@ -1382,7 +1382,7 @@ export default function ServiceRequest() {
 
           <button
             type="button"
-            className="molla-service-notification-close"
+            className="nexora-service-notification-close"
             onClick={() =>
               setNotification({
                 show: false,
@@ -1402,13 +1402,13 @@ export default function ServiceRequest() {
           CONTENT
       ================================================== */}
 
-      <div className="molla-service-request-container">
+      <div className="nexora-service-request-container">
 
         {/* BACK */}
 
         <button
           type="button"
-          className="molla-service-back-btn"
+          className="nexora-service-back-btn"
           onClick={handleBack}
         >
           <ArrowLeft size={17} />
@@ -1419,9 +1419,9 @@ export default function ServiceRequest() {
             HEADER
         ================================================== */}
 
-        <div className="molla-service-request-header">
+        <div className="nexora-service-request-header">
 
-          <div className="molla-service-request-label">
+          <div className="nexora-service-request-label">
             <Wrench size={15} />
             SERVICE REQUEST
           </div>
@@ -1442,22 +1442,22 @@ export default function ServiceRequest() {
             GAZIPUR SERVICE AVAILABILITY NOTICE
         ================================================== */}
 
-        <div className="molla-service-area-notice">
+        <div className="nexora-service-area-notice">
 
-          <div className="molla-service-area-notice-icon">
+          <div className="nexora-service-area-notice-icon">
             <MapPin size={20} />
           </div>
 
-          <div className="molla-service-area-notice-content">
+          <div className="nexora-service-area-notice-content">
 
-            <div className="molla-service-area-notice-title">
+            <div className="nexora-service-area-notice-title">
               Service Availability
             </div>
 
-            <div className="molla-service-area-notice-text">
+            <div className="nexora-service-area-notice-text">
               Currently, our service request service is
               available only within{" "}
-              <span className="molla-service-area-notice-highlight">
+              <span className="nexora-service-area-notice-highlight">
                 Gazipur District
               </span>
               . Please make sure your service address
@@ -1474,7 +1474,7 @@ export default function ServiceRequest() {
         ================================================== */}
 
         <form
-          className="molla-service-request-card"
+          className="nexora-service-request-card"
           onSubmit={handleSubmit}
         >
 
@@ -1482,14 +1482,14 @@ export default function ServiceRequest() {
               SERVICE TYPE
           ================================================== */}
 
-          <div className="molla-service-form-group">
+          <div className="nexora-service-form-group">
 
             <label
               htmlFor="service_type"
-              className="molla-service-form-label"
+              className="nexora-service-form-label"
             >
               Service Type{" "}
-              <span className="molla-service-required">
+              <span className="nexora-service-required">
                 *
               </span>
             </label>
@@ -1499,7 +1499,7 @@ export default function ServiceRequest() {
               name="service_type"
               value={formData.service_type}
               onChange={handleChange}
-              className="molla-service-select"
+              className="nexora-service-select"
             >
 
               <option value="">
@@ -1525,15 +1525,15 @@ export default function ServiceRequest() {
               PHONE + FEE
           ================================================== */}
 
-          <div className="molla-service-two-column">
+          <div className="nexora-service-two-column">
 
             {/* PHONE */}
 
-            <div className="molla-service-form-group">
+            <div className="nexora-service-form-group">
 
               <label
                 htmlFor="phone"
-                className="molla-service-form-label"
+                className="nexora-service-form-label"
               >
                 <Phone
                   size={14}
@@ -1544,7 +1544,7 @@ export default function ServiceRequest() {
                 />
 
                 Phone{" "}
-                <span className="molla-service-required">
+                <span className="nexora-service-required">
                   *
                 </span>
               </label>
@@ -1555,7 +1555,7 @@ export default function ServiceRequest() {
                 type="text"
                 value={formData.phone}
                 onChange={handleChange}
-                className="molla-service-input"
+                className="nexora-service-input"
                 placeholder="Your phone number"
                 maxLength={30}
               />
@@ -1564,26 +1564,26 @@ export default function ServiceRequest() {
 
             {/* AUTOMATIC FEE */}
 
-            <div className="molla-service-form-group">
+            <div className="nexora-service-form-group">
 
-              <label className="molla-service-form-label">
+              <label className="nexora-service-form-label">
                 Service Fee
               </label>
 
-              <div className="molla-service-fee-box">
+              <div className="nexora-service-fee-box">
 
-                <div className="molla-service-fee-label">
+                <div className="nexora-service-fee-label">
                   <Banknote size={17} />
                   Fixed Service Fee
                 </div>
 
-                <div className="molla-service-fee-value">
+                <div className="nexora-service-fee-value">
                   ৳{serviceFee.toLocaleString()}
                 </div>
 
               </div>
 
-              <div className="molla-service-fee-note">
+              <div className="nexora-service-fee-note">
                 Fee is automatically set based on the
                 selected service.
               </div>
@@ -1596,11 +1596,11 @@ export default function ServiceRequest() {
               DISTRICT - FRONTEND ONLY
           ================================================== */}
 
-          <div className="molla-service-form-group">
+          <div className="nexora-service-form-group">
 
             <label
               htmlFor="district"
-              className="molla-service-form-label"
+              className="nexora-service-form-label"
             >
 
               <MapPin
@@ -1613,7 +1613,7 @@ export default function ServiceRequest() {
 
               Select District{" "}
 
-              <span className="molla-service-required">
+              <span className="nexora-service-required">
                 *
               </span>
 
@@ -1624,7 +1624,7 @@ export default function ServiceRequest() {
               name="district"
               value={formData.district}
               onChange={handleChange}
-              className="molla-service-select"
+              className="nexora-service-select"
             >
 
               <option value="Gazipur">
@@ -1633,7 +1633,7 @@ export default function ServiceRequest() {
 
             </select>
 
-            <div className="molla-service-fee-note">
+            <div className="nexora-service-fee-note">
               Service is currently available only in
               Gazipur District.
             </div>
@@ -1644,11 +1644,11 @@ export default function ServiceRequest() {
               EXACT SERVICE ADDRESS
           ================================================== */}
 
-          <div className="molla-service-form-group">
+          <div className="nexora-service-form-group">
 
             <label
               htmlFor="address"
-              className="molla-service-form-label"
+              className="nexora-service-form-label"
             >
 
               <MapPin
@@ -1661,7 +1661,7 @@ export default function ServiceRequest() {
 
               Exact Service Address{" "}
 
-              <span className="molla-service-required">
+              <span className="nexora-service-required">
                 *
               </span>
 
@@ -1673,7 +1673,7 @@ export default function ServiceRequest() {
               type="text"
               value={formData.address}
               onChange={handleChange}
-              className="molla-service-input"
+              className="nexora-service-input"
               placeholder="House, Road, Area, Police Station, etc."
               maxLength={2000}
             />
@@ -1684,16 +1684,16 @@ export default function ServiceRequest() {
               PROBLEM DESCRIPTION
           ================================================== */}
 
-          <div className="molla-service-form-group">
+          <div className="nexora-service-form-group">
 
             <label
               htmlFor="problem_description"
-              className="molla-service-form-label"
+              className="nexora-service-form-label"
             >
 
               Problem Description{" "}
 
-              <span className="molla-service-required">
+              <span className="nexora-service-required">
                 *
               </span>
 
@@ -1706,12 +1706,12 @@ export default function ServiceRequest() {
                 formData.problem_description
               }
               onChange={handleChange}
-              className="molla-service-textarea"
+              className="nexora-service-textarea"
               placeholder="Please describe the problem you are facing..."
               maxLength={3000}
             />
 
-            <div className="molla-service-character-count">
+            <div className="nexora-service-character-count">
               {
                 formData.problem_description.length
               }{" "}
@@ -1724,25 +1724,25 @@ export default function ServiceRequest() {
               CASH ON DELIVERY
           ================================================== */}
 
-          <div className="molla-service-form-group">
+          <div className="nexora-service-form-group">
 
-            <label className="molla-service-form-label">
+            <label className="nexora-service-form-label">
               Payment Method
             </label>
 
-            <div className="molla-service-cod-box">
+            <div className="nexora-service-cod-box">
 
-              <div className="molla-service-cod-icon">
+              <div className="nexora-service-cod-icon">
                 <Banknote size={19} />
               </div>
 
-              <div className="molla-service-cod-content">
+              <div className="nexora-service-cod-content">
 
-                <div className="molla-service-cod-title">
+                <div className="nexora-service-cod-title">
                   Cash on Delivery
                 </div>
 
-                <div className="molla-service-cod-text">
+                <div className="nexora-service-cod-text">
                   Pay the service fee in cash when
                   the service is completed.
                 </div>
@@ -1759,13 +1759,13 @@ export default function ServiceRequest() {
 
           <button
             type="submit"
-            className="molla-service-submit-btn"
+            className="nexora-service-submit-btn"
             disabled={loading}
           >
 
             {loading ? (
               <>
-                <span className="molla-service-spinner" />
+                <span className="nexora-service-spinner" />
 
                 Submitting Request...
               </>
@@ -1785,11 +1785,11 @@ export default function ServiceRequest() {
             INFO CARDS
         ================================================== */}
 
-        <div className="molla-service-info-row">
+        <div className="nexora-service-info-row">
 
-          <div className="molla-service-info-item">
+          <div className="nexora-service-info-item">
 
-            <div className="molla-service-info-icon">
+            <div className="nexora-service-info-icon">
               <ShieldCheck size={17} />
             </div>
 
@@ -1800,9 +1800,9 @@ export default function ServiceRequest() {
 
           </div>
 
-          <div className="molla-service-info-item">
+          <div className="nexora-service-info-item">
 
-            <div className="molla-service-info-icon">
+            <div className="nexora-service-info-icon">
               <Clock3 size={17} />
             </div>
 
@@ -1813,9 +1813,9 @@ export default function ServiceRequest() {
 
           </div>
 
-          <div className="molla-service-info-item">
+          <div className="nexora-service-info-item">
 
-            <div className="molla-service-info-icon">
+            <div className="nexora-service-info-icon">
               <Wrench size={17} />
             </div>
 
@@ -1832,7 +1832,7 @@ export default function ServiceRequest() {
             LOGIN NOTICE
         ================================================== */}
 
-        <div className="molla-service-login-notice">
+        <div className="nexora-service-login-notice">
 
           <ShieldCheck size={17} />
 

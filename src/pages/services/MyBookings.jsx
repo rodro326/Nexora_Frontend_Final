@@ -419,7 +419,7 @@ export default function MyBookings() {
   // =====================================================
 
   return (
-    <main className="molla-my-bookings-page">
+    <main className="nexora-my-bookings-page">
 
       {/* =================================================
           CSS
@@ -427,7 +427,7 @@ export default function MyBookings() {
 
       <style>{`
 
-        .molla-my-bookings-page {
+        .nexora-my-bookings-page {
           min-height: 100vh;
           background: #f8fafc;
           color: #0f172a;
@@ -445,15 +445,15 @@ export default function MyBookings() {
             sans-serif;
         }
 
-        .molla-my-bookings-page *,
-        .molla-my-bookings-page
+        .nexora-my-bookings-page *,
+        .nexora-my-bookings-page
         *::before,
-        .molla-my-bookings-page
+        .nexora-my-bookings-page
         *::after {
           box-sizing: border-box;
         }
 
-        .molla-my-bookings-container {
+        .nexora-my-bookings-container {
           width: 100%;
           max-width: 1050px;
           margin: 0 auto;
@@ -464,7 +464,7 @@ export default function MyBookings() {
            NOTIFICATION
         ================================================== */
 
-        .molla-booking-notification {
+        .nexora-booking-notification {
           position: fixed;
 
           top: 24px;
@@ -492,11 +492,11 @@ export default function MyBookings() {
           font-weight: 650;
 
           animation:
-            mollaBookingNotificationIn
+            nexoraBookingNotificationIn
             0.25s ease;
         }
 
-        .molla-booking-notification.success {
+        .nexora-booking-notification.success {
           border:
             1px solid #bbf7d0;
 
@@ -505,7 +505,7 @@ export default function MyBookings() {
           background: #f0fdf4;
         }
 
-        .molla-booking-notification.error {
+        .nexora-booking-notification.error {
           border:
             1px solid #fecaca;
 
@@ -514,7 +514,7 @@ export default function MyBookings() {
           background: #fef2f2;
         }
 
-        @keyframes mollaBookingNotificationIn {
+        @keyframes nexoraBookingNotificationIn {
 
           from {
             opacity: 0;
@@ -534,11 +534,11 @@ export default function MyBookings() {
            TOP BAR
         ================================================== */
 
-        .molla-my-bookings-topbar {
+        .nexora-my-bookings-topbar {
           margin-bottom: 35px;
         }
 
-        .molla-back-btn {
+        .nexora-back-btn {
           display: inline-flex;
 
           align-items: center;
@@ -570,7 +570,7 @@ export default function MyBookings() {
             transform 0.2s ease;
         }
 
-        .molla-back-btn:hover {
+        .nexora-back-btn:hover {
           background: #f1f5f9;
 
           transform:
@@ -581,7 +581,7 @@ export default function MyBookings() {
            HEADER
         ================================================== */
 
-        .molla-my-bookings-heading {
+        .nexora-my-bookings-heading {
           display: flex;
 
           align-items: center;
@@ -593,7 +593,7 @@ export default function MyBookings() {
           margin-bottom: 30px;
         }
 
-        .molla-bookings-label {
+        .nexora-bookings-label {
           color: #2563eb;
 
           font-size: 11px;
@@ -604,7 +604,7 @@ export default function MyBookings() {
             0.12em;
         }
 
-        .molla-my-bookings-heading h1 {
+        .nexora-my-bookings-heading h1 {
           margin:
             7px 0 8px;
 
@@ -616,7 +616,7 @@ export default function MyBookings() {
             -0.035em;
         }
 
-        .molla-my-bookings-heading p {
+        .nexora-my-bookings-heading p {
           margin: 0;
 
           color: #64748b;
@@ -626,7 +626,7 @@ export default function MyBookings() {
           line-height: 1.6;
         }
 
-        .molla-bookings-count {
+        .nexora-bookings-count {
           min-width: 125px;
           min-height: 90px;
 
@@ -648,7 +648,7 @@ export default function MyBookings() {
           color: #2563eb;
         }
 
-        .molla-bookings-count span {
+        .nexora-bookings-count span {
           margin-top: 3px;
 
           font-size: 25px;
@@ -656,7 +656,7 @@ export default function MyBookings() {
           font-weight: 850;
         }
 
-        .molla-bookings-count small {
+        .nexora-bookings-count small {
           color: #64748b;
 
           font-size: 11px;
@@ -666,7 +666,7 @@ export default function MyBookings() {
            LOADING
         ================================================== */
 
-        .molla-loading-bookings {
+        .nexora-loading-bookings {
           min-height: 300px;
 
           display: flex;
@@ -687,7 +687,7 @@ export default function MyBookings() {
           font-size: 14px;
         }
 
-        .molla-loading-spinner {
+        .nexora-loading-spinner {
           width: 20px;
           height: 20px;
 
@@ -702,11 +702,11 @@ export default function MyBookings() {
           border-radius: 50%;
 
           animation:
-            mollaBookingSpin
+            nexoraBookingSpin
             0.7s linear infinite;
         }
 
-        @keyframes mollaBookingSpin {
+        @keyframes nexoraBookingSpin {
 
           to {
             transform:
@@ -719,7 +719,7 @@ export default function MyBookings() {
            EMPTY
         ================================================== */
 
-        .molla-empty-bookings {
+        .nexora-empty-bookings {
           padding:
             70px 25px;
 
@@ -733,7 +733,7 @@ export default function MyBookings() {
           background: #ffffff;
         }
 
-        .molla-empty-icon {
+        .nexora-empty-icon {
           width: 72px;
           height: 72px;
 
@@ -753,13 +753,13 @@ export default function MyBookings() {
           color: #2563eb;
         }
 
-        .molla-empty-bookings h2 {
+        .nexora-empty-bookings h2 {
           margin: 0;
 
           font-size: 22px;
         }
 
-        .molla-empty-bookings p {
+        .nexora-empty-bookings p {
           margin:
             9px 0 22px;
 
@@ -768,7 +768,7 @@ export default function MyBookings() {
           font-size: 14px;
         }
 
-        .molla-request-btn {
+        .nexora-request-btn {
           min-height: 45px;
 
           padding:
@@ -789,7 +789,7 @@ export default function MyBookings() {
           cursor: pointer;
         }
 
-        .molla-request-btn:hover {
+        .nexora-request-btn:hover {
           background: #1d4ed8;
         }
 
@@ -797,7 +797,7 @@ export default function MyBookings() {
            LIST
         ================================================== */
 
-        .molla-bookings-list {
+        .nexora-bookings-list {
           display: grid;
 
           gap: 18px;
@@ -807,7 +807,7 @@ export default function MyBookings() {
            CARD
         ================================================== */
 
-        .molla-booking-card {
+        .nexora-booking-card {
           padding: 24px;
 
           border:
@@ -822,7 +822,7 @@ export default function MyBookings() {
             rgba(15, 23, 42, 0.04);
         }
 
-        .molla-booking-card-top {
+        .nexora-booking-card-top {
           display: flex;
 
           align-items: center;
@@ -835,7 +835,7 @@ export default function MyBookings() {
             1px solid #f1f5f9;
         }
 
-        .molla-booking-service-icon {
+        .nexora-booking-service-icon {
           width: 48px;
           height: 48px;
 
@@ -852,14 +852,14 @@ export default function MyBookings() {
           color: #2563eb;
         }
 
-        .molla-booking-title {
+        .nexora-booking-title {
           flex: 1;
         }
 
-        .molla-booking-title span,
-        .molla-booking-details span,
-        .molla-booking-problem > span,
-        .molla-booking-customer span {
+        .nexora-booking-title span,
+        .nexora-booking-details span,
+        .nexora-booking-problem > span,
+        .nexora-booking-customer span {
           display: block;
 
           color: #94a3b8;
@@ -875,7 +875,7 @@ export default function MyBookings() {
             uppercase;
         }
 
-        .molla-booking-title h2 {
+        .nexora-booking-title h2 {
           margin:
             3px 0 0;
 
@@ -886,7 +886,7 @@ export default function MyBookings() {
            STATUS
         ================================================== */
 
-        .molla-status {
+        .nexora-status {
           display: inline-flex;
 
           align-items: center;
@@ -931,7 +931,7 @@ export default function MyBookings() {
            DETAILS
         ================================================== */
 
-        .molla-booking-details {
+        .nexora-booking-details {
           display: grid;
 
           grid-template-columns:
@@ -943,7 +943,7 @@ export default function MyBookings() {
             22px 0;
         }
 
-        .molla-booking-details strong {
+        .nexora-booking-details strong {
           display: block;
 
           margin-top: 6px;
@@ -959,7 +959,7 @@ export default function MyBookings() {
            PROBLEM
         ================================================== */
 
-        .molla-booking-problem {
+        .nexora-booking-problem {
           padding: 16px;
 
           border-radius: 11px;
@@ -967,7 +967,7 @@ export default function MyBookings() {
           background: #f8fafc;
         }
 
-        .molla-booking-problem p {
+        .nexora-booking-problem p {
           margin:
             7px 0 0;
 
@@ -982,7 +982,7 @@ export default function MyBookings() {
            CUSTOMER
         ================================================== */
 
-        .molla-booking-customer {
+        .nexora-booking-customer {
           display: grid;
 
           grid-template-columns:
@@ -998,7 +998,7 @@ export default function MyBookings() {
             1px solid #f1f5f9;
         }
 
-        .molla-booking-customer strong {
+        .nexora-booking-customer strong {
           display: block;
 
           margin-top: 5px;
@@ -1014,7 +1014,7 @@ export default function MyBookings() {
            CANCELLATION AREA
         ================================================== */
 
-        .molla-cancel-area {
+        .nexora-cancel-area {
           display: flex;
 
           align-items: center;
@@ -1031,7 +1031,7 @@ export default function MyBookings() {
             1px solid #f1f5f9;
         }
 
-        .molla-cancel-info {
+        .nexora-cancel-info {
           display: flex;
 
           align-items: center;
@@ -1043,13 +1043,13 @@ export default function MyBookings() {
           font-size: 12px;
         }
 
-        .molla-cancel-info strong {
+        .nexora-cancel-info strong {
           color: #b45309;
 
           font-weight: 800;
         }
 
-        .molla-cancel-btn {
+        .nexora-cancel-btn {
           min-height: 40px;
 
           display: inline-flex;
@@ -1084,7 +1084,7 @@ export default function MyBookings() {
             color 0.2s ease;
         }
 
-        .molla-cancel-btn:hover:not(:disabled) {
+        .nexora-cancel-btn:hover:not(:disabled) {
           background: #fef2f2;
 
           border-color: #fca5a5;
@@ -1092,13 +1092,13 @@ export default function MyBookings() {
           color: #b91c1c;
         }
 
-        .molla-cancel-btn:disabled {
+        .nexora-cancel-btn:disabled {
           opacity: 0.55;
 
           cursor: not-allowed;
         }
 
-        .molla-expired-text {
+        .nexora-expired-text {
           color: #94a3b8;
 
           font-size: 12px;
@@ -1112,62 +1112,62 @@ export default function MyBookings() {
 
         @media (max-width: 700px) {
 
-          .molla-my-bookings-page {
+          .nexora-my-bookings-page {
             padding-top: 25px;
           }
 
-          .molla-my-bookings-container {
+          .nexora-my-bookings-container {
             padding:
               0 16px;
           }
 
-          .molla-my-bookings-heading {
+          .nexora-my-bookings-heading {
             align-items: flex-start;
 
             flex-direction: column;
           }
 
-          .molla-bookings-count {
+          .nexora-bookings-count {
             width: 100%;
           }
 
-          .molla-booking-card-top {
+          .nexora-booking-card-top {
             align-items: flex-start;
 
             flex-wrap: wrap;
           }
 
-          .molla-status {
+          .nexora-status {
             width: 100%;
 
             justify-content: center;
           }
 
-          .molla-booking-details,
-          .molla-booking-customer {
+          .nexora-booking-details,
+          .nexora-booking-customer {
             grid-template-columns:
               1fr 1fr;
           }
 
-          .molla-cancel-area {
+          .nexora-cancel-area {
             align-items: stretch;
 
             flex-direction: column;
           }
 
-          .molla-cancel-btn {
+          .nexora-cancel-btn {
             width: 100%;
           }
         }
 
         @media (max-width: 480px) {
 
-          .molla-my-bookings-heading h1 {
+          .nexora-my-bookings-heading h1 {
             font-size: 31px;
           }
 
-          .molla-booking-details,
-          .molla-booking-customer {
+          .nexora-booking-details,
+          .nexora-booking-customer {
             grid-template-columns:
               1fr;
           }
@@ -1183,7 +1183,7 @@ export default function MyBookings() {
       {notification.show && (
         <div
           className={
-            `molla-booking-notification ` +
+            `nexora-booking-notification ` +
             notification.type
           }
         >
@@ -1195,18 +1195,18 @@ export default function MyBookings() {
           MAIN CONTAINER
       ================================================== */}
 
-      <div className="molla-my-bookings-container">
+      <div className="nexora-my-bookings-container">
 
         {/* =================================================
             BACK
         ================================================== */}
 
-        <div className="molla-my-bookings-topbar">
+        <div className="nexora-my-bookings-topbar">
 
           <button
             type="button"
             onClick={handleBack}
-            className="molla-back-btn"
+            className="nexora-back-btn"
           >
             <ArrowLeft size={17} />
 
@@ -1220,11 +1220,11 @@ export default function MyBookings() {
             HEADER
         ================================================== */}
 
-        <div className="molla-my-bookings-heading">
+        <div className="nexora-my-bookings-heading">
 
           <div>
 
-            <span className="molla-bookings-label">
+            <span className="nexora-bookings-label">
               MY SERVICE REQUESTS
             </span>
 
@@ -1240,7 +1240,7 @@ export default function MyBookings() {
           </div>
 
 
-          <div className="molla-bookings-count">
+          <div className="nexora-bookings-count">
 
             <ClipboardList size={19} />
 
@@ -1263,9 +1263,9 @@ export default function MyBookings() {
 
         {loading ? (
 
-          <div className="molla-loading-bookings">
+          <div className="nexora-loading-bookings">
 
-            <span className="molla-loading-spinner" />
+            <span className="nexora-loading-spinner" />
 
             Loading your service requests...
 
@@ -1277,9 +1277,9 @@ export default function MyBookings() {
              EMPTY
           ================================================== */
 
-          <div className="molla-empty-bookings">
+          <div className="nexora-empty-bookings">
 
-            <div className="molla-empty-icon">
+            <div className="nexora-empty-icon">
 
               <ClipboardList
                 size={34}
@@ -1302,7 +1302,7 @@ export default function MyBookings() {
                   "/services/request"
                 )
               }
-              className="molla-request-btn"
+              className="nexora-request-btn"
             >
               Request a Service
             </button>
@@ -1315,7 +1315,7 @@ export default function MyBookings() {
              BOOKINGS
           ================================================== */
 
-          <div className="molla-bookings-list">
+          <div className="nexora-bookings-list">
 
             {requests.map(
               (request, index) => {
@@ -1373,23 +1373,23 @@ export default function MyBookings() {
                       request.id ||
                       requestId
                     }
-                    className="molla-booking-card"
+                    className="nexora-booking-card"
                   >
 
                     {/* =================================================
                         CARD TOP
                     ================================================== */}
 
-                    <div className="molla-booking-card-top">
+                    <div className="nexora-booking-card-top">
 
-                      <div className="molla-booking-service-icon">
+                      <div className="nexora-booking-service-icon">
 
                         <Icon size={23} />
 
                       </div>
 
 
-                      <div className="molla-booking-title">
+                      <div className="nexora-booking-title">
 
                         <span>
                           REQUEST ID
@@ -1404,7 +1404,7 @@ export default function MyBookings() {
 
                       <div
                         className={
-                          `molla-status ` +
+                          `nexora-status ` +
                           getStatusClass(
                             status
                           )
@@ -1433,7 +1433,7 @@ export default function MyBookings() {
                         DETAILS
                     ================================================== */}
 
-                    <div className="molla-booking-details">
+                    <div className="nexora-booking-details">
 
                       <div>
 
@@ -1508,7 +1508,7 @@ export default function MyBookings() {
                         PROBLEM
                     ================================================== */}
 
-                    <div className="molla-booking-problem">
+                    <div className="nexora-booking-problem">
 
                       <span>
                         Problem / Description
@@ -1534,7 +1534,7 @@ export default function MyBookings() {
                       request.phone ||
                       request.customer) && (
 
-                      <div className="molla-booking-customer">
+                      <div className="nexora-booking-customer">
 
                         {request.customer && (
                           <div>
@@ -1591,9 +1591,9 @@ export default function MyBookings() {
 
                     {isPending && (
 
-                      <div className="molla-cancel-area">
+                      <div className="nexora-cancel-area">
 
-                        <div className="molla-cancel-info">
+                        <div className="nexora-cancel-info">
 
                           <Clock3
                             size={15}
@@ -1611,7 +1611,7 @@ export default function MyBookings() {
                               </strong>
                             </>
                           ) : (
-                            <span className="molla-expired-text">
+                            <span className="nexora-expired-text">
                               Cancellation period expired
                             </span>
                           )}
@@ -1621,7 +1621,7 @@ export default function MyBookings() {
 
                         <button
                           type="button"
-                          className="molla-cancel-btn"
+                          className="nexora-cancel-btn"
                           disabled={
                             !canCancel ||
                             isCancelling
@@ -1635,7 +1635,7 @@ export default function MyBookings() {
 
                           {isCancelling ? (
                             <>
-                              <span className="molla-loading-spinner" />
+                              <span className="nexora-loading-spinner" />
 
                               Cancelling...
                             </>

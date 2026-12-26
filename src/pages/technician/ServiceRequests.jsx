@@ -1473,7 +1473,7 @@ export default function ServiceRequests() {
                             {booking.service_type ||
                               booking.service_name ||
                               booking.service?.name ||
-                              "IPS Service"}
+                              "Mobile Service"}
                           </span>
                         </div>
 
@@ -1569,7 +1569,7 @@ export default function ServiceRequests() {
                               </p>
 
                               <p className="sr-processing-text">
-                                Inspect the IPS, repair
+                                Inspect the Mobile, repair
                                 the problem, then write
                                 your work notes below.
                               </p>
@@ -1592,7 +1592,7 @@ export default function ServiceRequests() {
                                 }
                                 rows={3}
                                 maxLength={3000}
-                                placeholder="Example: Battery terminal was loose. Cleaned the terminal, tightened the connection and tested the IPS successfully."
+                                placeholder="Example: Battery terminal was loose. Cleaned the terminal, tightened the connection and tested the Mobile successfully."
                                 className="sr-textarea"
                               />
 

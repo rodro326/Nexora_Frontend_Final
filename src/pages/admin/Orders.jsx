@@ -775,7 +775,7 @@ export default function Orders() {
             </h1>
 
             <p className="orders-subtitle">
-              Manage customer orders and assign technicians.
+              Manage customer orders.
             </p>
 
           </div>

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -7,6 +8,10 @@ import {
   FiMail,
   FiSend,
   FiMessageCircle,
+  FiShoppingBag,
+  FiTruck,
+  FiShield,
+  FiArrowRight,
 } from "react-icons/fi";
 
 export default function Contact() {
@@ -32,8 +37,9 @@ export default function Contact() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Backend contact API না আসা পর্যন্ত শুধু validation/feedback
-    alert("Thank you for contacting Molla IPS & Solar.");
+    alert(
+      "Thank you for contacting Nexora! Our team will get back to you."
+    );
 
     setFormData({
       name: "",
@@ -45,219 +51,23 @@ export default function Contact() {
   };
 
   const handleCall = () => {
-    window.location.href = "tel:01621107571";
+    window.location.href = "tel:01881648001";
   };
 
   return (
     <div className="contact-page">
-      {/* =====================================================
-          HERO
-      ====================================================== */}
-
-      <section className="contact-hero">
-        <div className="contact-container">
-          <div className="contact-hero-content">
-            <span className="contact-eyebrow">GET IN TOUCH</span>
-
-            <h1>
-              Let&apos;s Talk About Your{" "}
-              <span>IPS &amp; Solar Needs</span>
-            </h1>
-
-            <p>
-              Need an IPS, solar solution, installation, maintenance, or
-              service? Get in touch with Molla IPS &amp; Solar and our team
-              will be happy to help.
-            </p>
-
-            <div className="contact-hero-actions">
-              <button
-                type="button"
-                onClick={handleCall}
-                className="contact-primary-btn"
-              >
-                <FiPhone size={18} />
-                Call Us
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate("/services")}
-                className="contact-secondary-btn"
-              >
-                <FiMessageCircle size={18} />
-                Our Services
-              </button>
-            </div>
-          </div>
-
-          <div className="contact-hero-card">
-            <div className="contact-hero-icon">
-              <FiMessageCircle size={34} />
-            </div>
-
-            <h3>Need Assistance?</h3>
-
-            <p>
-              Our team is ready to help you choose the right IPS and Solar
-              solution for your needs.
-            </p>
-
-            <button type="button" onClick={handleCall}>
-              <FiPhone size={18} />
-              01621107571
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          CONTACT INFORMATION
-      ====================================================== */}
-
-      <section className="contact-info-section">
-        <div className="contact-container">
-          <div className="contact-section-heading">
-            <span>CONTACT INFORMATION</span>
-
-            <h2>We&apos;re Here to Help</h2>
-
-            <p>
-              Whether you have a product question, service request, or need
-              professional advice, feel free to contact us.
-            </p>
-          </div>
-
-          <div className="contact-info-grid">
-            {/* PHONE */}
-
-            <div className="contact-info-card">
-              <div className="contact-info-icon">
-                <FiPhone size={23} />
-              </div>
-
-              <div>
-                <h3>Phone</h3>
-
-                <p>Call us directly for assistance.</p>
-
-                <button type="button" onClick={handleCall}>
-                  01621107571
-                </button>
-              </div>
-            </div>
-
-            {/* EMAIL */}
-
-            <div className="contact-info-card">
-              <div className="contact-info-icon">
-                <FiMail size={23} />
-              </div>
-
-              <div>
-                <h3>Email</h3>
-
-                <p>For general inquiries and support.</p>
-
-                <span className="contact-info-muted">
-                  Email information coming soon
-                </span>
-              </div>
-            </div>
-
-            {/* LOCATION */}
-
-            <div className="contact-info-card">
-              <div className="contact-info-icon">
-                <FiMapPin size={23} />
-              </div>
-
-              <div>
-                <h3>Our Branches</h3>
-
-                <p>We currently operate through:</p>
-
-                <strong>2 Branches</strong>
-              </div>
-            </div>
-
-            {/* BUSINESS HOURS */}
-
-            <div className="contact-info-card">
-              <div className="contact-info-icon">
-                <FiClock size={23} />
-              </div>
-
-              <div>
-                <h3>Business Hours</h3>
-
-                <p>
-                  Contact us by phone for current business hours and service
-                  availability.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          CONTACT FORM
-      ====================================================== */}
-
-      
-
-      {/* =====================================================
-          SERVICE CTA
-      ====================================================== */}
-
-      <section className="contact-cta-section">
-        <div className="contact-container">
-          <div className="contact-cta">
-            <div>
-              <span>NEED A SERVICE?</span>
-
-              <h2>Let&apos;s Find the Right Solution for You</h2>
-
-              <p>
-                Explore our IPS and Solar services or contact us directly for
-                professional assistance.
-              </p>
-            </div>
-
-            <div className="contact-cta-actions">
-              <button
-                type="button"
-                onClick={() => navigate("/services")}
-                className="contact-cta-primary"
-              >
-                Explore Services
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCall}
-                className="contact-cta-secondary"
-              >
-                <FiPhone size={17} />
-                01621107571
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          PAGE CSS
-      ====================================================== */}
-
       <style>{`
         .contact-page {
+          --contact-dark: #11130f;
+          --contact-green: #c8f169;
+          --contact-bg: #f5f6f0;
+          --contact-muted: #77796f;
+          width: 100%;
           min-height: 100vh;
-          background: #ffffff;
-          color: #0f172a;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-            Helvetica, Arial, sans-serif;
+          background: #fff;
+          color: var(--contact-dark);
+          font-family: Arial, Helvetica, sans-serif;
+          overflow: hidden;
         }
 
         .contact-page *,
@@ -267,63 +77,77 @@ export default function Contact() {
         }
 
         .contact-container {
-          width: min(1180px, calc(100% - 40px));
+          width: min(1240px, calc(100% - 48px));
           margin: 0 auto;
         }
 
-        /* =====================================================
-           HERO
-        ====================================================== */
+        /* HERO */
 
         .contact-hero {
-          padding: 70px 0 80px;
-          background:
-            radial-gradient(
-              circle at 85% 20%,
-              rgba(37, 99, 235, 0.12),
-              transparent 30%
-            ),
-            linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
-          border-bottom: 1px solid #e5edf8;
+          position: relative;
+          padding: 100px 0;
+          background: var(--contact-dark);
+          color: #fff;
+          overflow: hidden;
         }
 
-        .contact-hero .contact-container {
+        .contact-hero::after {
+          content: "N";
+          position: absolute;
+          right: 4%;
+          bottom: -190px;
+          color: rgba(255,255,255,.035);
+          font-size: 550px;
+          font-weight: 900;
+          line-height: 1;
+          pointer-events: none;
+        }
+
+        .contact-hero-grid {
+          position: relative;
+          z-index: 1;
           display: grid;
-          grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.8fr);
+          grid-template-columns: 1.2fr .8fr;
           align-items: center;
-          gap: 70px;
+          gap: 65px;
         }
 
-        .contact-eyebrow,
-        .contact-section-heading > span,
-        .contact-form-intro > span,
-        .contact-cta span {
-          display: inline-block;
-          color: #2563eb;
-          font-size: 12px;
+        .contact-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          color: var(--contact-green);
+          font-size: 11px;
           font-weight: 800;
-          letter-spacing: 0.14em;
+          letter-spacing: 2px;
         }
 
-        .contact-hero-content h1 {
+        .contact-eyebrow::before {
+          content: "";
+          width: 24px;
+          height: 2px;
+          background: var(--contact-green);
+        }
+
+        .contact-hero h1 {
+          margin: 25px 0;
           max-width: 700px;
-          margin: 16px 0 20px;
-          font-size: clamp(38px, 5vw, 64px);
-          line-height: 1.08;
-          letter-spacing: -0.04em;
-          font-weight: 800;
+          font-size: clamp(45px, 6vw, 78px);
+          line-height: 1.03;
+          letter-spacing: -4px;
+          font-weight: 900;
         }
 
-        .contact-hero-content h1 span {
-          color: #2563eb;
+        .contact-hero h1 span {
+          display: block;
+          color: var(--contact-green);
         }
 
-        .contact-hero-content p {
-          max-width: 650px;
-          margin: 0;
-          color: #64748b;
-          font-size: 17px;
-          line-height: 1.8;
+        .contact-hero-content > p {
+          max-width: 550px;
+          color: #a4a69d;
+          font-size: 16px;
+          line-height: 1.9;
         }
 
         .contact-hero-actions {
@@ -335,74 +159,69 @@ export default function Contact() {
 
         .contact-primary-btn,
         .contact-secondary-btn {
+          min-height: 52px;
+          padding: 0 23px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 9px;
-          min-height: 48px;
-          padding: 0 22px;
-          border-radius: 12px;
-          font-size: 14px;
-          font-weight: 700;
+          gap: 10px;
+          border-radius: 4px;
+          font-size: 13px;
+          font-weight: 800;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: .25s ease;
         }
 
         .contact-primary-btn {
-          border: 1px solid #2563eb;
-          background: #2563eb;
-          color: #ffffff;
-          box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+          background: var(--contact-green);
+          color: var(--contact-dark);
+          border: 1px solid var(--contact-green);
         }
 
         .contact-primary-btn:hover {
-          background: #1d4ed8;
-          transform: translateY(-1px);
+          background: #fff;
+          border-color: #fff;
+          transform: translateY(-3px);
         }
 
         .contact-secondary-btn {
-          border: 1px solid #dbe4f0;
-          background: #ffffff;
-          color: #334155;
+          background: transparent;
+          color: #fff;
+          border: 1px solid #45483e;
         }
 
         .contact-secondary-btn:hover {
-          border-color: #bfdbfe;
-          color: #2563eb;
-          background: #f8fbff;
+          color: var(--contact-green);
+          border-color: var(--contact-green);
         }
 
         .contact-hero-card {
-          padding: 34px;
-          border: 1px solid #dbeafe;
-          border-radius: 24px;
-          background: rgba(255, 255, 255, 0.88);
-          box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+          padding: 35px;
+          background: #1c2019;
+          border: 1px solid #363b30;
         }
 
         .contact-hero-icon {
-          width: 64px;
-          height: 64px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 22px;
-          border-radius: 18px;
-          background: #2563eb;
-          color: #ffffff;
-          box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+          width: 60px;
+          height: 60px;
+          display: grid;
+          place-items: center;
+          background: var(--contact-green);
+          color: var(--contact-dark);
+          font-size: 26px;
+          margin-bottom: 25px;
         }
 
         .contact-hero-card h3 {
-          margin: 0 0 10px;
-          font-size: 23px;
+          margin: 0 0 12px;
+          font-size: 25px;
         }
 
         .contact-hero-card p {
           margin: 0;
-          color: #64748b;
+          color: #a4a69d;
           font-size: 14px;
-          line-height: 1.7;
+          line-height: 1.8;
         }
 
         .contact-hero-card button {
@@ -410,310 +229,291 @@ export default function Contact() {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 9px;
-          margin-top: 24px;
-          padding: 13px 18px;
-          border: 1px solid #bfdbfe;
-          border-radius: 12px;
-          background: #eff6ff;
-          color: #1d4ed8;
+          gap: 10px;
+          margin-top: 28px;
+          padding: 15px;
+          background: var(--contact-green);
+          border: none;
+          color: var(--contact-dark);
           font-size: 15px;
-          font-weight: 800;
+          font-weight: 900;
           cursor: pointer;
         }
 
-        /* =====================================================
-           INFORMATION
-        ====================================================== */
+        /* INFO */
 
         .contact-info-section {
-          padding: 90px 0;
+          padding: 110px 0;
+          background: var(--contact-bg);
         }
 
         .contact-section-heading {
-          max-width: 680px;
-          margin: 0 auto 45px;
-          text-align: center;
+          max-width: 650px;
+          margin-bottom: 45px;
+        }
+
+        .contact-section-heading > span {
+          color: #789b35;
+          font-size: 11px;
+          font-weight: 900;
+          letter-spacing: 2px;
         }
 
         .contact-section-heading h2 {
-          margin: 12px 0 12px;
-          font-size: clamp(30px, 4vw, 42px);
-          letter-spacing: -0.03em;
+          margin: 18px 0 12px;
+          font-size: clamp(35px, 4vw, 52px);
+          letter-spacing: -2px;
         }
 
         .contact-section-heading p {
-          margin: 0;
-          color: #64748b;
+          max-width: 550px;
+          color: var(--contact-muted);
           font-size: 15px;
           line-height: 1.8;
         }
 
         .contact-info-grid {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 18px;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 15px;
         }
 
         .contact-info-card {
           display: flex;
-          gap: 18px;
-          padding: 25px;
-          border: 1px solid #e5e7eb;
-          border-radius: 18px;
-          background: #ffffff;
-          transition: all 0.2s ease;
+          gap: 20px;
+          padding: 28px;
+          background: #fff;
+          border: 1px solid #e4e6dc;
+          transition: .25s ease;
         }
 
         .contact-info-card:hover {
-          border-color: #bfdbfe;
-          box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
-          transform: translateY(-2px);
+          border-color: #a7c75b;
+          transform: translateY(-4px);
         }
 
         .contact-info-icon {
-          width: 48px;
-          height: 48px;
+          width: 50px;
+          height: 50px;
           flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 13px;
-          background: #eff6ff;
-          color: #2563eb;
+          display: grid;
+          place-items: center;
+          background: #edf4df;
+          color: #6d9030;
+          font-size: 22px;
         }
 
         .contact-info-card h3 {
-          margin: 1px 0 6px;
-          font-size: 17px;
+          margin: 2px 0 8px;
+          font-size: 18px;
         }
 
         .contact-info-card p {
-          margin: 0 0 8px;
-          color: #64748b;
+          margin: 0 0 10px;
+          color: var(--contact-muted);
           font-size: 13px;
-          line-height: 1.6;
+          line-height: 1.7;
         }
 
         .contact-info-card button {
           padding: 0;
-          border: none;
+          border: 0;
           background: transparent;
-          color: #2563eb;
+          color: #718f35;
           font-size: 14px;
-          font-weight: 800;
+          font-weight: 900;
           cursor: pointer;
         }
 
-        .contact-info-card strong {
-          color: #2563eb;
-          font-size: 14px;
-        }
-
         .contact-info-muted {
-          color: #94a3b8;
+          color: #8b8d84;
           font-size: 13px;
           font-weight: 600;
         }
 
-        /* =====================================================
-           FORM
-        ====================================================== */
+        /* CONTACT FORM */
 
         .contact-form-section {
-          padding: 90px 0;
-          background: #f8fafc;
-          border-top: 1px solid #eef2f7;
-          border-bottom: 1px solid #eef2f7;
+          padding: 110px 0;
+          background: #fff;
         }
 
         .contact-form-wrapper {
           display: grid;
-          grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);
-          gap: 60px;
+          grid-template-columns: .8fr 1.2fr;
+          gap: 70px;
           align-items: start;
         }
 
-        .contact-form-intro {
-          padding-top: 10px;
-        }
-
         .contact-form-intro h2 {
-          margin: 13px 0 15px;
-          font-size: clamp(30px, 4vw, 43px);
-          line-height: 1.12;
-          letter-spacing: -0.03em;
+          margin: 20px 0;
+          font-size: clamp(38px, 4vw, 54px);
+          line-height: 1.1;
+          letter-spacing: -2px;
         }
 
         .contact-form-intro > p {
-          margin: 0;
-          color: #64748b;
+          color: var(--contact-muted);
           font-size: 15px;
-          line-height: 1.8;
+          line-height: 1.9;
         }
 
         .contact-form-callout {
           display: flex;
           align-items: center;
-          gap: 13px;
+          gap: 14px;
           margin-top: 30px;
-          padding: 16px;
-          border: 1px solid #dbeafe;
-          border-radius: 15px;
-          background: #ffffff;
+          padding: 17px;
+          background: var(--contact-bg);
+          border-left: 3px solid #a4c74d;
         }
 
         .contact-form-callout-icon {
-          width: 42px;
-          height: 42px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          width: 43px;
+          height: 43px;
           flex-shrink: 0;
-          border-radius: 11px;
-          background: #eff6ff;
-          color: #2563eb;
+          display: grid;
+          place-items: center;
+          background: var(--contact-green);
+          color: var(--contact-dark);
         }
 
         .contact-form-callout small {
           display: block;
-          margin-bottom: 4px;
-          color: #64748b;
+          margin-bottom: 5px;
+          color: var(--contact-muted);
           font-size: 11px;
         }
 
         .contact-form-callout button {
           padding: 0;
-          border: none;
+          border: 0;
           background: transparent;
-          color: #1d4ed8;
-          font-size: 15px;
-          font-weight: 800;
+          color: var(--contact-dark);
+          font-size: 14px;
+          font-weight: 900;
           cursor: pointer;
         }
 
         .contact-form {
-          padding: 30px;
-          border: 1px solid #e5e7eb;
-          border-radius: 22px;
-          background: #ffffff;
-          box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+          padding: 35px;
+          background: var(--contact-bg);
+        }
+
+        .contact-form h3 {
+          margin: 0 0 25px;
+          font-size: 23px;
         }
 
         .contact-form-row {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(2, 1fr);
           gap: 16px;
         }
 
         .contact-field {
-          margin-bottom: 18px;
+          margin-bottom: 20px;
         }
 
         .contact-field label {
           display: block;
-          margin-bottom: 8px;
-          color: #334155;
-          font-size: 13px;
-          font-weight: 700;
+          margin-bottom: 9px;
+          font-size: 12px;
+          font-weight: 800;
         }
 
         .contact-field input,
         .contact-field textarea {
           width: 100%;
-          border: 1px solid #dbe1e8;
-          border-radius: 11px;
+          border: 1px solid #dfe2d7;
+          border-radius: 0;
           outline: none;
-          background: #ffffff;
-          color: #1e293b;
+          padding: 14px;
+          background: #fff;
+          color: var(--contact-dark);
           font-family: inherit;
           font-size: 14px;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          transition: .2s ease;
         }
 
         .contact-field input {
-          height: 46px;
-          padding: 0 14px;
+          height: 49px;
         }
 
         .contact-field textarea {
-          min-height: 140px;
-          padding: 13px 14px;
+          min-height: 145px;
           resize: vertical;
         }
 
         .contact-field input:focus,
         .contact-field textarea:focus {
-          border-color: #60a5fa;
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+          border-color: #9cbd4c;
+          box-shadow: 0 0 0 3px rgba(200,241,105,.15);
         }
 
         .contact-field input::placeholder,
         .contact-field textarea::placeholder {
-          color: #94a3b8;
+          color: #a1a398;
         }
 
         .contact-submit-btn {
+          min-height: 52px;
+          padding: 0 25px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 9px;
-          min-height: 48px;
-          padding: 0 24px;
-          border: 1px solid #2563eb;
-          border-radius: 11px;
-          background: #2563eb;
-          color: #ffffff;
-          font-size: 14px;
-          font-weight: 800;
+          gap: 10px;
+          border: 0;
+          background: var(--contact-dark);
+          color: #fff;
+          font-size: 13px;
+          font-weight: 900;
           cursor: pointer;
-          box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
-          transition: all 0.2s ease;
+          transition: .25s ease;
         }
 
         .contact-submit-btn:hover {
-          background: #1d4ed8;
-          transform: translateY(-1px);
+          background: #789b35;
+          transform: translateY(-2px);
         }
 
-        /* =====================================================
-           CTA
-        ====================================================== */
+        /* CTA */
 
         .contact-cta-section {
-          padding: 80px 0;
+          padding: 0 0 100px;
         }
 
         .contact-cta {
           display: flex;
-          align-items: center;
           justify-content: space-between;
-          gap: 35px;
-          padding: 42px;
-          border-radius: 24px;
-          background: linear-gradient(135deg, #1d4ed8, #2563eb);
-          color: #ffffff;
-          box-shadow: 0 22px 50px rgba(37, 99, 235, 0.2);
+          align-items: center;
+          gap: 30px;
+          padding: 55px;
+          background: var(--contact-dark);
+          color: #fff;
         }
 
         .contact-cta span {
-          color: #bfdbfe;
+          color: var(--contact-green);
+          font-size: 11px;
+          font-weight: 900;
+          letter-spacing: 2px;
         }
 
         .contact-cta h2 {
           max-width: 650px;
-          margin: 12px 0 10px;
-          font-size: clamp(26px, 3vw, 38px);
-          line-height: 1.15;
-          letter-spacing: -0.03em;
+          margin: 18px 0 12px;
+          font-size: clamp(30px, 4vw, 46px);
+          line-height: 1.1;
+          letter-spacing: -2px;
         }
 
         .contact-cta p {
-          max-width: 620px;
+          max-width: 550px;
           margin: 0;
-          color: #dbeafe;
+          color: #a4a69d;
           font-size: 14px;
-          line-height: 1.7;
+          line-height: 1.8;
         }
 
         .contact-cta-actions {
@@ -725,42 +525,51 @@ export default function Contact() {
 
         .contact-cta-primary,
         .contact-cta-secondary {
-          min-height: 46px;
-          padding: 0 18px;
-          border-radius: 11px;
-          font-size: 13px;
-          font-weight: 800;
-          cursor: pointer;
-        }
-
-        .contact-cta-primary {
-          border: 1px solid #ffffff;
-          background: #ffffff;
-          color: #1d4ed8;
-        }
-
-        .contact-cta-secondary {
+          min-height: 48px;
+          padding: 0 20px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 8px;
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          background: rgba(255, 255, 255, 0.1);
-          color: #ffffff;
+          gap: 9px;
+          font-size: 12px;
+          font-weight: 900;
+          cursor: pointer;
+          transition: .2s ease;
         }
 
-        /* =====================================================
-           RESPONSIVE
-        ====================================================== */
+        .contact-cta-primary {
+          border: 1px solid var(--contact-green);
+          background: var(--contact-green);
+          color: var(--contact-dark);
+        }
+
+        .contact-cta-secondary {
+          border: 1px solid #4b5044;
+          background: transparent;
+          color: #fff;
+        }
+
+        .contact-cta-primary:hover {
+          background: #fff;
+          border-color: #fff;
+        }
+
+        .contact-cta-secondary:hover {
+          border-color: var(--contact-green);
+          color: var(--contact-green);
+        }
+
+        /* RESPONSIVE */
 
         @media (max-width: 900px) {
-          .contact-hero .contact-container,
+          .contact-hero-grid,
           .contact-form-wrapper {
             grid-template-columns: 1fr;
           }
 
-          .contact-hero {
-            padding: 55px 0 65px;
+          .contact-hero-grid,
+          .contact-form-wrapper {
+            gap: 40px;
           }
 
           .contact-hero-card {
@@ -775,12 +584,34 @@ export default function Contact() {
 
         @media (max-width: 650px) {
           .contact-container {
-            width: min(100% - 28px, 1180px);
+            width: calc(100% - 32px);
+          }
+
+          .contact-hero {
+            padding: 70px 0;
+          }
+
+          .contact-hero h1 {
+            font-size: 45px;
+            letter-spacing: -2px;
+          }
+
+          .contact-hero-content > p {
+            font-size: 14px;
+          }
+
+          .contact-hero-actions {
+            flex-direction: column;
+          }
+
+          .contact-primary-btn,
+          .contact-secondary-btn {
+            width: 100%;
           }
 
           .contact-info-section,
           .contact-form-section {
-            padding: 65px 0;
+            padding: 75px 0;
           }
 
           .contact-info-grid,
@@ -788,12 +619,16 @@ export default function Contact() {
             grid-template-columns: 1fr;
           }
 
-          .contact-form {
+          .contact-info-card {
             padding: 20px;
           }
 
+          .contact-form {
+            padding: 22px;
+          }
+
           .contact-cta {
-            padding: 28px 22px;
+            padding: 35px 23px;
           }
 
           .contact-cta-actions {
@@ -805,12 +640,323 @@ export default function Contact() {
           .contact-cta-secondary {
             width: 100%;
           }
-
-          .contact-hero-content h1 {
-            font-size: 38px;
-          }
         }
       `}</style>
+
+      {/* HERO */}
+
+      <section className="contact-hero">
+        <div className="contact-container contact-hero-grid">
+          <div className="contact-hero-content">
+            <span className="contact-eyebrow">
+              WE ARE HERE FOR YOU
+            </span>
+
+            <h1>
+              Let's Talk About
+              <span>Your Next Purchase.</span>
+            </h1>
+
+            <p>
+              Have a question about a product, order, delivery, or
+              payment? Get in touch with Nexora. We're happy to help
+              you with your shopping experience.
+            </p>
+
+            <div className="contact-hero-actions">
+              <button
+                type="button"
+                onClick={handleCall}
+                className="contact-primary-btn"
+              >
+                <FiPhone size={18} />
+                Call Nexora
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/shop")}
+                className="contact-secondary-btn"
+              >
+                <FiShoppingBag size={18} />
+                Explore Products
+              </button>
+            </div>
+          </div>
+
+          <div className="contact-hero-card">
+            <div className="contact-hero-icon">
+              <FiMessageCircle />
+            </div>
+
+            <h3>How can we help?</h3>
+
+            <p>
+              Our team is ready to assist you with product
+              information, shopping questions, orders, and
+              customer support.
+            </p>
+
+            <button type="button" onClick={handleCall}>
+              <FiPhone size={18} />
+              01881648001
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT INFORMATION */}
+
+      <section className="contact-info-section">
+        <div className="contact-container">
+          <div className="contact-section-heading">
+            <span>CONTACT INFORMATION</span>
+
+            <h2>Get in Touch With Nexora.</h2>
+
+            <p>
+              Need assistance with shopping, products, orders,
+              or delivery? Reach out to our team.
+            </p>
+          </div>
+
+          <div className="contact-info-grid">
+            <div className="contact-info-card">
+              <div className="contact-info-icon">
+                <FiPhone />
+              </div>
+
+              <div>
+                <h3>Phone Support</h3>
+                <p>Call us directly for assistance.</p>
+
+                <button type="button" onClick={handleCall}>
+                  01881648001
+                </button>
+              </div>
+            </div>
+
+            <div className="contact-info-card">
+              <div className="contact-info-icon">
+                <FiMail />
+              </div>
+
+              <div>
+                <h3>Email Support</h3>
+                <p>
+                  Contact us for general inquiries and
+                  customer support.
+                </p>
+
+                <span className="contact-info-muted">
+                  Email information coming soon
+                </span>
+              </div>
+            </div>
+
+            <div className="contact-info-card">
+              <div className="contact-info-icon">
+                <FiTruck />
+              </div>
+
+              <div>
+                <h3>Order & Delivery</h3>
+                <p>
+                  Need help with your order or delivery?
+                  Contact our support team.
+                </p>
+
+                <button type="button" onClick={handleCall}>
+                  Get Order Support
+                </button>
+              </div>
+            </div>
+
+            <div className="contact-info-card">
+              <div className="contact-info-icon">
+                <FiClock />
+              </div>
+
+              <div>
+                <h3>Customer Assistance</h3>
+                <p>
+                  Contact us by phone for current support
+                  availability.
+                </p>
+
+                <span className="contact-info-muted">
+                  We're here to help
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT FORM */}
+
+      <section className="contact-form-section">
+        <div className="contact-container contact-form-wrapper">
+          <div className="contact-form-intro">
+            <span className="contact-eyebrow">
+              SEND US A MESSAGE
+            </span>
+
+            <h2>
+              We'd Love to
+              Hear From You.
+            </h2>
+
+            <p>
+              Have a question or need assistance? Fill out the
+              contact form and tell us how we can help.
+            </p>
+
+            <div className="contact-form-callout">
+              <div className="contact-form-callout-icon">
+                <FiPhone />
+              </div>
+
+              <div>
+                <small>Prefer to speak directly?</small>
+
+                <button type="button" onClick={handleCall}>
+                01881648001
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <h3>Send a Message</h3>
+
+            <div className="contact-form-row">
+              <div className="contact-field">
+                <label htmlFor="contact-name">
+                  Your Name *
+                </label>
+
+                <input
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  placeholder="Enter your name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="contact-phone">
+                  Phone Number *
+                </label>
+
+                <input
+                  id="contact-phone"
+                  type="tel"
+                  name="phone"
+                  placeholder="Enter your phone number"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="contact-form-row">
+              <div className="contact-field">
+                <label htmlFor="contact-email">
+                  Email Address
+                </label>
+
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email"
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="contact-subject">
+                  Subject *
+                </label>
+
+                <input
+                  id="contact-subject"
+                  type="text"
+                  name="subject"
+                  placeholder="How can we help?"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="contact-field">
+              <label htmlFor="contact-message">
+                Your Message *
+              </label>
+
+              <textarea
+                id="contact-message"
+                name="message"
+                placeholder="Write your message here..."
+                value={formData.message}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <button type="submit" className="contact-submit-btn">
+              Send Message <FiSend />
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* CTA */}
+
+      <section className="contact-cta-section">
+        <div className="contact-container">
+          <div className="contact-cta">
+            <div>
+              <span>DISCOVER THE NEXORA EXPERIENCE</span>
+
+              <h2>
+                Your next favourite product is waiting.
+              </h2>
+
+              <p>
+                Explore our collection and find the products
+                that fit your everyday needs.
+              </p>
+            </div>
+
+            <div className="contact-cta-actions">
+              <button
+                type="button"
+                onClick={() => navigate("/shop")}
+                className="contact-cta-primary"
+              >
+                Start Shopping <FiArrowRight />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCall}
+                className="contact-cta-secondary"
+              >
+                <FiPhone /> Call Us
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

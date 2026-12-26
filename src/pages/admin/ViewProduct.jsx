@@ -516,7 +516,7 @@ function ViewProduct() {
             <div style={st.infoCard}>
               <p style={st.infoLabel}>SKU</p>
               <p style={{ ...st.infoValue, fontFamily: "monospace" }}>
-                {product.sku ?? "—"}
+                {product.SKU ?? "—"}
               </p>
             </div>
             <div style={st.infoCard}>

@@ -11,6 +11,7 @@ import {
   Award,
   Boxes,
   ShoppingBag,
+  ChartNoAxesCombined,
   CreditCard,
   RotateCcw,
   Wrench,
@@ -59,6 +60,7 @@ const nav = [
       },
     ],
   },
+  
 
   {
     label: "Sales",
@@ -78,24 +80,15 @@ const nav = [
         icon: RotateCcw,
         path: "/admin/refunds",
       },
+      {
+        label: "Sales Report",
+        path: "/admin/sales-report",
+        icon: ChartNoAxesCombined,
+      }
     ],
   },
 
-  {
-    label: "Services",
-    items: [
-      {
-        label: "Service Requests",
-        icon: Wrench,
-        path: "/admin/service-requests",
-      },
-      {
-        label: "Technicians",
-        icon: Users,
-        path: "/admin/technicians",
-      },
-    ],
-  },
+  
 ];
 
 export default function AdminSidebar() {
@@ -202,7 +195,7 @@ export default function AdminSidebar() {
               color: "#94a3b8",
             }}
           >
-            Molla IPS & Solar
+            Nexora
           </div>
         </div>
       </div>

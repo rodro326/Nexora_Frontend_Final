@@ -82,7 +82,7 @@ function ProductCard({ product }) {
     }
 
     try {
-      const savedCart = localStorage.getItem("molla_cart");
+      const savedCart = localStorage.getItem("nexora_cart");
 
       let cart = [];
 
@@ -141,7 +141,7 @@ function ProductCard({ product }) {
           quantity: 1,
           stock: stockCount,
 
-          sku: product.sku || "",
+          SKU: product.SKU || "",
 
           brand: brand,
 
@@ -158,7 +158,7 @@ function ProductCard({ product }) {
       // =================================================
 
       localStorage.setItem(
-        "molla_cart",
+        "nexora_cart",
         JSON.stringify(cart)
       );
 
@@ -274,23 +274,53 @@ function ProductCard({ product }) {
 
           <div className="pwshop-card-actions">
 
-            <button
-              type="button"
-              disabled={stockCount === 0}
-              onClick={handleAddToCart}
-              className={
-                "pwshop-btn-cart " +
-                (stockCount === 0
-                  ? "pwshop-btn-cart-disabled"
-                  : "")
-              }
-            >
-              <ShoppingCart size={18} />
+          <button
+  onClick={handleAddToCart}
+  disabled={stockCount === 0}
+  style={{
+    flex: 1,
+    minWidth: "200px",
 
-              {stockCount === 0
-                ? "Out of Stock"
-                : "Add to Cart"}
-            </button>
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+
+    background:
+      stockCount === 0
+        ? "#cbd5e1"
+        : "linear-gradient(145deg, #a78bfa 0%, #7c3aed 50%, #5b21b6 100%)",
+
+    color: "#ffffff",
+
+    fontWeight: 700,
+    fontSize: "15px",
+
+    border: "1px solid #8b5cf6",
+    borderRadius: "50px",
+
+    padding: "14px 22px",
+
+    cursor:
+      stockCount > 0 ? "pointer" : "not-allowed",
+
+    boxShadow:
+      stockCount === 0
+        ? "none"
+        : "0 6px 0 #4c1d95, 0 9px 18px rgba(91, 33, 182, 0.3)",
+
+    transition: "all 0.2s ease",
+  }}
+>
+  <ShoppingCart
+    style={{
+      width: "20px",
+      height: "20px",
+    }}
+  />
+
+  Add to Cart
+</button>
 
             <button
               type="button"
@@ -669,9 +699,9 @@ export default function Shop() {
               product.name || ""
             ).toLowerCase();
 
-          const sku =
+          const SKU =
             String(
-              product.sku || ""
+              product.SKU || ""
             ).toLowerCase();
 
           const brandName =
@@ -691,7 +721,7 @@ export default function Shop() {
               searchText
             ) ||
 
-            sku.includes(
+            SKU.includes(
               searchText
             ) ||
 
@@ -1697,7 +1727,7 @@ export default function Shop() {
           color: #64748b;
           margin-top: 3px;
           overflow: hidden;
-          text-overflow: ellipsis;
+          text-overflow: ellMobileis;
           white-space: nowrap;
         }
 

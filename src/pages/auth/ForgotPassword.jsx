@@ -69,7 +69,7 @@ function ForgotPassword() {
         <div className="fp-header">
           <div className="fp-logo">⚡</div>
 
-          <span className="fp-brand">Molla IPS &amp; Solar</span>
+          <span className="fp-brand">Nexora &amp; Solar</span>
 
           <h1 className="fp-title">Forgot Password?</h1>
 

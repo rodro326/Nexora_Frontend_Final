@@ -942,7 +942,7 @@ export default function PaymentsRefunds() {
           letter-spacing: 0.03em;
           color: #64748b;
           overflow: hidden;
-          text-overflow: ellipsis;
+          text-overflow: ellMobileis;
           white-space: nowrap;
         }
 

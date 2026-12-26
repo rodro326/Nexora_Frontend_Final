@@ -40,6 +40,7 @@ export default function Checkout() {
   const districts = [
     "Dhaka",
     "Gazipur",
+    "Sylhet",
     "Narayanganj",
     "Mymensingh",
     "Tangail",
@@ -53,7 +54,7 @@ export default function Checkout() {
 
   useEffect(() => {
     try {
-      const storedCart = localStorage.getItem("molla_cart");
+      const storedCart = localStorage.getItem("nexora_cart");
       const storedUser = localStorage.getItem("user");
 
       const parsedCart = storedCart
@@ -149,68 +150,50 @@ export default function Checkout() {
     }));
   };
 
-  // =====================================================
-  // DELIVERY FEE
-  //
-  // Inside Dhaka:
-  // 1-2  = 800
-  // 3-5  = 1000
-  // 6-10 = 1500
-  //
-  // Outside Dhaka:
-  // 1-2  = 1800
-  // 3-5  = 2200
-  // 6-10 = 3000
-  //
-  // 11+ = Custom
-  // =====================================================
+ 
+// =====================================================
+// DELIVERY FEE
+// =====================================================
+//
+// Inside Dhaka:
+// 1-2  = 50
+// 3-5  = 60
+// 6-10 = 80
+// Above 10 = 120
+//
+// Outside Dhaka:
+// 1-2  = 100
+// 3-5  = 150
+// 6-10 = 200
+// Above 10 = 250
 
-  const deliveryFee = useMemo(() => {
-    if (totalQuantity > 10) {
-      return null;
-    }
-
-    if (deliveryLocation === "inside") {
-      if (totalQuantity <= 2) {
-        return 800;
-      }
-
-      if (totalQuantity <= 5) {
-        return 1000;
-      }
-
-      if (totalQuantity <= 10) {
-        return 1500;
-      }
-    }
-
-    if (deliveryLocation === "outside") {
-      if (totalQuantity <= 2) {
-        return 1800;
-      }
-
-      if (totalQuantity <= 5) {
-        return 2200;
-      }
-
-      if (totalQuantity <= 10) {
-        return 3000;
-      }
-    }
-
+const deliveryFee = useMemo(() => {
+  if (!deliveryLocation || totalQuantity <= 0) {
     return 0;
-  }, [deliveryLocation, totalQuantity]);
+  }
 
-  // =====================================================
-  // FINAL TOTAL
-  // =====================================================
+  if (deliveryLocation === "inside") {
+    if (totalQuantity <= 2) return 50;
+    if (totalQuantity <= 5) return 60;
+    if (totalQuantity <= 10) return 80;
+    return 120;
+  }
+
+  if (deliveryLocation === "outside") {
+    if (totalQuantity <= 2) return 100;
+    if (totalQuantity <= 5) return 150;
+    if (totalQuantity <= 10) return 200;
+    return 250;
+  }
+
+  return 0;
+}, [deliveryLocation, totalQuantity]);
+
 
   const total =
     subtotal + Number(deliveryFee || 0);
 
-  // =====================================================
-  // HANDLERS
-  // =====================================================
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -262,10 +245,7 @@ export default function Checkout() {
         "Please select your delivery location.";
     }
 
-    if (totalQuantity > 10) {
-      newErrors.delivery =
-        "Delivery charge for more than 10 items will be confirmed separately.";
-    }
+
 
     setErrors(newErrors);
 
@@ -294,10 +274,7 @@ export default function Checkout() {
         fee: deliveryFee,
       },
 
-      installation: {
-        fee: 0,
-        status: "Free",
-      },
+     
 
       items: cart,
 
@@ -309,7 +286,7 @@ export default function Checkout() {
     };
 
     localStorage.setItem(
-      "molla_checkout",
+      "nexora_checkout",
       JSON.stringify(checkoutData)
     );
 
@@ -723,12 +700,12 @@ export default function Checkout() {
                           : "Available for Dhaka",
                       fee:
                         totalQuantity <= 2
-                          ? 800
+                          ? 50
                           : totalQuantity <= 5
-                          ? 1000
+                          ? 60
                           : totalQuantity <= 10
-                          ? 1500
-                          : 0,
+                          ? 80
+                          : 120,
                       icon: Building2,
                     },
 
@@ -739,12 +716,12 @@ export default function Checkout() {
                         "Selected outside district",
                       fee:
                         totalQuantity <= 2
-                          ? 1800
+                          ? 100
                           : totalQuantity <= 5
-                          ? 2200
+                          ? 150
                           : totalQuantity <= 10
-                          ? 3000
-                          : 0,
+                          ? 200
+                          : 250,
                       icon: Truck,
                     },
                   ].map((opt) => {
@@ -803,12 +780,8 @@ export default function Checkout() {
                         </div>
 
                         <span className="ck-locopt__fee">
-                          {totalQuantity > 10
-                            ? "Custom"
-                            : formatMoney(
-                                opt.fee
-                              )}
-                        </span>
+  {formatMoney(opt.fee)}
+</span>
                       </div>
                     );
                   })}
@@ -838,30 +811,7 @@ export default function Checkout() {
               </div>
             </section>
 
-            {/* INSTALLATION SERVICE */}
-
-            <section className="ck-installcard">
-              <div className="ck-installcard__iconwrap">
-                <Wrench size={19} />
-              </div>
-
-              <div className="ck-installcard__text">
-                <div className="ck-installcard__toprow">
-                  <h3 className="ck-installcard__title">
-                    Installation service
-                  </h3>
-
-                  <span className="ck-freebadge">
-                    Free
-                  </span>
-                </div>
-
-                <p className="ck-installcard__desc">
-                  Professional installation is
-                  included at no extra cost.
-                </p>
-              </div>
-            </section>
+            
 
             {/* SECURITY NOTICE */}
 
@@ -1013,33 +963,21 @@ export default function Checkout() {
                     </span>
 
                     <span
-                      className={`ck-pricerow__value ${
-                        deliveryLocation
-                          ? ""
-                          : "ck-text-muted"
-                      }`}
-                    >
-                      {deliveryLocation
-                        ? totalQuantity > 10
-                          ? "Custom"
-                          : formatMoney(
-                              deliveryFee
-                            )
-                        : "Select district"}
-                    </span>
+  className={`ck-pricerow__value ${
+    deliveryLocation
+      ? ""
+      : "ck-text-muted"
+  }`}
+>
+  {deliveryLocation
+    ? formatMoney(deliveryFee)
+    : "Select district"}
+</span>
                   </div>
 
-                  {/* INSTALLATION */}
+               
 
-                  <div className="ck-pricerow">
-                    <span className="ck-pricerow__label">
-                      Installation
-                    </span>
-
-                    <span className="ck-pricerow__value ck-text-emerald">
-                      Free
-                    </span>
-                  </div>
+                  
                 </div>
 
                 {/* FINAL TOTAL */}
@@ -1050,10 +988,8 @@ export default function Checkout() {
                   </span>
 
                   <span className="ck-totalbox__value">
-                    {totalQuantity > 10
-                      ? "Custom"
-                      : formatMoney(total)}
-                  </span>
+  {formatMoney(total)}
+</span>
                 </div>
 
                 {/* PAYMENT BUTTON */}
@@ -1201,33 +1137,21 @@ export default function Checkout() {
                   </span>
 
                   <span
-                    className={`ck-pricerow__value ${
-                      deliveryLocation
-                        ? ""
-                        : "ck-text-muted"
-                    }`}
-                  >
-                    {deliveryLocation
-                      ? totalQuantity > 10
-                        ? "Custom"
-                        : formatMoney(
-                            deliveryFee
-                          )
-                      : "Select district"}
-                  </span>
+  className={`ck-pricerow__value ${
+    deliveryLocation
+      ? ""
+      : "ck-text-muted"
+  }`}
+>
+  {deliveryLocation
+    ? formatMoney(deliveryFee)
+    : "Select district"}
+</span>
                 </div>
 
-                {/* INSTALLATION */}
+               
 
-                <div className="ck-pricerow">
-                  <span className="ck-pricerow__label">
-                    Installation
-                  </span>
-
-                  <span className="ck-pricerow__value ck-text-emerald">
-                    Free
-                  </span>
-                </div>
+                
               </div>
 
               {/* MOBILE TOTAL */}
@@ -1238,10 +1162,8 @@ export default function Checkout() {
                 </span>
 
                 <span className="ck-totalbox__value ck-totalbox__value--mobile">
-                  {totalQuantity > 10
-                    ? "Custom"
-                    : formatMoney(total)}
-                </span>
+  {formatMoney(total)}
+</span>
               </div>
 
               <p className="ck-nextnote ck-nextnote--mobile">
@@ -1263,10 +1185,8 @@ export default function Checkout() {
             </p>
 
             <p className="ck-confirmbar__value">
-              {totalQuantity > 10
-                ? "Custom"
-                : formatMoney(total)}
-            </p>
+  {formatMoney(total)}
+</p>
           </div>
 
           <button
@@ -2076,7 +1996,7 @@ function Styles() {
         background: #ef4444;
       }
 
-      /* ===== INSTALLATION ===== */
+      
 
       .ck-installcard {
         display: flex;
@@ -2573,7 +2493,7 @@ function Styles() {
         margin: 0;
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
+        text-overflow: ellMobileis;
         font-family: ui-monospace, SFMono-Regular, monospace;
         font-size: 18px;
         font-weight: 900;

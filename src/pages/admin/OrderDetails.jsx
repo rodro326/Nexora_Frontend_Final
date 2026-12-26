@@ -540,7 +540,7 @@ const styles = `
     color: #1e293b;
   }
 
-  .od-product-sku {
+  .od-product-SKU {
     margin-top: 4px;
     font-size: 12px;
     color: #94a3b8;
@@ -836,6 +836,7 @@ export default function OrderDetails() {
 
   const [loading, setLoading] = useState(true);
   const [assigning, setAssigning] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const [error, setError] = useState("");
 
@@ -1090,6 +1091,100 @@ export default function OrderDetails() {
 
       default:
         return "od-status-pending";
+    }
+  };
+
+  // =========================================================
+  // UPDATE ORDER STATUS
+  // =========================================================
+  // Sends status to backend.
+  // Backend handles product stock deduction.
+  // =========================================================
+
+  const handleStatusChange = async (newStatus) => {
+    if (
+      isOrderLocked ||
+      updatingStatus ||
+      !newStatus
+    ) {
+      return;
+    }
+
+    try {
+      setUpdatingStatus(true);
+      setError("");
+
+      const response = await fetch(
+        `${API_URL}/admin/orders/${id}/status`,
+        {
+          method: "PATCH",
+          headers: getHeaders(),
+          body: JSON.stringify({
+            status: newStatus,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message ||
+            "Failed to update order status."
+        );
+      }
+
+      // Update order information from backend
+      setOrder(data.order);
+
+      const updatedOrderStatus = String(
+        data.order?.order_status || newStatus
+      ).toLowerCase();
+
+      const updatedPaymentStatus = String(
+        data.order?.payment_status || ""
+      ).toLowerCase();
+
+      if (updatedPaymentStatus === "refunded") {
+        setOrderStatus("refunded");
+      } else if (
+        updatedOrderStatus === "cancelled"
+      ) {
+        setOrderStatus("cancelled");
+      } else {
+        setOrderStatus(updatedOrderStatus);
+      }
+
+      alert(
+        newStatus === "confirmed"
+          ? "Order confirmed and product stock updated successfully!"
+          : "Order status updated successfully!"
+      );
+    } catch (err) {
+      console.error(
+        "Status update error:",
+        err
+      );
+
+      setError(
+        err.message ||
+          "Failed to update order status."
+      );
+
+      // Restore the current backend status
+      const currentStatus = String(
+        order?.order_status || "pending"
+      ).toLowerCase();
+
+      setOrderStatus(
+        String(
+          order?.payment_status || ""
+        ).toLowerCase() === "refunded"
+          ? "refunded"
+          : currentStatus
+      );
+    } finally {
+      setUpdatingStatus(false);
     }
   };
 
@@ -1376,26 +1471,6 @@ export default function OrderDetails() {
             </div>
           </div>
         </div>
-
-        {/* Technician */}
-        <div className="od-summary-card">
-          <div className="od-summary-row">
-            <div className="od-summary-icon od-summary-icon--orange">
-              <UserRoundCog size={19} />
-            </div>
-
-            <div>
-              <p className="od-summary-label">
-                Technician
-              </p>
-
-              <p className="od-summary-value">
-                {technician?.name ||
-                  "Not Assigned"}
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Main Grid */}
@@ -1562,10 +1637,10 @@ export default function OrderDetails() {
                                     "Product"}
                                 </p>
 
-                                <p className="od-product-sku">
-                                  SKU:{" "}
-                                  {product?.sku ||
-                                    item.sku ||
+                                <p className="od-product-SKU">
+                                  Product SKU:{" "}
+                                  {product?.SKU ||
+                                    item.SKU ||
                                     "N/A"}
                                 </p>
                               </div>
@@ -1633,13 +1708,12 @@ export default function OrderDetails() {
             <div className="od-select-wrap">
               <select
                 value={orderStatus}
-                disabled={isOrderLocked}
+                disabled={
+                  isOrderLocked ||
+                  updatingStatus
+                }
                 onChange={(e) => {
-                  if (isOrderLocked) {
-                    return;
-                  }
-
-                  setOrderStatus(
+                  handleStatusChange(
                     e.target.value
                   );
                 }}
@@ -1684,189 +1758,21 @@ export default function OrderDetails() {
               <div className="od-locked-box">
                 <p>
                   {isCompleted
-                    ? "This order has been completed. Order status and technician assignment are locked."
+                    ? "This order has been completed."
                     : orderStatus ===
                       "refunded"
-                    ? "This order has been refunded. Order status and technician assignment are locked."
-                    : "This order has been cancelled. Order status and technician assignment are locked."}
+                    ? "This order has been refunded."
+                    : "This order has been cancelled."}
                 </p>
               </div>
             ) : (
               <p className="od-select-hint">
                 <AlertCircle size={15} />
 
-                Status is loaded from
-                the backend.
+                {updatingStatus
+                  ? "Updating order status..."
+                  : "Status is saved to the backend automatically."}
               </p>
-            )}
-          </div>
-
-          {/* Assign Technician */}
-          <div className="od-card od-card-body">
-            <div className="od-card-header-row">
-              <div className="od-card-icon od-card-icon--purple">
-                <UserRoundCog size={20} />
-              </div>
-
-              <div>
-                <h2 className="od-card-title">
-                  Assign Technician
-                </h2>
-
-                <p className="od-card-subtitle">
-                  Assign this order to a technician
-                </p>
-              </div>
-            </div>
-
-            {/* Current Technician */}
-            <div className="od-current-tech-box">
-              <p className="od-current-tech-label">
-                Currently Assigned
-              </p>
-
-              <p className="od-current-tech-name">
-                {technician?.name ||
-                  "No technician assigned"}
-              </p>
-            </div>
-
-            {/* Technician Button */}
-            <button
-              type="button"
-              disabled={
-                assigning ||
-                isOrderLocked
-              }
-              onClick={() => {
-                if (isOrderLocked) {
-                  return;
-                }
-
-                setShowTechnicians(
-                  !showTechnicians
-                );
-              }}
-              className="od-tech-toggle"
-            >
-              <span>
-                {isOrderLocked
-                  ? "Technician Assignment Locked"
-                  : assigning
-                  ? "Assigning..."
-                  : "Select Technician"}
-              </span>
-
-              {!isOrderLocked && (
-                <ChevronDown size={18} />
-              )}
-            </button>
-
-            {/* Technicians */}
-            {!isOrderLocked &&
-              showTechnicians && (
-                <div className="od-tech-list">
-                  {technicians.length ===
-                  0 ? (
-                    <div className="od-tech-empty">
-                      <p>
-                        No technicians found.
-                      </p>
-                    </div>
-                  ) : (
-                    technicians.map(
-                      (item) => {
-                        const status =
-                          String(
-                            item.status || ""
-                          ).toLowerCase();
-
-                        const isActive =
-                          status ===
-                            "active" ||
-                          status ===
-                            "available";
-
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            disabled={
-                              !isActive ||
-                              assigning
-                            }
-                            onClick={() =>
-                              handleAssignTechnician(
-                                item
-                              )
-                            }
-                            className={
-                              !isActive
-                                ? "od-tech-item--disabled"
-                                : "od-tech-item"
-                            }
-                          >
-                            <div className="od-tech-item-row">
-                              <div>
-                                <p className="od-tech-name">
-                                  {item.name ||
-                                    "Technician"}
-                                </p>
-
-                                <p className="od-tech-spec">
-                                  {item.specialization ||
-                                    "Technician"}
-                                </p>
-
-                                <p className="od-tech-phone">
-                                  {item.phone ||
-                                    "N/A"}
-                                </p>
-                              </div>
-
-                              <span
-                                className={`od-tech-status ${
-                                  isActive
-                                    ? "od-tech-status--active"
-                                    : "od-tech-status--inactive"
-                                }`}
-                              >
-                                {item.status ||
-                                  "Unknown"}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      }
-                    )
-                  )}
-                </div>
-              )}
-
-            {/* Success */}
-            {technician &&
-              !isOrderLocked && (
-                <div className="od-success-box">
-                  <CheckCircle2 size={17} />
-
-                  <p>
-                    Technician assigned successfully.
-                  </p>
-                </div>
-              )}
-
-            {/* Locked message */}
-            {isOrderLocked && (
-              <div className="od-locked-box">
-                <p>
-                  {isCompleted
-                    ? "This order has been completed. Technician assignment cannot be changed."
-                    : orderStatus ===
-                      "refunded"
-                    ? "Technician cannot be assigned to a refunded order."
-                    : "Technician cannot be assigned to a cancelled order."}
-                </p>
-              </div>
             )}
           </div>
         </div>

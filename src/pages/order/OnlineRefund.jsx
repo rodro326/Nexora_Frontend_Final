@@ -335,19 +335,19 @@ export default function OnlineRefund() {
     let finePercent = 0;
     let period = "";
 
-    // 0 - 30 minutes
-    if (elapsedMinutes <= 30) {
+    // 0 - 3 hours
+    if (elapsedMinutes <= 180) {
       eligible = true;
       finePercent = 0;
-      period = "Within 30 minutes";
+      period = "Within 24 hours";
 
-    // 30 minutes - 3 hours
-    } else if (elapsedMinutes <= 180) {
+    // 3 hours - 12 hours
+    } else if (elapsedMinutes <= 720) {
       eligible = true;
       finePercent = 10;
-      period = "30 minutes to 3 hours";
+      period = "3 hours to 12 hours";
 
-    // More than 3 hours
+    // More than 12 hours
     } else {
       eligible = false;
       finePercent = 0;
@@ -588,7 +588,7 @@ export default function OnlineRefund() {
     <div className="min-h-screen bg-slate-50">
 
       <style>{REFUND_STYLES}</style>
-        <Navbar />
+      <Navbar />
 
 
       {/* =================================================
@@ -1029,7 +1029,7 @@ export default function OnlineRefund() {
                 <div className="rounded-2xl border border-green-200 bg-green-50 p-4">
 
                   <p className="text-sm font-bold text-green-800">
-                    Within 30 minutes
+                    Within 12 hours
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-green-700">
@@ -1043,7 +1043,7 @@ export default function OnlineRefund() {
                 <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4">
 
                   <p className="text-sm font-bold text-orange-800">
-                    30 minutes – 3 hours
+                    12 hours – 24 hours
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-orange-700">
@@ -1057,7 +1057,7 @@ export default function OnlineRefund() {
                 <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
 
                   <p className="text-sm font-bold text-red-800">
-                    After 3 hours
+                    After 24 hours
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-red-700">

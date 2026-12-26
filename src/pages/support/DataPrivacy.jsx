@@ -160,7 +160,7 @@ export default function PrivacyPolicy() {
 
           <p className="support-description">
             Your privacy is important to us. This policy explains
-            how Molla IPS &amp; Solar handles customer information
+            how nexora Mobile &amp; Solar handles customer information
             when you use our website and services.
           </p>
         </div>
@@ -273,7 +273,7 @@ export default function PrivacyPolicy() {
             <p>
               If you have questions or concerns about this Privacy
               Policy or the handling of your information, please
-              contact Molla IPS &amp; Solar through the contact
+              contact nexora Mobile &amp; Solar through the contact
               information available on our website.
             </p>
           </div>

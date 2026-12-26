@@ -1,9 +1,9 @@
+
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 
 import {
-  Zap,
   ShieldCheck,
   Mail,
   Lock,
@@ -13,13 +13,9 @@ import {
   Star,
   CheckCircle2,
   X,
+  ShoppingBag,
+  Sparkles,
 } from "lucide-react";
-
-const stats = [
-  { value: "10K+", label: "Customers" },
-  { value: "5K+", label: "Installations" },
-  { value: "98%", label: "Satisfaction" },
-];
 
 const trustBadges = [
   { icon: ShieldCheck, label: "SSL Secured" },
@@ -29,10 +25,7 @@ const trustBadges = [
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
-
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -48,10 +41,7 @@ export default function LoginPage() {
     message: "",
   });
 
-  // =====================================================
   // NOTIFICATION
-  // =====================================================
-
   const showNotification = (type, title, message) => {
     setNotification({
       show: true,
@@ -70,10 +60,7 @@ export default function LoginPage() {
     }, 3000);
   };
 
-  // =====================================================
   // INPUT CHANGE
-  // =====================================================
-
   const handleChange = (e) => {
     setFormData((prev) => ({
       ...prev,
@@ -81,10 +68,7 @@ export default function LoginPage() {
     }));
   };
 
-  // =====================================================
-  // LOGIN
-  // =====================================================
-
+  // LOGIN - ORIGINAL FUNCTIONALITY
   const handleLogin = async () => {
     if (!formData.email.trim()) {
       showNotification(
@@ -107,24 +91,15 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      // =================================================
-      // CLEAR ALL OLD SESSIONS
-      // =================================================
-
+      // CLEAR OLD SESSIONS
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
-
       localStorage.removeItem("technician_token");
       localStorage.removeItem("technician_user");
 
-      // =================================================
-      // STEP 1
       // TRY NORMAL LOGIN FIRST
-      // =================================================
-
       let response;
 
       try {
@@ -133,35 +108,19 @@ export default function LoginPage() {
           password: formData.password,
         });
       } catch (loginError) {
-        // =================================================
-        // NORMAL LOGIN FAILED
-        // TRY TECHNICIAN LOGIN
-        // =================================================
-
         console.log(
           "Normal login failed. Trying technician login..."
         );
 
-        try {
-          response = await api.post("/technician/login", {
-            email: formData.email.trim(),
-            password: formData.password,
-          });
-        } catch (technicianError) {
-          throw technicianError;
-        }
+        response = await api.post("/technician/login", {
+          email: formData.email.trim(),
+          password: formData.password,
+        });
       }
 
-      console.log("=================================");
       console.log("LOGIN RESPONSE:", response.data);
-      console.log("LOGIN USER:", response.data?.user);
-      console.log("LOGIN TOKEN:", response.data?.token);
-      console.log("=================================");
 
-      // =================================================
       // GET RESPONSE DATA
-      // =================================================
-
       const responseData = response.data || {};
 
       let loggedInUser =
@@ -176,115 +135,62 @@ export default function LoginPage() {
         responseData.data?.access_token ||
         null;
 
-      // =================================================
       // TOKEN CHECK
-      // =================================================
-
       if (!loggedInToken) {
-        console.error(
-          "LOGIN SUCCESS BUT TOKEN NOT FOUND:",
-          responseData
-        );
-
         showNotification(
           "error",
           "Login Error",
           "Login response did not contain an authentication token."
         );
-
         return;
       }
 
-      // =================================================
       // USER CHECK
-      // =================================================
-
       if (!loggedInUser) {
-        console.error(
-          "LOGIN SUCCESS BUT USER NOT FOUND:",
-          responseData
-        );
-
         showNotification(
           "error",
           "Login Error",
           "Login response did not contain user information."
         );
-
         return;
       }
 
-      // =================================================
       // DETECT TECHNICIAN
-      // =================================================
-
       const isTechnician =
         response.config?.url === "/technician/login" ||
         response.config?.url?.endsWith("/technician/login");
 
-      // =================================================
-      // IF TECHNICIAN
-      // =================================================
-
+      // TECHNICIAN LOGIN
       if (isTechnician) {
         loggedInUser = {
           ...loggedInUser,
           role: "technician",
         };
 
-        // SAVE TECHNICIAN TOKEN
-
         localStorage.setItem(
           "technician_token",
           String(loggedInToken)
         );
-
-        // SAVE TECHNICIAN USER
 
         localStorage.setItem(
           "technician_user",
           JSON.stringify(loggedInUser)
         );
 
-        // REMOVE CUSTOMER SESSION
-
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-
-        // REMOVE ADMIN SESSION
-
         localStorage.removeItem("admin_token");
         localStorage.removeItem("admin_user");
-
-        // VERIFY TECHNICIAN SESSION
-
-        console.log(
-          "TECHNICIAN TOKEN SAVED:",
-          localStorage.getItem("technician_token")
-        );
-
-        console.log(
-          "TECHNICIAN USER SAVED:",
-          localStorage.getItem("technician_user")
-        );
-
-        // TECHNICIAN LOGIN EVENT
 
         window.dispatchEvent(
           new Event("technician-login")
         );
 
-        // SUCCESS NOTIFICATION
-
         showNotification(
           "success",
           "Login Successful!",
-          `Welcome back, ${
-            loggedInUser?.name || "Technician"
-          }.`
+          `Welcome back, ${loggedInUser?.name || "Technician"}.`
         );
-
-        // TECHNICIAN REDIRECT
 
         setTimeout(() => {
           navigate("/technician/dashboard", {
@@ -295,64 +201,32 @@ export default function LoginPage() {
         return;
       }
 
-      // =================================================
       // ADMIN LOGIN
-      // =================================================
-
       if (loggedInUser?.role === "admin") {
-        // SAVE ADMIN TOKEN
-
         localStorage.setItem(
           "admin_token",
           String(loggedInToken)
         );
-
-        // SAVE ADMIN USER
 
         localStorage.setItem(
           "admin_user",
           JSON.stringify(loggedInUser)
         );
 
-        // REMOVE CUSTOMER SESSION
-
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-
-        // REMOVE TECHNICIAN SESSION
-
         localStorage.removeItem("technician_token");
         localStorage.removeItem("technician_user");
-
-        // VERIFY ADMIN SESSION
-
-        console.log(
-          "ADMIN TOKEN SAVED:",
-          localStorage.getItem("admin_token")
-        );
-
-        console.log(
-          "ADMIN USER SAVED:",
-          localStorage.getItem("admin_user")
-        );
-
-        // ADMIN LOGIN EVENT
 
         window.dispatchEvent(
           new Event("admin-login")
         );
 
-        // SUCCESS NOTIFICATION
-
         showNotification(
           "success",
           "Login Successful!",
-          `Welcome back, ${
-            loggedInUser?.name || "Admin"
-          }.`
+          `Welcome back, ${loggedInUser?.name || "Admin"}.`
         );
-
-        // ADMIN REDIRECT
 
         setTimeout(() => {
           navigate("/admin/dashboard", {
@@ -363,10 +237,7 @@ export default function LoginPage() {
         return;
       }
 
-      // =================================================
       // CUSTOMER LOGIN
-      // =================================================
-
       localStorage.setItem(
         "token",
         String(loggedInToken)
@@ -377,68 +248,29 @@ export default function LoginPage() {
         JSON.stringify(loggedInUser)
       );
 
-      // REMOVE OTHER ROLE SESSIONS
-
       localStorage.removeItem("admin_token");
       localStorage.removeItem("admin_user");
-
       localStorage.removeItem("technician_token");
       localStorage.removeItem("technician_user");
 
-      // VERIFY CUSTOMER SESSION
-
-      const savedToken =
-        localStorage.getItem("token");
-
-      const savedUser =
-        localStorage.getItem("user");
-
-      console.log(
-        "CUSTOMER TOKEN SAVED:",
-        savedToken
-      );
-
-      console.log(
-        "CUSTOMER USER SAVED:",
-        savedUser
-      );
-
-      // LOGIN EVENT
-
-      window.dispatchEvent(
-        new Event("login")
-      );
-
-      // SUCCESS NOTIFICATION
+      // CUSTOMER LOGIN EVENT
+      window.dispatchEvent(new Event("login"));
 
       showNotification(
         "success",
         "Login Successful!",
-        `Welcome back, ${
-          loggedInUser?.name || "User"
-        }.`
+        `Welcome back, ${loggedInUser?.name || "User"}.`
       );
 
-      // CUSTOMER REDIRECT
-
-      const redirectTo =
-        location.state?.from || "/";
-
+      // CUSTOMER ALWAYS GOES TO HOME PAGE
       setTimeout(() => {
-        navigate(redirectTo, {
+        navigate("/", {
           replace: true,
         });
       }, 1000);
 
     } catch (error) {
-      // =================================================
-      // LOGIN ERROR
-      // =================================================
-
-      console.error(
-        "Login Error:",
-        error
-      );
+      console.error("Login Error:", error);
 
       console.error(
         "Login Error Response:",
@@ -465,63 +297,445 @@ export default function LoginPage() {
     }
   };
 
-  // =====================================================
   // ENTER KEY
-  // =====================================================
-
   const handleKeyDown = (e) => {
-    if (
-      e.key === "Enter" &&
-      !loading
-    ) {
+    if (e.key === "Enter" && !loading) {
       handleLogin();
     }
   };
 
-  // =====================================================
-  // RENDER
-  // =====================================================
-
   return (
     <>
-      {/* =================================================
-          NOTIFICATION
-      ================================================== */}
+      <style>{`
+        .login-page,
+        .login-page * {
+          box-sizing: border-box;
+        }
 
+        .login-page {
+          min-height: 100vh;
+          width: 100%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          background: #f8fafc;
+          font-family: Inter, system-ui, sans-serif;
+        }
+
+        /* LEFT PANEL */
+
+        .login-left {
+          min-height: 100vh;
+          padding: 48px 60px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          color: white;
+          overflow: hidden;
+          position: relative;
+          background:
+            radial-gradient(
+              circle at 85% 15%,
+              rgba(16,185,129,.25),
+              transparent 35%
+            ),
+            linear-gradient(
+              145deg,
+              #064e3b,
+              #022c22
+            );
+        }
+
+        .login-left::after {
+          content: "";
+          position: absolute;
+          width: 420px;
+          height: 420px;
+          border: 1px solid rgba(255,255,255,.12);
+          border-radius: 50%;
+          right: -200px;
+          bottom: -160px;
+          pointer-events: none;
+        }
+
+        .login-brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          font-size: 26px;
+          font-weight: 800;
+          letter-spacing: -1px;
+          position: relative;
+          z-index: 1;
+        }
+
+        .login-brand-icon {
+          width: 46px;
+          height: 46px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 13px;
+          color: #064e3b;
+          background: #d1fae5;
+        }
+
+        .login-left-content {
+          max-width: 510px;
+          position: relative;
+          z-index: 1;
+        }
+
+        .login-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 9px 15px;
+          border-radius: 30px;
+          color: #a7f3d0;
+          background: rgba(255,255,255,.08);
+          border: 1px solid rgba(255,255,255,.15);
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: .5px;
+          margin-bottom: 25px;
+        }
+
+        .login-left-content h1 {
+          font-size: clamp(38px, 4vw, 58px);
+          line-height: 1.15;
+          letter-spacing: -2px;
+          margin: 0;
+          font-weight: 800;
+        }
+
+        .login-left-content h1 span {
+          color: #6ee7b7;
+        }
+
+        .login-left-content p {
+          color: #d1fae5;
+          font-size: 15px;
+          line-height: 1.8;
+          margin-top: 22px;
+          max-width: 420px;
+        }
+
+        .login-features {
+          display: grid;
+          gap: 18px;
+          margin-top: 35px;
+        }
+
+        .login-feature {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          color: #ecfdf5;
+          font-size: 14px;
+        }
+
+        .login-feature-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #6ee7b7;
+          background: rgba(255,255,255,.1);
+        }
+
+        .login-left-footer {
+          color: #a7f3d0;
+          font-size: 12px;
+          position: relative;
+          z-index: 1;
+        }
+
+        /* RIGHT PANEL */
+
+        .login-right {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 45px 35px;
+          background: #f8fafc;
+        }
+
+        .login-container {
+          width: 100%;
+          max-width: 440px;
+        }
+
+        .login-secure {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          color: #059669;
+          font-size: 13px;
+          font-weight: 700;
+          margin-bottom: 17px;
+        }
+
+        .login-welcome {
+          font-size: 36px;
+          font-weight: 800;
+          letter-spacing: -1.3px;
+          color: #0f172a;
+          margin: 0 0 10px;
+        }
+
+        .login-subtitle {
+          color: #64748b;
+          font-size: 14px;
+          line-height: 1.7;
+          margin: 0 0 30px;
+        }
+
+        .login-form-card {
+          background: white;
+          border: 1px solid #e2e8f0;
+          border-radius: 18px;
+          padding: 30px;
+          box-shadow: 0 15px 45px rgba(15,23,42,.05);
+        }
+
+        .login-label {
+          display: block;
+          color: #1e293b;
+          font-size: 13px;
+          font-weight: 700;
+          margin-bottom: 9px;
+        }
+
+        .login-input-wrap {
+          position: relative;
+          margin-bottom: 23px;
+        }
+
+        .login-input-icon {
+          position: absolute;
+          left: 15px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: #94a3b8;
+          width: 18px;
+          height: 18px;
+          pointer-events: none;
+        }
+
+        .login-input {
+          width: 100%;
+          height: 52px;
+          padding: 0 45px;
+          border: 1px solid #e2e8f0;
+          border-radius: 11px;
+          background: #fff;
+          color: #334155;
+          font-size: 14px;
+          outline: none;
+          transition: .2s ease;
+        }
+
+        .login-input:focus {
+          border-color: #10b981;
+          box-shadow: 0 0 0 4px rgba(16,185,129,.10);
+        }
+
+        .login-input::placeholder {
+          color: #a0aec0;
+        }
+
+        .login-forgot {
+          border: none;
+          background: transparent;
+          color: #059669;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .login-forgot:hover {
+          color: #047857;
+          text-decoration: underline;
+        }
+
+        .login-password-toggle {
+          position: absolute;
+          right: 13px;
+          top: 50%;
+          transform: translateY(-50%);
+          border: none;
+          background: transparent;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .login-submit {
+          width: 100%;
+          height: 52px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          border: none;
+          border-radius: 11px;
+          color: white;
+          background: #059669;
+          font-size: 14px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: .2s ease;
+          margin-top: 5px;
+        }
+
+        .login-submit:hover:not(:disabled) {
+          background: #047857;
+          transform: translateY(-1px);
+          box-shadow: 0 8px 20px rgba(5,150,105,.2);
+        }
+
+        .login-submit:disabled {
+          opacity: .7;
+          cursor: not-allowed;
+        }
+
+        .login-register {
+          text-align: center;
+          color: #64748b;
+          font-size: 13px;
+          margin-top: 25px;
+        }
+
+        .login-register a {
+          color: #059669;
+          font-weight: 700;
+          text-decoration: none;
+        }
+
+        .login-register a:hover {
+          text-decoration: underline;
+        }
+
+        .login-security {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          color: #94a3b8;
+          font-size: 12px;
+          margin-top: 30px;
+        }
+
+        /* NOTIFICATION */
+
+        .login-notification {
+          position: fixed;
+          top: 24px;
+          right: 24px;
+          z-index: 99999;
+          width: min(420px, calc(100vw - 32px));
+          background: white;
+          border-radius: 15px;
+          padding: 16px;
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          box-shadow: 0 20px 45px rgba(15,23,42,.15);
+        }
+
+        .login-notification-icon {
+          width: 44px;
+          height: 44px;
+          min-width: 44px;
+          border-radius: 13px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .login-notification-content {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .login-notification-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #0f172a;
+          margin-bottom: 4px;
+        }
+
+        .login-notification-message {
+          font-size: 12px;
+          color: #64748b;
+          line-height: 1.5;
+        }
+
+        .login-notification-close {
+          width: 28px;
+          height: 28px;
+          border: none;
+          background: transparent;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+          .login-page {
+            grid-template-columns: 1fr;
+          }
+
+          .login-left {
+            display: none;
+          }
+
+          .login-right {
+            min-height: 100vh;
+            padding: 35px 20px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .login-form-card {
+            padding: 23px 19px;
+          }
+
+          .login-welcome {
+            font-size: 30px;
+          }
+
+          .login-notification {
+            top: 16px;
+            right: 16px;
+            width: calc(100vw - 32px);
+          }
+        }
+      `}</style>
+
+      {/* NOTIFICATION */}
       {notification.show && (
         <div
           className="login-notification"
+          role="alert"
           style={{
-            position: "fixed",
-            top: "24px",
-            right: "24px",
-            zIndex: 99999,
-            width: "min(420px, calc(100vw - 32px))",
-            backgroundColor: "#ffffff",
-            borderRadius: "18px",
-            padding: "16px",
-            display: "flex",
-            alignItems: "center",
-            gap: "13px",
-            boxSizing: "border-box",
             border:
               notification.type === "success"
                 ? "1px solid #bbf7d0"
                 : "1px solid #fecaca",
-            boxShadow:
-              "0 20px 45px rgba(15, 23, 42, 0.18)",
           }}
         >
           <div
+            className="login-notification-icon"
             style={{
-              width: "44px",
-              height: "44px",
-              minWidth: "44px",
-              borderRadius: "13px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor:
+              background:
                 notification.type === "success"
                   ? "#dcfce7"
                   : "#fee2e2",
@@ -532,52 +746,25 @@ export default function LoginPage() {
             }}
           >
             {notification.type === "success" ? (
-              <CheckCircle2
-                style={{
-                  width: "24px",
-                  height: "24px",
-                }}
-              />
+              <CheckCircle2 size={24} />
             ) : (
-              <ShieldCheck
-                style={{
-                  width: "24px",
-                  height: "24px",
-                }}
-              />
+              <ShieldCheck size={24} />
             )}
           </div>
 
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            <div
-              style={{
-                fontSize: "15px",
-                fontWeight: 700,
-                color: "#0f172a",
-                marginBottom: "3px",
-              }}
-            >
+          <div className="login-notification-content">
+            <div className="login-notification-title">
               {notification.title}
             </div>
 
-            <div
-              style={{
-                fontSize: "13px",
-                color: "#64748b",
-                lineHeight: 1.45,
-              }}
-            >
+            <div className="login-notification-message">
               {notification.message}
             </div>
           </div>
 
           <button
             type="button"
+            className="login-notification-close"
             onClick={() =>
               setNotification({
                 show: false,
@@ -586,790 +773,197 @@ export default function LoginPage() {
                 message: "",
               })
             }
-            style={{
-              width: "28px",
-              height: "28px",
-              minWidth: "28px",
-              border: "none",
-              background: "transparent",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
           >
-            <X
-              style={{
-                width: "17px",
-                height: "17px",
-                color: "#94a3b8",
-              }}
-            />
+            <X size={17} color="#94a3b8" />
           </button>
         </div>
       )}
 
-      {/* =================================================
-          MAIN LOGIN PAGE
-      ================================================== */}
-
+      {/* LOGIN PAGE */}
       <div className="login-page">
 
-        <style>{`
-          * {
-            box-sizing: border-box;
-          }
+        {/* LEFT PROMOTIONAL SECTION */}
+        <div className="login-left">
 
-          .login-page {
-            display: flex;
-            min-height: 100vh;
-            width: 100%;
-          }
-
-          .login-left {
-            flex: 1 1 45%;
-            padding: 48px;
-          }
-
-          .login-right {
-            flex: 1 1 55%;
-            padding: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-
-          .login-illustration {
-            display: flex;
-          }
-
-          .login-stats {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-          }
-
-          .login-heading {
-            font-size: 30px;
-          }
-
-          .login-welcome {
-            font-size: 34px;
-          }
-
-          @media (max-width: 900px) {
-            .login-page {
-              flex-direction: column;
-            }
-
-            .login-left,
-            .login-right {
-              width: 100%;
-              padding: 32px 24px;
-            }
-
-            .login-illustration {
-              display: none;
-            }
-
-            .login-heading {
-              font-size: 24px;
-            }
-
-            .login-welcome {
-              font-size: 26px;
-            }
-
-            .login-stats {
-              flex-direction: column;
-            }
-          }
-
-          @media (max-width: 480px) {
-            .login-left,
-            .login-right {
-              padding: 24px 16px;
-            }
-
-            .login-notification {
-              top: 16px !important;
-              right: 16px !important;
-              width: calc(100vw - 32px) !important;
-            }
-          }
-        `}</style>
-
-        {/* =================================================
-            LEFT SIDE
-        ================================================== */}
-
-        <div
-          className="login-left"
-          style={{
-            background:
-              "linear-gradient(160deg, #0b1a3a 0%, #16244a 50%, #0a0f1f 100%)",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-
-          {/* LOGO */}
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "14px",
-            }}
-          >
-            <div
-              style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "14px",
-                backgroundColor: "#2563eb",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <Zap
-                style={{
-                  width: "24px",
-                  height: "24px",
-                  color: "#ffffff",
-                }}
-              />
+          <div className="login-brand">
+            <div className="login-brand-icon">
+              <ShoppingBag size={25} />
             </div>
-
-            <div>
-              <div
-                style={{
-                  fontSize: "20px",
-                  fontWeight: 700,
-                  color: "#ffffff",
-                }}
-              >
-                Molla IPS & Solar
-              </div>
-
-              <div
-                style={{
-                  fontSize: "13px",
-                  color: "#93c5fd",
-                }}
-              >
-                House Management System
-              </div>
-            </div>
+            NEXORA
           </div>
 
-          {/* ILLUSTRATION */}
+          <div className="login-left-content">
 
-          <div
-            className="login-illustration"
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              position: "relative",
-              minHeight: "260px",
-            }}
-          >
-            <div
-              style={{
-                position: "relative",
-                width: "320px",
-                height: "260px",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  top: "10px",
-                  right: "20px",
-                  width: "56px",
-                  height: "56px",
-                  borderRadius: "50%",
-                  border: "2px solid #b45309",
-                  backgroundColor: "#92400e",
-                }}
-              />
-
-              <div
-                style={{
-                  position: "absolute",
-                  top: "40px",
-                  left: "0",
-                  width: "170px",
-                  height: "70px",
-                  borderRadius: "12px",
-                  backgroundColor:
-                    "rgba(255,255,255,0.08)",
-                  padding: "16px",
-                }}
-              >
-                <div
-                  style={{
-                    width: "60%",
-                    height: "6px",
-                    borderRadius: "3px",
-                    backgroundColor: "#6366f1",
-                    marginBottom: "8px",
-                  }}
-                />
-
-                <div
-                  style={{
-                    width: "80%",
-                    height: "6px",
-                    borderRadius: "3px",
-                    backgroundColor: "#cbd5e1",
-                    marginBottom: "8px",
-                  }}
-                />
-
-                <div
-                  style={{
-                    width: "40%",
-                    height: "6px",
-                    borderRadius: "3px",
-                    backgroundColor: "#4ade80",
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  position: "absolute",
-                  top: "120px",
-                  left: "60px",
-                  width: "200px",
-                  height: "140px",
-                  borderRadius: "12px",
-                  backgroundColor:
-                    "rgba(255,255,255,0.05)",
-                  border:
-                    "1px solid rgba(255,255,255,0.1)",
-                }}
-              />
-
-              <div
-                style={{
-                  position: "absolute",
-                  top: "100px",
-                  left: "70px",
-                  display: "flex",
-                  gap: "10px",
-                }}
-              >
-                <div
-                  style={{
-                    width: "44px",
-                    height: "30px",
-                    borderRadius: "4px",
-                    backgroundColor: "#34d399",
-                  }}
-                />
-
-                <div
-                  style={{
-                    width: "44px",
-                    height: "30px",
-                    borderRadius: "4px",
-                    backgroundColor: "#34d399",
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "10px",
-                  left: "70px",
-                  width: "60px",
-                  height: "80px",
-                  borderRadius: "8px",
-                  backgroundColor: "#2563eb",
-                }}
-              />
-
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "10px",
-                  left: "150px",
-                  width: "50px",
-                  height: "80px",
-                  borderRadius: "8px",
-                  backgroundColor: "#10b981",
-                }}
-              />
-
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "50px",
-                  right: "10px",
-                  width: "150px",
-                  height: "60px",
-                  borderRadius: "12px",
-                  backgroundColor:
-                    "rgba(255,255,255,0.08)",
-                  padding: "14px",
-                }}
-              >
-                <div
-                  style={{
-                    width: "60%",
-                    height: "6px",
-                    borderRadius: "3px",
-                    backgroundColor: "#94a3b8",
-                    marginBottom: "8px",
-                  }}
-                />
-
-                <div
-                  style={{
-                    width: "80%",
-                    height: "6px",
-                    borderRadius: "3px",
-                    backgroundColor: "#cbd5e1",
-                    marginBottom: "8px",
-                  }}
-                />
-
-                <div
-                  style={{
-                    width: "35%",
-                    height: "6px",
-                    borderRadius: "3px",
-                    backgroundColor: "#f59e0b",
-                  }}
-                />
-              </div>
+            <div className="login-tag">
+              <Sparkles size={15} />
+              YOUR SMART SHOPPING DESTINATION
             </div>
-          </div>
 
-          {/* BOTTOM */}
-
-          <div>
-            <h1
-              className="login-heading"
-              style={{
-                fontWeight: 700,
-                color: "#ffffff",
-                lineHeight: 1.3,
-                margin: "0 0 16px",
-              }}
-            >
-              Bangladesh's Most Trusted Power Backup Platform
+            <h1>
+              Discover More.
+              <br />
+              Shop <span>Smarter.</span>
             </h1>
 
-            <p
-              style={{
-                fontSize: "16px",
-                color: "#93c5fd",
-                lineHeight: 1.6,
-                margin: "0 0 28px",
-                maxWidth: "480px",
-              }}
-            >
-              IPS, battery and solar solutions with AI-powered
-              recommendations, professional installation, and
-              lifetime support.
+            <p>
+              Welcome to Nexora. Explore quality products,
+              manage your orders and enjoy a seamless
+              shopping experience.
             </p>
 
-            <div className="login-stats">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  style={{
-                    flex: "1 1 140px",
-                    backgroundColor:
-                      "rgba(255,255,255,0.06)",
-                    border:
-                      "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "12px",
-                    padding: "20px",
-                    textAlign: "center",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "26px",
-                      fontWeight: 700,
-                      color: "#ffffff",
-                    }}
-                  >
-                    {stat.value}
-                  </div>
+            <div className="login-features">
 
-                  <div
-                    style={{
-                      fontSize: "14px",
-                      color: "#93c5fd",
-                      marginTop: "4px",
-                    }}
-                  >
-                    {stat.label}
-                  </div>
+              <div className="login-feature">
+                <div className="login-feature-icon">
+                  <CheckCircle2 size={17} />
                 </div>
-              ))}
+                Easy and convenient shopping
+              </div>
+
+              <div className="login-feature">
+                <div className="login-feature-icon">
+                  <CheckCircle2 size={17} />
+                </div>
+                Secure account access
+              </div>
+
+              <div className="login-feature">
+                <div className="login-feature-icon">
+                  <CheckCircle2 size={17} />
+                </div>
+                Track and manage your orders
+              </div>
+
             </div>
           </div>
+
+          <div className="login-left-footer">
+            © {new Date().getFullYear()} Nexora. All rights reserved.
+          </div>
+
         </div>
 
-        {/* =================================================
-            RIGHT SIDE
-        ================================================== */}
+        {/* RIGHT LOGIN SECTION */}
+        <div className="login-right">
 
-        <div
-          className="login-right"
-          style={{
-            backgroundColor: "#ffffff",
-          }}
-        >
-          <div
-            style={{
-              width: "100%",
-              maxWidth: "460px",
-            }}
-          >
+          <div className="login-container">
 
-            {/* SECURE SIGN IN */}
+            <div className="login-secure">
+              <ShieldCheck size={17} />
+              SECURE SIGN IN
+            </div>
 
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                backgroundColor: "#eef2ff",
-                color: "#4338ca",
-                fontSize: "14px",
-                fontWeight: 600,
-                padding: "8px 16px",
-                borderRadius: "9999px",
-                marginBottom: "24px",
-              }}
-            >
-              <ShieldCheck
-                style={{
-                  width: "16px",
-                  height: "16px",
-                }}
-              />
-
-              Secure Sign In
-            </span>
-
-            {/* TITLE */}
-
-            <h2
-              className="login-welcome"
-              style={{
-                fontWeight: 700,
-                color: "#0f172a",
-                margin: "0 0 12px",
-              }}
-            >
-              Welcome back
+            <h2 className="login-welcome">
+              Welcome back!
             </h2>
 
-            <p
-              style={{
-                fontSize: "16px",
-                color: "#64748b",
-                margin: "0 0 32px",
-              }}
-            >
-              Sign in to access your personalized dashboard.
+            <p className="login-subtitle">
+              Please enter your details to access your account.
             </p>
 
-            {/* FORM */}
-
-            <div
-              style={{
-                backgroundColor: "#ffffff",
-                border: "1px solid #e2e8f0",
-                borderRadius: "18px",
-                padding: "32px",
-              }}
-            >
+            <div className="login-form-card">
 
               {/* EMAIL */}
-
-              <label
-                style={{
-                  display: "block",
-                  fontSize: "15px",
-                  fontWeight: 600,
-                  color: "#0f172a",
-                  marginBottom: "8px",
-                }}
-              >
-                Please Enter an Email Address 
+              <label className="login-label">
+                Email Address
               </label>
 
-              <div
-                style={{
-                  position: "relative",
-                  marginBottom: "24px",
-                }}
-              >
-                <Mail
-                  style={{
-                    position: "absolute",
-                    left: "16px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    width: "18px",
-                    height: "18px",
-                    color: "#94a3b8",
-                  }}
-                />
+              <div className="login-input-wrap">
+                <Mail className="login-input-icon" />
 
                 <input
+                  className="login-input"
                   type="text"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   onKeyDown={handleKeyDown}
                   placeholder="email@example.com"
-                  style={{
-                    width: "100%",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: "10px",
-                    padding: "14px 16px 14px 44px",
-                    fontSize: "15px",
-                    color: "#334155",
-                    outline: "none",
-                  }}
                 />
               </div>
 
               {/* PASSWORD */}
-
               <div
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  marginBottom: "8px",
+                  marginBottom: "9px",
                 }}
               >
-                <label
-                  style={{
-                    fontSize: "15px",
-                    fontWeight: 600,
-                    color: "#0f172a",
-                  }}
-                >
+                <label className="login-label" style={{ margin: 0 }}>
                   Password
                 </label>
 
-                {/* =================================================
-                    DYNAMIC FORGOT PASSWORD
-                ================================================== */}
-
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate("/forgot-password")
-                  }
-                  style={{
-                    fontSize: "14px",
-                    color: "#2563eb",
-                    fontWeight: 600,
-                    textDecoration: "none",
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    cursor: "pointer",
-                  }}
+                  className="login-forgot"
+                  onClick={() => navigate("/forgot-password")}
                 >
                   Forgot password?
                 </button>
               </div>
 
-              {/* PASSWORD INPUT */}
-
-              <div
-                style={{
-                  position: "relative",
-                  marginBottom: "20px",
-                }}
-              >
-                <Lock
-                  style={{
-                    position: "absolute",
-                    left: "16px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    width: "18px",
-                    height: "18px",
-                    color: "#94a3b8",
-                  }}
-                />
+              <div className="login-input-wrap">
+                <Lock className="login-input-icon" />
 
                 <input
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
+                  className="login-input"
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
                   onKeyDown={handleKeyDown}
                   placeholder="Enter your password"
-                  style={{
-                    width: "100%",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: "10px",
-                    padding: "14px 44px",
-                    fontSize: "15px",
-                    color: "#334155",
-                    outline: "none",
-                  }}
                 />
 
                 <button
                   type="button"
+                  className="login-password-toggle"
                   onClick={() =>
-                    setShowPassword(
-                      (prev) => !prev
-                    )
+                    setShowPassword((prev) => !prev)
                   }
-                  style={{
-                    position: "absolute",
-                    right: "14px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
                 >
                   {showPassword ? (
-                    <EyeOff
-                      style={{
-                        width: "18px",
-                        height: "18px",
-                        color: "#94a3b8",
-                      }}
-                    />
+                    <EyeOff size={18} color="#94a3b8" />
                   ) : (
-                    <Eye
-                      style={{
-                        width: "18px",
-                        height: "18px",
-                        color: "#94a3b8",
-                      }}
-                    />
+                    <Eye size={18} color="#94a3b8" />
                   )}
                 </button>
               </div>
 
-              {/* REMEMBER */}
-
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  fontSize: "15px",
-                  color: "#334155",
-                  marginBottom: "24px",
-                  cursor: "pointer",
-                }}
-              >
-            
-
-            
-              </label>
-
               {/* LOGIN BUTTON */}
-
               <button
                 type="button"
                 onClick={handleLogin}
                 disabled={loading}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                  backgroundColor: loading
-                    ? "#93c5fd"
-                    : "#2563eb",
-                  color: "#ffffff",
-                  fontWeight: 700,
-                  fontSize: "16px",
-                  border: "none",
-                  borderRadius: "10px",
-                  padding: "16px",
-                  cursor: loading
-                    ? "not-allowed"
-                    : "pointer",
-                  marginBottom: "8px",
-                }}
+                className="login-submit"
               >
-                {loading
-                  ? "Signing In..."
-                  : "Sign In"}
+                {loading ? "Signing In..." : "Sign In"}
 
-                {!loading && (
-                  <ArrowRight
-                    style={{
-                      width: "18px",
-                      height: "18px",
-                    }}
-                  />
-                )}
+                {!loading && <ArrowRight size={18} />}
               </button>
+
             </div>
 
             {/* REGISTER */}
-
-            <p
-              style={{
-                textAlign: "center",
-                fontSize: "15px",
-                color: "#64748b",
-                margin: "24px 0 16px",
-              }}
-            >
+            <p className="login-register">
               Don't have an account?{" "}
 
-              <a
-                href="/register"
-                style={{
-                  color: "#2563eb",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                }}
-              >
+              <a href="/register">
                 Create one free
               </a>
             </p>
 
             {/* TRUST BADGES */}
-
             <div
               style={{
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                gap: "20px",
+                gap: "16px",
                 flexWrap: "wrap",
+                marginTop: "25px",
               }}
             >
               {trustBadges.map(
@@ -1392,7 +986,7 @@ export default function LoginPage() {
 
                     <span
                       style={{
-                        fontSize: "13px",
+                        fontSize: "12px",
                         color: "#94a3b8",
                       }}
                     >
@@ -1402,6 +996,12 @@ export default function LoginPage() {
                 )
               )}
             </div>
+
+            <div className="login-security">
+              <ShieldCheck size={15} />
+              Your information is protected and secure
+            </div>
+
           </div>
         </div>
       </div>

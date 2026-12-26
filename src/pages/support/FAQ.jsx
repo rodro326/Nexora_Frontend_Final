@@ -140,7 +140,7 @@ export default function FAQ() {
 
           <p className="support-description">
             Find answers to the most common questions about
-            Molla IPS &amp; Solar products, services, orders,
+            nexora Mobile &amp; Solar products, services, orders,
             payments, delivery, and support.
           </p>
 
@@ -186,11 +186,11 @@ export default function FAQ() {
 
           <div className="faq-card">
             <h3 className="faq-question">
-              Do you provide IPS installation and service?
+              Do you provide Mobile installation and service?
             </h3>
 
             <p className="faq-answer">
-              Yes. Customers can request IPS-related services
+              Yes. Customers can request Mobile-related services
               through our Service Request system. An admin can
               assign a technician to handle the service.
             </p>
@@ -202,7 +202,7 @@ export default function FAQ() {
             </h3>
 
             <p className="faq-answer">
-              You can contact Molla IPS &amp; Solar using the
+              You can contact nexora Mobile &amp; Solar using the
               phone number, email address, or location information
               provided in the footer of our website.
             </p>

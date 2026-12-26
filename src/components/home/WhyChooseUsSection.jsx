@@ -1,8 +1,9 @@
+
 import {
-  Shield,
-  CheckCircle2,
+  ShieldCheck,
+  BadgeCheck,
   Truck,
-  Wrench,
+  RefreshCw,
   CreditCard,
 } from "lucide-react";
 
@@ -11,40 +12,40 @@ import { useNavigate } from "react-router-dom";
 const features = [
   {
     slug: "genuine",
-    title: "100% Genuine",
-    subtitle: "Official products only",
-    icon: Shield,
+    title: "100% Genuine Products",
+    subtitle: "Shop authentic branded products",
+    icon: ShieldCheck,
     iconBg: "#eaf0ff",
     iconColor: "#2563eb",
   },
   {
-    slug: "warranty",
-    title: "Official Warranty",
-    subtitle: "Manufacturer backed",
-    icon: CheckCircle2,
-    iconBg: "#e7f9ef",
-    iconColor: "#16a34a",
+    slug: "vendors",
+    title: "Verified Vendors",
+    subtitle: "Trusted sellers you can rely on",
+    icon: BadgeCheck,
+    iconBg: "#f3ebff",
+    iconColor: "#7c3aed",
   },
   {
     slug: "delivery",
     title: "Fast Delivery",
-    subtitle: "Same day in Dhaka",
+    subtitle: "Quick and reliable shipping",
     icon: Truck,
     iconBg: "#fff6e0",
     iconColor: "#d97706",
   },
   {
-    slug: "installation",
-    title: "Pro Installation",
-    subtitle: "Certified engineers",
-    icon: Wrench,
-    iconBg: "#f3ebff",
-    iconColor: "#7c3aed",
+    slug: "returns",
+    title: "Easy Returns",
+    subtitle: "Hassle-free return experience",
+    icon: RefreshCw,
+    iconBg: "#e7f9ef",
+    iconColor: "#16a34a",
   },
   {
     slug: "payment",
     title: "Secure Payment",
-    subtitle: "SSL secured checkout",
+    subtitle: "Safe and secure checkout",
     icon: CreditCard,
     iconBg: "#e6fbfa",
     iconColor: "#0891b2",
@@ -60,176 +61,179 @@ export default function WhyChooseUs() {
 
   return (
     <section className="why-choose-section">
-      {/* Raw CSS — replaces the old inline style={{}} attributes, with responsive breakpoints */}
+
       <style>{`
         .why-choose-section {
-          background-color: #ffffff;
           width: 100%;
+          background: #ffffff;
         }
 
         .why-choose-container {
           max-width: 1440px;
           margin: 0 auto;
-          padding-top: 56px;
-          padding-bottom: 56px;
-          padding-left: 64px;
-          padding-right: 64px;
+          padding: 64px;
           box-sizing: border-box;
           text-align: center;
         }
 
         .why-choose-title {
           font-size: 32px;
-          font-weight: 700;
+          font-weight: 800;
           color: #0f172a;
           margin: 0 0 12px;
+          letter-spacing: -0.7px;
+        }
+
+        .why-choose-title span {
+          background: linear-gradient(90deg, #2563eb, #7c3aed);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
         }
 
         .why-choose-subtitle {
-          font-size: 17px;
+          font-size: 16px;
           color: #64748b;
           margin: 0 0 48px;
+          line-height: 1.7;
         }
 
         .why-choose-grid {
           display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: 24px;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 20px;
         }
 
         .why-choose-card {
-          border: none;
+          border: 1px solid transparent;
           background: transparent;
-          padding: 10px;
+          padding: 24px 12px;
           margin: 0;
           cursor: pointer;
-
           display: flex;
           flex-direction: column;
           align-items: center;
-
           border-radius: 18px;
-
-          transition: transform 0.2s ease, background-color 0.2s ease;
+          transition: all 0.25s ease;
         }
 
         .why-choose-card:hover {
-          background-color: #f8fafc;
-          transform: translateY(-4px);
+          background: #f8faff;
+          border-color: #e0eaff;
+          transform: translateY(-5px);
+          box-shadow: 0 12px 30px rgba(37, 99, 235, 0.06);
         }
 
         .why-choose-icon-wrap {
           width: 72px;
           height: 72px;
-          border-radius: 18px;
-
+          border-radius: 20px;
           display: flex;
           align-items: center;
           justify-content: center;
-
           margin-bottom: 20px;
+          transition: transform 0.25s ease;
+        }
+
+        .why-choose-card:hover .why-choose-icon-wrap {
+          transform: scale(1.08);
         }
 
         .why-choose-icon {
-          width: 32px;
-          height: 32px;
+          width: 31px;
+          height: 31px;
         }
 
         .why-choose-card-title {
-          font-size: 18px;
+          font-size: 16px;
           font-weight: 700;
           color: #0f172a;
         }
 
         .why-choose-card-subtitle {
-          font-size: 14px;
+          font-size: 13px;
           color: #64748b;
-          margin-top: 6px;
+          margin-top: 7px;
+          line-height: 1.5;
         }
 
-        /* Tablets / small laptops */
         @media (max-width: 1024px) {
           .why-choose-container {
-            padding-left: 40px;
-            padding-right: 40px;
+            padding: 48px 32px;
           }
 
           .why-choose-grid {
             grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            gap: 16px;
           }
         }
 
-        /* Tablets / large phones */
         @media (max-width: 768px) {
           .why-choose-container {
-            padding-top: 40px;
-            padding-bottom: 40px;
-            padding-left: 24px;
-            padding-right: 24px;
+            padding: 40px 24px;
           }
 
           .why-choose-title {
-            font-size: 26px;
+            font-size: 27px;
           }
 
           .why-choose-subtitle {
-            font-size: 15px;
-            margin-bottom: 32px;
+            font-size: 14px;
+            margin-bottom: 30px;
           }
 
           .why-choose-grid {
             grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
+            gap: 12px;
           }
 
           .why-choose-icon-wrap {
-            width: 64px;
-            height: 64px;
-            margin-bottom: 16px;
-          }
-
-          .why-choose-icon {
-            width: 28px;
-            height: 28px;
+            width: 62px;
+            height: 62px;
+            margin-bottom: 14px;
           }
 
           .why-choose-card-title {
-            font-size: 16px;
+            font-size: 14px;
           }
 
           .why-choose-card-subtitle {
-            font-size: 13px;
+            font-size: 12px;
           }
         }
 
-        /* Mobile phones */
         @media (max-width: 480px) {
           .why-choose-container {
-            padding-left: 16px;
-            padding-right: 16px;
+            padding: 36px 16px;
           }
 
           .why-choose-title {
-            font-size: 22px;
+            font-size: 24px;
           }
 
           .why-choose-grid {
-            grid-template-columns: repeat(1, 1fr);
-            gap: 12px;
+            grid-template-columns: 1fr;
+            gap: 10px;
           }
 
           .why-choose-card {
             flex-direction: row;
             justify-content: flex-start;
             text-align: left;
-            padding: 12px;
+            padding: 14px;
+            border: 1px solid #f1f5f9;
           }
 
           .why-choose-icon-wrap {
-            margin-bottom: 0;
-            margin-right: 16px;
+            width: 54px;
+            height: 54px;
+            margin: 0 15px 0 0;
             flex-shrink: 0;
+            border-radius: 15px;
+          }
+
+          .why-choose-icon {
+            width: 25px;
+            height: 25px;
           }
 
           .why-choose-card-title,
@@ -240,15 +244,18 @@ export default function WhyChooseUs() {
       `}</style>
 
       <div className="why-choose-container">
+
         <h2 className="why-choose-title">
-          Why Choose Molla IPS & Solar?
+          Why Choose <span>Nexora?</span>
         </h2>
 
         <p className="why-choose-subtitle">
-          Trusted by thousands of homes and businesses across Bangladesh
+          Experience smarter shopping with quality products,
+          trusted vendors and a seamless shopping experience.
         </p>
 
         <div className="why-choose-grid">
+
           {features.map(
             ({
               slug,
@@ -264,7 +271,7 @@ export default function WhyChooseUs() {
                 onClick={() => handleFeatureClick(slug)}
                 className="why-choose-card"
               >
-                {/* ICON */}
+
                 <div
                   className="why-choose-icon-wrap"
                   style={{ backgroundColor: iconBg }}
@@ -275,14 +282,20 @@ export default function WhyChooseUs() {
                   />
                 </div>
 
-                {/* TITLE */}
-                <div className="why-choose-card-title">{title}</div>
+                <div>
+                  <div className="why-choose-card-title">
+                    {title}
+                  </div>
 
-                {/* SUBTITLE */}
-                <div className="why-choose-card-subtitle">{subtitle}</div>
+                  <div className="why-choose-card-subtitle">
+                    {subtitle}
+                  </div>
+                </div>
+
               </button>
             )
           )}
+
         </div>
       </div>
     </section>

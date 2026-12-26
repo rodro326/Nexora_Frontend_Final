@@ -1112,7 +1112,7 @@ export default function EditTechnician() {
                     name="specialization"
                     value={formData.specialization}
                     onChange={handleChange}
-                    placeholder="IPS & Solar System"
+                    placeholder="Mobile & Solar System"
                     className="et-input"
                   />
 

@@ -21,7 +21,7 @@ const model = genAI.getGenerativeModel({
 
 app.get("/", (req, res) => {
   res.json({
-    message: "Molla IPS AI Backend is running",
+    message: "Nexora AI Backend is running",
   });
 });
 
@@ -36,10 +36,10 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const prompt = `
-You are the AI Power Assistant for Molla IPS.
+You are the AI Power Assistant for nexora Mobile.
 
 Help users with:
-- IPS and inverter sizing
+- Mobile and inverter sizing
 - Battery capacity
 - Backup hours
 - Solar systems
@@ -78,6 +78,6 @@ ${message}
 
 app.listen(PORT, () => {
   console.log(
-    `Molla IPS AI Backend running at http://localhost:${PORT}`
+    `Nexora AI Backend running at http://localhost:${PORT}`
   );
 });

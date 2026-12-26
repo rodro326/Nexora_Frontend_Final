@@ -297,7 +297,7 @@ export default function TestimonialsSection() {
           margin: 0;
 
           overflow: hidden;
-          text-overflow: ellipsis;
+          text-overflow: ellMobileis;
           white-space: nowrap;
 
           font-size: 16px;
@@ -309,7 +309,7 @@ export default function TestimonialsSection() {
           margin-top: 3px;
 
           overflow: hidden;
-          text-overflow: ellipsis;
+          text-overflow: ellMobileis;
           white-space: nowrap;
 
           font-size: 14px;

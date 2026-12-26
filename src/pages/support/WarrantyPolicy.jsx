@@ -164,7 +164,7 @@ export default function WarrantyPolicy() {
           <p className="support-description">
             Our warranty policy is designed to provide customers
             with reliable after-sales support for eligible
-            Molla IPS &amp; Solar products.
+            nexora Mobile &amp; Solar products.
           </p>
 
         </div>
@@ -177,7 +177,7 @@ export default function WarrantyPolicy() {
 
             <p>
               Warranty coverage applies to eligible products
-              purchased from Molla IPS &amp; Solar. The warranty
+              purchased from nexora Mobile &amp; Solar. The warranty
               period and coverage may vary depending on the
               specific product and manufacturer terms.
             </p>
@@ -214,10 +214,7 @@ export default function WarrantyPolicy() {
             <h2>3. What Is Not Covered</h2>
 
             <p>
-              Warranty service may not apply to damage caused
-              by misuse, accidents, unauthorized modification,
-              improper installation, physical damage, or
-              conditions outside normal product usage.
+              Warranty 
             </p>
           </div>
 
@@ -261,7 +258,7 @@ export default function WarrantyPolicy() {
             <p>
               If you have questions about warranty coverage or
               need assistance with a product issue, please
-              contact Molla IPS &amp; Solar through the contact
+              contact nexora Mobile &amp; Solar through the contact
               information provided on our website.
             </p>
           </div>

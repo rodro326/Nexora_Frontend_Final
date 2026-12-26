@@ -117,7 +117,7 @@ function ResetPassword() {
         <div className="rp-header">
           <div className="rp-logo">⚡</div>
 
-          <div className="rp-brand">Molla IPS &amp; Solar</div>
+          <div className="rp-brand">Nexora &amp; Solar</div>
 
           <h1 className="rp-title">Reset Password</h1>
 

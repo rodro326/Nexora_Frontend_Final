@@ -1,5 +1,5 @@
 {
-  "name": "project-frontend",
+  "name": "Nexora",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -18,6 +18,8 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.30.0",
     "openai": "^7.4.0",
     "react": "^19.2.8",

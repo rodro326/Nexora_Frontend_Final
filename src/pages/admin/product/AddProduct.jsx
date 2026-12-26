@@ -348,7 +348,7 @@ export default function AddProduct() {
 
   const [basicInfo, setBasicInfo] = useState({
     name: "",
-    sku: "",
+    SKU: "",
     category: "",
     brand: "",
     warranty: "",
@@ -424,7 +424,7 @@ export default function AddProduct() {
     const formData = new FormData();
 
     formData.append("name", basicInfo.name);
-    formData.append("sku", basicInfo.sku);
+    formData.append("SKU", basicInfo.SKU);
     formData.append("category_id", basicInfo.category);
     formData.append("brand_id", basicInfo.brand);
     formData.append("warranty", basicInfo.warranty);
@@ -552,7 +552,7 @@ export default function AddProduct() {
             <FormField label="Product Name" required error={fieldErrors.name}>
               <input
                 type="text"
-                placeholder="e.g. Rahimafrooz IPS 800VA Smart Series"
+                placeholder="Iphone 17 pro max"
                 value={basicInfo.name}
                 onChange={(e) => updateBasicInfo("name", e.target.value)}
                 style={{ ...s.input, ...(fieldErrors.name ? s.inputError : {}) }}
@@ -560,20 +560,20 @@ export default function AddProduct() {
             </FormField>
 
             <div style={{ ...s.fieldGridTwo, ...(isDesktop ? s.fieldGridTwoDesktop : {}) }}>
-              <FormField label="SKU" error={fieldErrors.sku}>
+              <FormField label="SKU" error={fieldErrors.SKU}>
                 <input
                   type="text"
-                  placeholder="e.g. RF-IPS-800VA"
-                  value={basicInfo.sku}
-                  onChange={(e) => updateBasicInfo("sku", e.target.value)}
-                  style={{ ...s.input, ...(fieldErrors.sku ? s.inputError : {}) }}
+                  placeholder="HP-PAV15"
+                  value={basicInfo.SKU}
+                  onChange={(e) => updateBasicInfo("SKU", e.target.value)}
+                  style={{ ...s.input, ...(fieldErrors.SKU ? s.inputError : {}) }}
                 />
               </FormField>
 
               <FormField label="Warranty" error={fieldErrors.warranty}>
                 <input
                   type="text"
-                  placeholder="e.g. 2 Years"
+                  placeholder="2 Years"
                   value={basicInfo.warranty}
                   onChange={(e) => updateBasicInfo("warranty", e.target.value)}
                   style={{ ...s.input, ...(fieldErrors.warranty ? s.inputError : {}) }}
@@ -674,17 +674,9 @@ export default function AddProduct() {
         <div style={s.card}>
           <h2 style={s.cardTitle}>Description</h2>
           <div style={s.fieldStack}>
-            <FormField label="Short Description" error={fieldErrors.short_description}>
-              <input
-                type="text"
-                placeholder="Brief product summary (shown in cards)"
-                value={basicInfo.shortDescription}
-                onChange={(e) => updateBasicInfo("shortDescription", e.target.value)}
-                style={s.input}
-              />
-            </FormField>
+          
 
-            <FormField label="Full Description" error={fieldErrors.description}>
+            <FormField label="Add Description" error={fieldErrors.description}>
               <textarea
                 rows={5}
                 placeholder="Detailed product description, features, and benefits..."

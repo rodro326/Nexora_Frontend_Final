@@ -159,9 +159,10 @@ export default function TermsConditions() {
           </h1>
 
           <p className="support-description">
-            These terms and conditions explain the rules and
-            guidelines for using Molla IPS &amp; Solar products,
-            website, orders, payments, and services.
+            Welcome to Nexora. These Terms &amp; Conditions
+            explain the rules and guidelines for using our
+            website, purchasing products, placing orders,
+            making payments, and using our services.
           </p>
         </div>
 
@@ -171,11 +172,11 @@ export default function TermsConditions() {
             <h2>1. Acceptance of Terms</h2>
 
             <p>
-              By using the Molla IPS &amp; Solar website or
-              purchasing our products and services, you agree
-              to follow these Terms &amp; Conditions. If you do
-              not agree with these terms, please do not use
-              the website or services.
+              By accessing or using the Nexora website,
+              creating an account, or purchasing products,
+              you agree to follow these Terms &amp; Conditions.
+              If you do not agree with these terms, please
+              do not use our website or services.
             </p>
           </div>
 
@@ -183,22 +184,27 @@ export default function TermsConditions() {
             <h2>2. Account Registration</h2>
 
             <p>
-              Customers may need to create an account to access
-              certain features such as placing orders, viewing
-              order information, requesting services, or managing
-              their profile. Customers are responsible for
-              providing accurate information.
+              Customers may create an account to access
+              shopping features, manage their profile,
+              place orders, and view order information.
+              Customers are responsible for providing
+              accurate and up-to-date information and
+              keeping their login credentials secure.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>3. Orders &amp; Products</h2>
+            <h2>3. Products &amp; Availability</h2>
 
             <p>
-              Customers are responsible for reviewing product
-              details, quantities, prices, and order information
-              before placing an order. Orders are subject to
-              availability and confirmation.
+              Nexora offers electronics, gadgets, mobile
+              accessories, and other listed products.
+              Product descriptions, images, specifications,
+              and availability are provided for customer
+              information. Actual product appearance may
+              vary slightly from displayed images.
+              All orders are subject to product availability
+              and confirmation.
             </p>
           </div>
 
@@ -206,100 +212,197 @@ export default function TermsConditions() {
             <h2>4. Pricing &amp; Payments</h2>
 
             <p>
-              Product and service prices displayed on the website
-              may be updated when necessary. Customers are
-              responsible for completing the selected payment
-              process for confirmed orders.
+              Product prices are displayed on the website
+              and may change when necessary. The applicable
+              product price and delivery charge will be
+              calculated during checkout.
+              Customers can use the available payment
+              methods, including online card payment and
+              Cash on Delivery, where supported.
+              Customers must provide accurate payment
+              information when completing an order.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>5. Service &amp; Technician Visits</h2>
+            <h2>5. Order Placement &amp; Confirmation</h2>
 
             <p>
-              Customers may request installation, inspection,
-              repair, or other eligible services. A technician
-              may be assigned to a service request based on
-              availability and service requirements.
+              Customers should review their selected
+              products, quantities, delivery address,
+              phone number, and total amount before
+              confirming an order.
+              After an order is placed, its information
+              will be processed through our order system.
+              Nexora reserves the right to contact customers
+              when order verification is necessary.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>6. Order Cancellation</h2>
+            <h2>6. Delivery Policy</h2>
 
             <p>
-              Order cancellation depends on the current order
-              status and applicable cancellation rules. Once an
-              order has progressed to certain fulfillment or
-              service stages, cancellation may no longer be
-              available.
+              Nexora provides product delivery based on
+              the customer's selected delivery district
+              and address. Delivery charges are calculated
+              according to the applicable delivery area
+              and total product quantity.
+              Delivery time may vary depending on location,
+              product availability, and delivery conditions.
+              Customers should provide a complete and
+              accurate delivery address and contact number.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>7. Refunds</h2>
+            <h2>7. Order Cancellation</h2>
 
             <p>
-              Refund requests are handled according to the
-              applicable refund policy and order status. A refund
-              may be unavailable after an order has reached
-              certain processing, assignment, delivery, or
-              completion stages.
+              Customers may request order cancellation
+              depending on the current order status.
+              Cancellation may not be available once an
+              order has progressed to certain processing
+              or delivery stages.
+              Nexora will review cancellation requests
+              according to the order status and applicable
+              policies.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>8. Warranty</h2>
+            <h2>8. Return &amp; Refund Policy</h2>
 
             <p>
-              Warranty coverage is subject to the applicable
-              product warranty terms. Customers may be required
-              to provide purchase information and allow product
-              inspection before warranty service is approved.
+              Customers may submit a refund or return
+              request according to the applicable product
+              and order conditions.
+              All refund requests are subject to admin
+              review and approval.
+              Refund eligibility may depend on product
+              condition, order status, and the reason
+              for the request.
+              Approved refunds will be processed through
+              the applicable refund procedure.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>9. Prohibited Use</h2>
+            <h2>9. Warranty &amp; Product Support</h2>
 
             <p>
-              Customers must not misuse the website, attempt
-              unauthorized access, submit fraudulent information,
-              interfere with website operations, or use the
-              services for unlawful purposes.
+              Warranty coverage, if available, depends
+              on the individual product and its applicable
+              manufacturer or seller warranty terms.
+              Customers should review warranty information
+              before purchasing a product.
+              Warranty claims may require proof of purchase
+              and product inspection.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>10. Website Information</h2>
+            <h2>10. Customer Responsibilities</h2>
 
             <p>
-              We make reasonable efforts to keep product,
-              service, and website information accurate. However,
-              information may occasionally contain errors or
-              require updates.
+              Customers agree to:
+            </p>
+
+            <ul>
+              <li>
+                Provide correct personal and delivery information.
+              </li>
+
+              <li>
+                Review product details before placing an order.
+              </li>
+
+              <li>
+                Use the website for lawful purposes only.
+              </li>
+
+              <li>
+                Avoid submitting false or fraudulent orders.
+              </li>
+
+              <li>
+                Keep account login information confidential.
+              </li>
+
+              <li>
+                Follow the applicable payment and delivery procedures.
+              </li>
+            </ul>
+          </div>
+
+          <div className="terms-card">
+            <h2>11. Prohibited Activities</h2>
+
+            <p>
+              Customers must not attempt unauthorized
+              access to the website, interfere with
+              website operations, misuse another
+              customer's account, submit fraudulent
+              information, or use Nexora services
+              for illegal activities.
+              Any misuse may result in account
+              restrictions or other appropriate action.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>11. Changes to These Terms</h2>
+            <h2>12. Privacy &amp; Security</h2>
 
             <p>
-              Molla IPS &amp; Solar may update these Terms &amp;
-              Conditions when necessary. Updated terms will be
-              published on this page and will apply from the
-              time they become effective.
+              Nexora respects customer privacy and
+              takes reasonable steps to protect
+              information submitted through our website.
+              Customer information may be used to
+              process orders, arrange deliveries,
+              provide customer support, and manage
+              account-related activities.
+              Customers should keep their account
+              credentials secure.
             </p>
           </div>
 
           <div className="terms-card">
-            <h2>12. Contact</h2>
+            <h2>13. Website Information</h2>
 
             <p>
-              If you have any questions about these Terms &amp;
-              Conditions, please contact Molla IPS &amp; Solar
-              through the contact information available on
-              our website.
+              Nexora makes reasonable efforts to
+              maintain accurate product information,
+              prices, and website content.
+              However, occasional errors, outdated
+              information, or technical issues may
+              occur. We reserve the right to correct
+              such information when necessary.
+            </p>
+          </div>
+
+          <div className="terms-card">
+            <h2>14. Changes to These Terms</h2>
+
+            <p>
+              Nexora may update or modify these
+              Terms &amp; Conditions when necessary.
+              Updated terms will be published on
+              this page. Continued use of the website
+              after an update means that customers
+              are subject to the updated terms.
+            </p>
+          </div>
+
+          <div className="terms-card">
+            <h2>15. Contact Us</h2>
+
+            <p>
+              If you have questions, concerns, or
+              require assistance regarding these
+              Terms &amp; Conditions, orders, payments,
+              delivery, or refunds, please contact
+              Nexora through the contact information
+              available on our website.
             </p>
           </div>
 

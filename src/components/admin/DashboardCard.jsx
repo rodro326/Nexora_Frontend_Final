@@ -249,17 +249,6 @@ export default function DashboardCards() {
       icon: RotateCcw,
       color: "bg-red-50 text-red-600",
     },
-
-    {
-      id: 5,
-      label: "Today's Services",
-      value: Number(
-        dashboard.todays_services || 0
-      ).toLocaleString(),
-      icon: Wrench,
-      color: "bg-cyan-50 text-cyan-600",
-    },
-
     {
       id: 6,
       label: "Total Products",
@@ -269,7 +258,6 @@ export default function DashboardCards() {
       icon: Package,
       color: "bg-emerald-50 text-emerald-600",
     },
-
     {
       id: 7,
       label: "Total Brands",
@@ -279,6 +267,7 @@ export default function DashboardCards() {
       icon: Tags,
       color: "bg-indigo-50 text-indigo-600",
     },
+    
   ];
 
   return (
@@ -293,5 +282,7 @@ export default function DashboardCards() {
         />
       ))}
     </div>
+    
   );
+  
 }

@@ -191,7 +191,7 @@ export default function SearchSection() {
     }
 
     navigate(
-      `/shop?search=${encodeURIComponent(value)}`
+      `/shop?search=${enSKUURIComponent(value)}`
     );
 
     setShowSuggestions(false);
@@ -216,7 +216,7 @@ export default function SearchSection() {
     setShowSuggestions(false);
 
     navigate(
-      `/shop?brand=${encodeURIComponent(
+      `/shop?brand=${enSKUURIComponent(
         brand.name
       )}`
     );
@@ -679,7 +679,7 @@ export default function SearchSection() {
                                   overflow:
                                     "hidden",
                                   textOverflow:
-                                    "ellipsis",
+                                    "ellMobileis",
                                   whiteSpace:
                                     "nowrap",
                                 }}

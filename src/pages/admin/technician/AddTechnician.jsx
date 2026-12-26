@@ -688,7 +688,7 @@ export default function AddTechnician() {
           </h1>
 
           <p className="at-subtitle">
-            Create a new technician account for Molla IPS & Solar House.
+            Create a new technician account for Nexora.
           </p>
 
         </div>
@@ -996,7 +996,7 @@ export default function AddTechnician() {
                     name="specialization"
                     value={formData.specialization}
                     onChange={handleChange}
-                    placeholder="e.g. IPS & Solar System"
+                    placeholder="e.g. Mobile & Solar System"
                     className="at-input"
                   />
 

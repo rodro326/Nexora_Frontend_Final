@@ -15,7 +15,7 @@ import {
 import { getCategories } from "../../services/categoryService";
 
 const categoryDesign = {
-  "IPS / UPS": {
+  "Mobile / UPS": {
     icon: Zap,
     iconBg: "#e6f0ff",
     iconColor: "#2563eb",

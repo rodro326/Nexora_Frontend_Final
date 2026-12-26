@@ -845,7 +845,7 @@ export default function TechnicianDashboard() {
                 lineHeight: 1.2,
               }}
             >
-              Molla IPS
+              nexora Mobile
             </div>
 
             <div
@@ -1027,7 +1027,7 @@ export default function TechnicianDashboard() {
                   color: "#94a3b8",
                   overflow: "hidden",
                   textOverflow:
-                    "ellipsis",
+                    "ellMobileis",
                   whiteSpace:
                     "nowrap",
                 }}

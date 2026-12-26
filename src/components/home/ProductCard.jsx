@@ -80,7 +80,7 @@ export default function ProductCard({ product }) {
       // Get existing cart
       const savedCart =
         localStorage.getItem(
-          "molla_cart"
+          "nexora_cart"
         );
 
       let cart = [];
@@ -167,8 +167,8 @@ export default function ProductCard({ product }) {
 
           stock: stockCount,
 
-          sku:
-            product.sku || "",
+          SKU:
+            product.SKU || "",
 
           brand: brand,
 
@@ -187,7 +187,7 @@ export default function ProductCard({ product }) {
       // =================================================
 
       localStorage.setItem(
-        "molla_cart",
+        "nexora_cart",
         JSON.stringify(cart)
       );
 
@@ -293,7 +293,7 @@ export default function ProductCard({ product }) {
                 marginTop: "3px",
                 overflow: "hidden",
                 textOverflow:
-                  "ellipsis",
+                  "ellMobileis",
                 whiteSpace:
                   "nowrap",
               }}
@@ -575,73 +575,53 @@ export default function ProductCard({ product }) {
                 ADD TO CART
             ================================================== */}
 
-            <button
-              type="button"
-              disabled={
-                stockCount === 0
-              }
-              onClick={
-                handleAddToCart
-              }
-              style={{
-                display: "flex",
-                alignItems:
-                  "center",
-                justifyContent:
-                  "center",
-                gap: "8px",
-                backgroundColor:
-                  stockCount === 0
-                    ? "#cbd5e1"
-                    : "#2563eb",
-                color: "#ffffff",
-                fontWeight: 600,
-                fontSize: "15px",
-                border: "none",
-                borderRadius:
-                  "12px",
-                padding: "13px",
-                cursor:
-                  stockCount > 0
-                    ? "pointer"
-                    : "not-allowed",
-                transition:
-                  "background-color 0.2s ease, transform 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                if (
-                  stockCount > 0
-                ) {
-                  e.currentTarget.style.backgroundColor =
-                    "#1d4ed8";
+<button
+  onClick={handleAddToCart}
+  disabled={stockCount === 0}
+  style={{
+    flex: 1,
+    minWidth: "200px",
 
-                  e.currentTarget.style.transform =
-                    "translateY(-1px)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (
-                  stockCount > 0
-                ) {
-                  e.currentTarget.style.backgroundColor =
-                    "#2563eb";
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
 
-                  e.currentTarget.style.transform =
-                    "translateY(0)";
-                }
-              }}
-            >
-              <ShoppingCart
-                style={{
-                  width: "18px",
-                  height: "18px",
-                }}
-              />
+    background:
+      stockCount === 0
+        ? "#cbd5e1"
+        : "linear-gradient(145deg, #a78bfa 0%, #7c3aed 50%, #5b21b6 100%)",
 
-              {stockCount === 0
-                ? "Out of Stock"
-                : "Add to Cart"}
-            </button>
+    color: "#ffffff",
+
+    fontWeight: 700,
+    fontSize: "15px",
+
+    border: "1px solid #8b5cf6",
+    borderRadius: "50px",
+
+    padding: "14px 22px",
+
+    cursor:
+      stockCount > 0 ? "pointer" : "not-allowed",
+
+    boxShadow:
+      stockCount === 0
+        ? "none"
+        : "0 6px 0 #4c1d95, 0 9px 18px rgba(91, 33, 182, 0.3)",
+
+    transition: "all 0.2s ease",
+  }}
+>
+  <ShoppingCart
+    style={{
+      width: "20px",
+      height: "20px",
+    }}
+  />
+
+  Add to Cart
+</button>
 
             {/* =================================================
                 VIEW SPECIFICATION

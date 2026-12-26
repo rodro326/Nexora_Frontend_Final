@@ -39,8 +39,8 @@ export default function Services() {
     },
     {
       icon: Zap,
-      title: "IPS Service",
-      text: "Service support for IPS and backup power products purchased from Molla IPS & Solar House.",
+      title: "Mobile Service",
+      text: "Service support for Mobile and backup power products purchased from Nexora.",
     },
     {
       icon: Sun,
@@ -72,15 +72,15 @@ export default function Services() {
   };
 
   return (
-    <main className="molla-services-page">
+    <main className="nexora-services-page">
       {/* =====================================================
           HERO
       ===================================================== */}
 
-      <section className="molla-services-hero">
-        <div className="molla-services-container">
-          <div className="molla-services-hero-content">
-            <div className="molla-services-eyebrow">
+      <section className="nexora-services-hero">
+        <div className="nexora-services-container">
+          <div className="nexora-services-hero-content">
+            <div className="nexora-services-eyebrow">
               <Wrench size={16} />
               SERVICE & SUPPORT
             </div>
@@ -96,11 +96,11 @@ export default function Services() {
               solution.
             </p>
 
-            <div className="molla-services-hero-actions">
+            <div className="nexora-services-hero-actions">
               <button
                 type="button"
                 onClick={handleRequestService}
-                className="molla-services-primary-btn"
+                className="nexora-services-primary-btn"
               >
                 Request a Service
                 <ArrowRight size={18} />
@@ -109,7 +109,7 @@ export default function Services() {
               <button
                 type="button"
                 onClick={handleViewBookings}
-                className="molla-services-bookings-btn"
+                className="nexora-services-bookings-btn"
               >
                 <ClipboardList size={17} />
                 View My Bookings
@@ -117,13 +117,13 @@ export default function Services() {
 
               <a
                 href="#available-services"
-                className="molla-services-secondary-btn"
+                className="nexora-services-secondary-btn"
               >
                 Explore Services
               </a>
             </div>
 
-            <div className="molla-services-trust-row">
+            <div className="nexora-services-trust-row">
               <div>
                 <CheckCircle2 size={17} />
                 <span>Professional Support</span>
@@ -141,12 +141,12 @@ export default function Services() {
             </div>
           </div>
 
-          <div className="molla-services-hero-card">
-            <div className="molla-services-hero-icon">
+          <div className="nexora-services-hero-card">
+            <div className="nexora-services-hero-icon">
               <Wrench size={42} />
             </div>
 
-            <div className="molla-services-hero-card-content">
+            <div className="nexora-services-hero-card-content">
               <span>Need Help?</span>
 
               <h2>Something not working?</h2>
@@ -165,7 +165,7 @@ export default function Services() {
               </button>
             </div>
 
-            <div className="molla-services-floating-badge">
+            <div className="nexora-services-floating-badge">
               <CheckCircle2 size={16} />
               Service Support
             </div>
@@ -177,14 +177,14 @@ export default function Services() {
           MY BOOKINGS
       ===================================================== */}
 
-      <section className="molla-services-booking-section">
-        <div className="molla-services-container">
-          <div className="molla-services-booking-box">
-            <div className="molla-services-booking-icon">
+      <section className="nexora-services-booking-section">
+        <div className="nexora-services-container">
+          <div className="nexora-services-booking-box">
+            <div className="nexora-services-booking-icon">
               <ClipboardList size={25} />
             </div>
 
-            <div className="molla-services-booking-content">
+            <div className="nexora-services-booking-content">
               <span>MY SERVICE REQUESTS</span>
 
               <h2>
@@ -200,7 +200,7 @@ export default function Services() {
             <button
               type="button"
               onClick={handleViewBookings}
-              className="molla-services-view-bookings-btn"
+              className="nexora-services-view-bookings-btn"
             >
               View My Bookings
               <ArrowRight size={17} />
@@ -215,12 +215,12 @@ export default function Services() {
 
       <section
         id="available-services"
-        className="molla-services-section"
+        className="nexora-services-section"
       >
-        <div className="molla-services-container">
-          <div className="molla-services-section-heading">
+        <div className="nexora-services-container">
+          <div className="nexora-services-section-heading">
             <div>
-              <span className="molla-services-section-label">
+              <span className="nexora-services-section-label">
                 OUR SERVICES
               </span>
 
@@ -233,7 +233,7 @@ export default function Services() {
             </p>
           </div>
 
-          <div className="molla-services-grid">
+          <div className="nexora-services-grid">
             {services.map((service) => {
               const Icon = service.icon;
 
@@ -244,20 +244,20 @@ export default function Services() {
                 <button
                   type="button"
                   key={service.title}
-                  className={`molla-service-card ${
+                  className={`nexora-service-card ${
                     isSelected
-                      ? "molla-service-card-selected"
+                      ? "nexora-service-card-selected"
                       : ""
                   }`}
                   onClick={() =>
                     setSelectedService(service.title)
                   }
                 >
-                  <div className="molla-service-card-icon">
+                  <div className="nexora-service-card-icon">
                     <Icon size={25} />
                   </div>
 
-                  <div className="molla-service-card-body">
+                  <div className="nexora-service-card-body">
                     <h3>{service.title}</h3>
 
                     <p>{service.text}</p>
@@ -278,14 +278,14 @@ export default function Services() {
           REQUEST BANNER
       ===================================================== */}
 
-      <section className="molla-services-request-section">
-        <div className="molla-services-container">
-          <div className="molla-services-request-box">
-            <div className="molla-services-request-icon">
+      <section className="nexora-services-request-section">
+        <div className="nexora-services-container">
+          <div className="nexora-services-request-box">
+            <div className="nexora-services-request-icon">
               <Send size={28} />
             </div>
 
-            <div className="molla-services-request-content">
+            <div className="nexora-services-request-content">
               <span>SERVICE REQUEST</span>
 
               <h2>Have a product problem?</h2>
@@ -300,7 +300,7 @@ export default function Services() {
             <button
               type="button"
               onClick={handleRequestService}
-              className="molla-services-request-btn"
+              className="nexora-services-request-btn"
             >
               Request Service
               <ArrowRight size={18} />
@@ -313,11 +313,11 @@ export default function Services() {
           HOW IT WORKS
       ===================================================== */}
 
-      <section className="molla-services-how-section">
-        <div className="molla-services-container">
-          <div className="molla-services-section-heading centered">
+      <section className="nexora-services-how-section">
+        <div className="nexora-services-container">
+          <div className="nexora-services-section-heading centered">
             <div>
-              <span className="molla-services-section-label">
+              <span className="nexora-services-section-label">
                 SIMPLE PROCESS
               </span>
 
@@ -330,9 +330,9 @@ export default function Services() {
             </p>
           </div>
 
-          <div className="molla-services-steps">
-            <div className="molla-services-step">
-              <div className="molla-services-step-number">
+          <div className="nexora-services-steps">
+            <div className="nexora-services-step">
+              <div className="nexora-services-step-number">
                 01
               </div>
 
@@ -346,8 +346,8 @@ export default function Services() {
               </div>
             </div>
 
-            <div className="molla-services-step">
-              <div className="molla-services-step-number">
+            <div className="nexora-services-step">
+              <div className="nexora-services-step-number">
                 02
               </div>
 
@@ -361,8 +361,8 @@ export default function Services() {
               </div>
             </div>
 
-            <div className="molla-services-step">
-              <div className="molla-services-step-number">
+            <div className="nexora-services-step">
+              <div className="nexora-services-step-number">
                 03
               </div>
 
@@ -376,8 +376,8 @@ export default function Services() {
               </div>
             </div>
 
-            <div className="molla-services-step">
-              <div className="molla-services-step-number">
+            <div className="nexora-services-step">
+              <div className="nexora-services-step-number">
                 04
               </div>
 
@@ -398,11 +398,11 @@ export default function Services() {
           WHY OUR SERVICE
       ===================================================== */}
 
-      <section className="molla-services-benefits">
-        <div className="molla-services-container">
-          <div className="molla-services-benefits-grid">
-            <div className="molla-services-benefits-heading">
-              <span className="molla-services-section-label">
+      <section className="nexora-services-benefits">
+        <div className="nexora-services-container">
+          <div className="nexora-services-benefits-grid">
+            <div className="nexora-services-benefits-heading">
+              <span className="nexora-services-section-label">
                 WHY CHOOSE OUR SERVICE
               </span>
 
@@ -413,11 +413,11 @@ export default function Services() {
                 our goal is to make the process simple and transparent.
               </p>
 
-              <div className="molla-services-benefits-actions">
+              <div className="nexora-services-benefits-actions">
                 <button
                   type="button"
                   onClick={handleRequestService}
-                  className="molla-services-primary-btn"
+                  className="nexora-services-primary-btn"
                 >
                   Start a Service Request
                   <ArrowRight size={18} />
@@ -426,7 +426,7 @@ export default function Services() {
                 <button
                   type="button"
                   onClick={handleViewBookings}
-                  className="molla-services-outline-btn"
+                  className="nexora-services-outline-btn"
                 >
                   <ClipboardList size={17} />
                   View My Bookings
@@ -434,11 +434,11 @@ export default function Services() {
               </div>
             </div>
 
-            <div className="molla-services-benefit-list">
+            <div className="nexora-services-benefit-list">
               {servicePoints.map((point) => (
                 <div
                   key={point}
-                  className="molla-services-benefit-item"
+                  className="nexora-services-benefit-item"
                 >
                   <CheckCircle2 size={20} />
                   <span>{point}</span>
@@ -453,9 +453,9 @@ export default function Services() {
           CONTACT CTA
       ===================================================== */}
 
-      <section className="molla-services-contact">
-        <div className="molla-services-container">
-          <div className="molla-services-contact-box">
+      <section className="nexora-services-contact">
+        <div className="nexora-services-container">
+          <div className="nexora-services-contact-box">
             <div>
               <span>NEED ASSISTANCE?</span>
 
@@ -469,7 +469,7 @@ export default function Services() {
 
             <a
               href="tel:+8801000000000"
-              className="molla-services-contact-btn"
+              className="nexora-services-contact-btn"
             >
               <Phone size={18} />
               Contact Support
@@ -483,7 +483,7 @@ export default function Services() {
       ===================================================== */}
 
       <style>{`
-        .molla-services-page {
+        .nexora-services-page {
           min-height: 100vh;
           background: #ffffff;
           color: #0f172a;
@@ -497,13 +497,13 @@ export default function Services() {
             sans-serif;
         }
 
-        .molla-services-page *,
-        .molla-services-page *::before,
-        .molla-services-page *::after {
+        .nexora-services-page *,
+        .nexora-services-page *::before,
+        .nexora-services-page *::after {
           box-sizing: border-box;
         }
 
-        .molla-services-container {
+        .nexora-services-container {
           width: 100%;
           max-width: 1240px;
           margin: 0 auto;
@@ -515,7 +515,7 @@ export default function Services() {
            HERO
         ===================================================== */
 
-        .molla-services-hero {
+        .nexora-services-hero {
           position: relative;
           overflow: hidden;
           background:
@@ -532,7 +532,7 @@ export default function Services() {
           border-bottom: 1px solid #e2e8f0;
         }
 
-        .molla-services-hero::before {
+        .nexora-services-hero::before {
           content: "";
           position: absolute;
           width: 360px;
@@ -543,7 +543,7 @@ export default function Services() {
           top: -100px;
         }
 
-        .molla-services-hero::after {
+        .nexora-services-hero::after {
           content: "";
           position: absolute;
           width: 220px;
@@ -554,7 +554,7 @@ export default function Services() {
           bottom: -150px;
         }
 
-        .molla-services-hero .molla-services-container {
+        .nexora-services-hero .nexora-services-container {
           min-height: 510px;
           display: grid;
           grid-template-columns: 1.1fr 0.9fr;
@@ -564,12 +564,12 @@ export default function Services() {
           padding-bottom: 70px;
         }
 
-        .molla-services-hero-content {
+        .nexora-services-hero-content {
           position: relative;
           z-index: 1;
         }
 
-        .molla-services-eyebrow {
+        .nexora-services-eyebrow {
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -580,7 +580,7 @@ export default function Services() {
           margin-bottom: 16px;
         }
 
-        .molla-services-hero h1 {
+        .nexora-services-hero h1 {
           max-width: 680px;
           margin: 0;
           font-size: clamp(40px, 5vw, 64px);
@@ -590,12 +590,12 @@ export default function Services() {
           color: #0f172a;
         }
 
-        .molla-services-hero h1 span {
+        .nexora-services-hero h1 span {
           display: block;
           color: #2563eb;
         }
 
-        .molla-services-hero-content > p {
+        .nexora-services-hero-content > p {
           max-width: 610px;
           margin: 22px 0 0;
           color: #64748b;
@@ -603,17 +603,17 @@ export default function Services() {
           line-height: 1.75;
         }
 
-        .molla-services-hero-actions {
+        .nexora-services-hero-actions {
           display: flex;
           flex-wrap: wrap;
           gap: 12px;
           margin-top: 30px;
         }
 
-        .molla-services-primary-btn,
-        .molla-services-secondary-btn,
-        .molla-services-bookings-btn,
-        .molla-services-outline-btn {
+        .nexora-services-primary-btn,
+        .nexora-services-secondary-btn,
+        .nexora-services-bookings-btn,
+        .nexora-services-outline-btn {
           min-height: 48px;
           display: inline-flex;
           align-items: center;
@@ -631,7 +631,7 @@ export default function Services() {
             background 0.2s ease;
         }
 
-        .molla-services-primary-btn {
+        .nexora-services-primary-btn {
           border: 1px solid #2563eb;
           background: #2563eb;
           color: #ffffff;
@@ -639,54 +639,54 @@ export default function Services() {
             0 8px 20px rgba(37, 99, 235, 0.18);
         }
 
-        .molla-services-primary-btn:hover {
+        .nexora-services-primary-btn:hover {
           background: #1d4ed8;
           transform: translateY(-1px);
           box-shadow:
             0 10px 24px rgba(37, 99, 235, 0.24);
         }
 
-        .molla-services-bookings-btn {
+        .nexora-services-bookings-btn {
           border: 1px solid #bfdbfe;
           background: #ffffff;
           color: #1d4ed8;
         }
 
-        .molla-services-bookings-btn:hover {
+        .nexora-services-bookings-btn:hover {
           background: #eff6ff;
           border-color: #93c5fd;
           transform: translateY(-1px);
         }
 
-        .molla-services-secondary-btn {
+        .nexora-services-secondary-btn {
           border: 1px solid #cbd5e1;
           background: #ffffff;
           color: #334155;
         }
 
-        .molla-services-secondary-btn:hover {
+        .nexora-services-secondary-btn:hover {
           background: #f8fafc;
         }
 
-        .molla-services-outline-btn {
+        .nexora-services-outline-btn {
           border: 1px solid #cbd5e1;
           background: #ffffff;
           color: #2563eb;
         }
 
-        .molla-services-outline-btn:hover {
+        .nexora-services-outline-btn:hover {
           background: #eff6ff;
           border-color: #93c5fd;
         }
 
-        .molla-services-trust-row {
+        .nexora-services-trust-row {
           display: flex;
           flex-wrap: wrap;
           gap: 22px;
           margin-top: 28px;
         }
 
-        .molla-services-trust-row div {
+        .nexora-services-trust-row div {
           display: inline-flex;
           align-items: center;
           gap: 7px;
@@ -695,7 +695,7 @@ export default function Services() {
           font-weight: 650;
         }
 
-        .molla-services-trust-row svg {
+        .nexora-services-trust-row svg {
           color: #16a34a;
         }
 
@@ -703,7 +703,7 @@ export default function Services() {
            HERO CARD
         ===================================================== */
 
-        .molla-services-hero-card {
+        .nexora-services-hero-card {
           position: relative;
           z-index: 1;
           min-height: 350px;
@@ -723,7 +723,7 @@ export default function Services() {
             0 24px 70px rgba(30, 64, 175, 0.1);
         }
 
-        .molla-services-hero-icon {
+        .nexora-services-hero-icon {
           width: 76px;
           height: 76px;
           display: flex;
@@ -735,28 +735,28 @@ export default function Services() {
           margin-bottom: 24px;
         }
 
-        .molla-services-hero-card-content > span {
+        .nexora-services-hero-card-content > span {
           color: #2563eb;
           font-size: 12px;
           font-weight: 800;
           letter-spacing: 0.08em;
         }
 
-        .molla-services-hero-card h2 {
+        .nexora-services-hero-card h2 {
           margin: 7px 0 0;
           font-size: 30px;
           line-height: 1.15;
           letter-spacing: -0.025em;
         }
 
-        .molla-services-hero-card p {
+        .nexora-services-hero-card p {
           margin: 12px 0 0;
           color: #64748b;
           font-size: 14px;
           line-height: 1.7;
         }
 
-        .molla-services-hero-card button {
+        .nexora-services-hero-card button {
           width: fit-content;
           display: inline-flex;
           align-items: center;
@@ -771,7 +771,7 @@ export default function Services() {
           cursor: pointer;
         }
 
-        .molla-services-floating-badge {
+        .nexora-services-floating-badge {
           position: absolute;
           right: 28px;
           top: 28px;
@@ -793,12 +793,12 @@ export default function Services() {
            MY BOOKINGS
         ===================================================== */
 
-        .molla-services-booking-section {
+        .nexora-services-booking-section {
           padding: 28px 0 0;
           background: #ffffff;
         }
 
-        .molla-services-booking-box {
+        .nexora-services-booking-box {
           display: flex;
           align-items: center;
           gap: 20px;
@@ -808,7 +808,7 @@ export default function Services() {
           background: #f8fbff;
         }
 
-        .molla-services-booking-icon {
+        .nexora-services-booking-icon {
           width: 52px;
           height: 52px;
           min-width: 52px;
@@ -820,32 +820,32 @@ export default function Services() {
           color: #2563eb;
         }
 
-        .molla-services-booking-content {
+        .nexora-services-booking-content {
           flex: 1;
         }
 
-        .molla-services-booking-content > span {
+        .nexora-services-booking-content > span {
           color: #2563eb;
           font-size: 10px;
           font-weight: 850;
           letter-spacing: 0.12em;
         }
 
-        .molla-services-booking-content h2 {
+        .nexora-services-booking-content h2 {
           margin: 4px 0 4px;
           color: #0f172a;
           font-size: 19px;
           letter-spacing: -0.02em;
         }
 
-        .molla-services-booking-content p {
+        .nexora-services-booking-content p {
           margin: 0;
           color: #64748b;
           font-size: 13px;
           line-height: 1.6;
         }
 
-        .molla-services-view-bookings-btn {
+        .nexora-services-view-bookings-btn {
           min-height: 46px;
           display: inline-flex;
           align-items: center;
@@ -862,7 +862,7 @@ export default function Services() {
           cursor: pointer;
         }
 
-        .molla-services-view-bookings-btn:hover {
+        .nexora-services-view-bookings-btn:hover {
           background: #1d4ed8;
         }
 
@@ -870,12 +870,12 @@ export default function Services() {
            SECTIONS
         ===================================================== */
 
-        .molla-services-section {
+        .nexora-services-section {
           padding: 90px 0;
           background: #ffffff;
         }
 
-        .molla-services-section-heading {
+        .nexora-services-section-heading {
           display: flex;
           align-items: flex-end;
           justify-content: space-between;
@@ -883,7 +883,7 @@ export default function Services() {
           margin-bottom: 42px;
         }
 
-        .molla-services-section-heading.centered {
+        .nexora-services-section-heading.centered {
           display: block;
           text-align: center;
           max-width: 700px;
@@ -891,15 +891,15 @@ export default function Services() {
           margin-right: auto;
         }
 
-        .molla-services-section-label {
+        .nexora-services-section-label {
           color: #2563eb;
           font-size: 11px;
           font-weight: 850;
           letter-spacing: 0.12em;
         }
 
-        .molla-services-section-heading h2,
-        .molla-services-benefits-heading h2 {
+        .nexora-services-section-heading h2,
+        .nexora-services-benefits-heading h2 {
           margin: 8px 0 0;
           color: #0f172a;
           font-size: 36px;
@@ -907,7 +907,7 @@ export default function Services() {
           letter-spacing: -0.035em;
         }
 
-        .molla-services-section-heading > p {
+        .nexora-services-section-heading > p {
           max-width: 500px;
           margin: 0;
           color: #64748b;
@@ -915,13 +915,13 @@ export default function Services() {
           line-height: 1.7;
         }
 
-        .molla-services-grid {
+        .nexora-services-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
           gap: 18px;
         }
 
-        .molla-service-card {
+        .nexora-service-card {
           min-height: 260px;
           display: flex;
           flex-direction: column;
@@ -938,19 +938,19 @@ export default function Services() {
             transform 0.2s ease;
         }
 
-        .molla-service-card:hover,
-        .molla-service-card-selected {
+        .nexora-service-card:hover,
+        .nexora-service-card-selected {
           border-color: #93c5fd;
           box-shadow:
             0 14px 34px rgba(15, 23, 42, 0.08);
           transform: translateY(-3px);
         }
 
-        .molla-service-card-selected {
+        .nexora-service-card-selected {
           background: #f8fbff;
         }
 
-        .molla-service-card-icon {
+        .nexora-service-card-icon {
           width: 54px;
           height: 54px;
           display: flex;
@@ -961,26 +961,26 @@ export default function Services() {
           color: #2563eb;
         }
 
-        .molla-service-card-body {
+        .nexora-service-card-body {
           width: 100%;
           margin-top: 22px;
         }
 
-        .molla-service-card h3 {
+        .nexora-service-card h3 {
           margin: 0;
           color: #0f172a;
           font-size: 17px;
           font-weight: 800;
         }
 
-        .molla-service-card p {
+        .nexora-service-card p {
           margin: 9px 0 0;
           color: #64748b;
           font-size: 13px;
           line-height: 1.7;
         }
 
-        .molla-service-card span {
+        .nexora-service-card span {
           display: inline-flex;
           align-items: center;
           gap: 7px;
@@ -994,12 +994,12 @@ export default function Services() {
            REQUEST
         ===================================================== */
 
-        .molla-services-request-section {
+        .nexora-services-request-section {
           padding: 0 0 90px;
           background: #ffffff;
         }
 
-        .molla-services-request-box {
+        .nexora-services-request-box {
           display: flex;
           align-items: center;
           gap: 22px;
@@ -1009,7 +1009,7 @@ export default function Services() {
           color: #ffffff;
         }
 
-        .molla-services-request-icon {
+        .nexora-services-request-icon {
           width: 58px;
           height: 58px;
           min-width: 58px;
@@ -1021,24 +1021,24 @@ export default function Services() {
           color: #60a5fa;
         }
 
-        .molla-services-request-content {
+        .nexora-services-request-content {
           flex: 1;
         }
 
-        .molla-services-request-content > span {
+        .nexora-services-request-content > span {
           font-size: 10px;
           font-weight: 800;
           letter-spacing: 0.12em;
           color: #60a5fa;
         }
 
-        .molla-services-request-content h2 {
+        .nexora-services-request-content h2 {
           margin: 4px 0 5px;
           font-size: 22px;
           letter-spacing: -0.02em;
         }
 
-        .molla-services-request-content p {
+        .nexora-services-request-content p {
           margin: 0;
           max-width: 700px;
           color: #94a3b8;
@@ -1046,7 +1046,7 @@ export default function Services() {
           line-height: 1.65;
         }
 
-        .molla-services-request-btn {
+        .nexora-services-request-btn {
           min-height: 46px;
           display: inline-flex;
           align-items: center;
@@ -1063,7 +1063,7 @@ export default function Services() {
           cursor: pointer;
         }
 
-        .molla-services-request-btn:hover {
+        .nexora-services-request-btn:hover {
           background: #3b82f6;
         }
 
@@ -1071,21 +1071,21 @@ export default function Services() {
            HOW IT WORKS
         ===================================================== */
 
-        .molla-services-how-section {
+        .nexora-services-how-section {
           padding: 90px 0;
           background: #f8fafc;
           border-top: 1px solid #f1f5f9;
           border-bottom: 1px solid #f1f5f9;
         }
 
-        .molla-services-steps {
+        .nexora-services-steps {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
           gap: 18px;
           margin-top: 45px;
         }
 
-        .molla-services-step {
+        .nexora-services-step {
           position: relative;
           padding: 24px;
           border-radius: 16px;
@@ -1093,20 +1093,20 @@ export default function Services() {
           border: 1px solid #e2e8f0;
         }
 
-        .molla-services-step-number {
+        .nexora-services-step-number {
           color: #2563eb;
           font-size: 12px;
           font-weight: 850;
           letter-spacing: 0.08em;
         }
 
-        .molla-services-step h3 {
+        .nexora-services-step h3 {
           margin: 14px 0 7px;
           font-size: 16px;
           font-weight: 800;
         }
 
-        .molla-services-step p {
+        .nexora-services-step p {
           margin: 0;
           color: #64748b;
           font-size: 13px;
@@ -1117,19 +1117,19 @@ export default function Services() {
            BENEFITS
         ===================================================== */
 
-        .molla-services-benefits {
+        .nexora-services-benefits {
           padding: 90px 0;
           background: #ffffff;
         }
 
-        .molla-services-benefits-grid {
+        .nexora-services-benefits-grid {
           display: grid;
           grid-template-columns: 0.9fr 1.1fr;
           gap: 80px;
           align-items: center;
         }
 
-        .molla-services-benefits-heading > p {
+        .nexora-services-benefits-heading > p {
           max-width: 520px;
           margin: 18px 0 25px;
           color: #64748b;
@@ -1137,19 +1137,19 @@ export default function Services() {
           line-height: 1.75;
         }
 
-        .molla-services-benefits-actions {
+        .nexora-services-benefits-actions {
           display: flex;
           flex-wrap: wrap;
           gap: 10px;
         }
 
-        .molla-services-benefit-list {
+        .nexora-services-benefit-list {
           display: grid;
           grid-template-columns: repeat(2, 1fr);
           gap: 12px;
         }
 
-        .molla-services-benefit-item {
+        .nexora-services-benefit-item {
           display: flex;
           align-items: center;
           gap: 12px;
@@ -1163,7 +1163,7 @@ export default function Services() {
           font-weight: 650;
         }
 
-        .molla-services-benefit-item svg {
+        .nexora-services-benefit-item svg {
           flex-shrink: 0;
           color: #16a34a;
         }
@@ -1172,12 +1172,12 @@ export default function Services() {
            CONTACT
         ===================================================== */
 
-        .molla-services-contact {
+        .nexora-services-contact {
           padding: 0 0 90px;
           background: #ffffff;
         }
 
-        .molla-services-contact-box {
+        .nexora-services-contact-box {
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -1188,26 +1188,26 @@ export default function Services() {
           background: #eff6ff;
         }
 
-        .molla-services-contact-box > div > span {
+        .nexora-services-contact-box > div > span {
           color: #2563eb;
           font-size: 10px;
           font-weight: 850;
           letter-spacing: 0.12em;
         }
 
-        .molla-services-contact-box h2 {
+        .nexora-services-contact-box h2 {
           margin: 6px 0;
           font-size: 25px;
           letter-spacing: -0.025em;
         }
 
-        .molla-services-contact-box p {
+        .nexora-services-contact-box p {
           margin: 0;
           color: #64748b;
           font-size: 13px;
         }
 
-        .molla-services-contact-btn {
+        .nexora-services-contact-btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -1223,7 +1223,7 @@ export default function Services() {
           white-space: nowrap;
         }
 
-        .molla-services-contact-btn:hover {
+        .nexora-services-contact-btn:hover {
           background: #1d4ed8;
         }
 
@@ -1232,138 +1232,138 @@ export default function Services() {
         ===================================================== */
 
         @media (max-width: 1000px) {
-          .molla-services-hero .molla-services-container {
+          .nexora-services-hero .nexora-services-container {
             grid-template-columns: 1fr;
             gap: 45px;
           }
 
-          .molla-services-hero-card {
+          .nexora-services-hero-card {
             max-width: 650px;
           }
 
-          .molla-services-grid {
+          .nexora-services-grid {
             grid-template-columns: repeat(2, 1fr);
           }
 
-          .molla-services-steps {
+          .nexora-services-steps {
             grid-template-columns: repeat(2, 1fr);
           }
 
-          .molla-services-benefits-grid {
+          .nexora-services-benefits-grid {
             grid-template-columns: 1fr;
             gap: 45px;
           }
         }
 
         @media (max-width: 700px) {
-          .molla-services-container {
+          .nexora-services-container {
             padding-left: 16px;
             padding-right: 16px;
           }
 
-          .molla-services-hero .molla-services-container {
+          .nexora-services-hero .nexora-services-container {
             min-height: auto;
             padding-top: 55px;
             padding-bottom: 55px;
           }
 
-          .molla-services-hero h1 {
+          .nexora-services-hero h1 {
             font-size: 42px;
           }
 
-          .molla-services-hero-content > p {
+          .nexora-services-hero-content > p {
             font-size: 15px;
           }
 
-          .molla-services-trust-row {
+          .nexora-services-trust-row {
             flex-direction: column;
             gap: 10px;
           }
 
-          .molla-services-hero-card {
+          .nexora-services-hero-card {
             min-height: 300px;
             padding: 28px;
           }
 
-          .molla-services-section,
-          .molla-services-how-section,
-          .molla-services-benefits {
+          .nexora-services-section,
+          .nexora-services-how-section,
+          .nexora-services-benefits {
             padding: 65px 0;
           }
 
-          .molla-services-section-heading {
+          .nexora-services-section-heading {
             display: block;
           }
 
-          .molla-services-section-heading > p {
+          .nexora-services-section-heading > p {
             margin-top: 14px;
           }
 
-          .molla-services-section-heading h2,
-          .molla-services-benefits-heading h2 {
+          .nexora-services-section-heading h2,
+          .nexora-services-benefits-heading h2 {
             font-size: 30px;
           }
 
-          .molla-services-grid,
-          .molla-services-steps,
-          .molla-services-benefit-list {
+          .nexora-services-grid,
+          .nexora-services-steps,
+          .nexora-services-benefit-list {
             grid-template-columns: 1fr;
           }
 
-          .molla-services-booking-box {
+          .nexora-services-booking-box {
             align-items: flex-start;
             flex-direction: column;
           }
 
-          .molla-services-view-bookings-btn {
+          .nexora-services-view-bookings-btn {
             width: 100%;
           }
 
-          .molla-services-request-box {
+          .nexora-services-request-box {
             align-items: flex-start;
             flex-direction: column;
             padding: 24px;
           }
 
-          .molla-services-request-btn {
+          .nexora-services-request-btn {
             width: 100%;
           }
 
-          .molla-services-contact-box {
+          .nexora-services-contact-box {
             align-items: flex-start;
             flex-direction: column;
             padding: 28px 24px;
           }
 
-          .molla-services-contact-btn {
+          .nexora-services-contact-btn {
             width: 100%;
           }
 
-          .molla-services-benefits-actions {
+          .nexora-services-benefits-actions {
             flex-direction: column;
           }
 
-          .molla-services-benefits-actions button {
+          .nexora-services-benefits-actions button {
             width: 100%;
           }
         }
 
         @media (max-width: 480px) {
-          .molla-services-hero h1 {
+          .nexora-services-hero h1 {
             font-size: 36px;
           }
 
-          .molla-services-hero-actions {
+          .nexora-services-hero-actions {
             flex-direction: column;
           }
 
-          .molla-services-primary-btn,
-          .molla-services-secondary-btn,
-          .molla-services-bookings-btn {
+          .nexora-services-primary-btn,
+          .nexora-services-secondary-btn,
+          .nexora-services-bookings-btn {
             width: 100%;
           }
 
-          .molla-services-floating-badge {
+          .nexora-services-floating-badge {
             display: none;
           }
         }

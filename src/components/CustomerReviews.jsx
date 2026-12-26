@@ -79,7 +79,7 @@ export default function CustomerReviews() {
 
             <p>
               Read what our customers have to say about their
-              experience with Molla IPS.
+              experience with Nexora.
             </p>
           </div>
 

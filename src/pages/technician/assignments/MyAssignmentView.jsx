@@ -2084,7 +2084,7 @@ export default function MyAssignmentView() {
                           fontWeight: 700,
                           color: "#334155",
                           overflow: "hidden",
-                          textOverflow: "ellipsis",
+                          textOverflow: "ellMobileis",
                           whiteSpace: "nowrap",
                         }}
                       >

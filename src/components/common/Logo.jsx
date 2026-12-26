@@ -9,11 +9,11 @@ function Logo() {
 
       <div>
         <h2 className="text-lg font-bold text-slate-900">
-          Molla IPS
+          Nexora
         </h2>
 
         <p className="text-xs text-slate-500">
-          & Solar House
+          & Electroniccs
         </p>
       </div>
     </div>

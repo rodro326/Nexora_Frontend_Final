@@ -13,7 +13,7 @@ import { getCategories } from "../../services/categoryService";
 
 
 const categoryDesign = {
-  "IPS / UPS": {
+  "Mobile / UPS": {
     icon: Zap,
     iconBg: "#e6f0ff",
     iconColor: "#2563eb",
@@ -156,7 +156,7 @@ useEffect(() => {
         >
           <div>
             <h2 style={{ fontSize: "28px", fontWeight: 700, color: "#0f172a", margin: 0 }}>
-              Popular Categories
+              Categories
             </h2>
             <p style={{ fontSize: "15px", color: "#64748b", margin: "6px 0 0" }}>
               Browse by product category
