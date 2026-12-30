@@ -970,11 +970,11 @@ export default function AiView() {
                     <div>
 
                       <div className="pw-system-name">
-                        Solar + Battery
+                        Mobile and Electronics
                       </div>
 
                       <div className="pw-system-desc">
-                        Solar panel with battery backup
+                        Mobile
                       </div>
 
                     </div>

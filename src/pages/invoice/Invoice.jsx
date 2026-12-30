@@ -645,9 +645,7 @@ export default function Invoice() {
                       Product
                     </th>
 
-                    <th className="inv-th inv-th--left">
-                      SKU
-                    </th>
+                   
 
                     <th className="inv-th inv-th--center">
                       Qty
@@ -685,12 +683,7 @@ export default function Invoice() {
                         unitPrice * quantity
                     );
 
-                    const SKU =
-                      product.SKU ||
-                      item.SKU ||
-                      product.SKU ||
-                      item.SKU ||
-                      "-";
+                   
 
                     const name =
                       product.name ||
@@ -713,9 +706,7 @@ export default function Invoice() {
                           </p>
                         </td>
 
-                        <td className="inv-td inv-td--muted">
-                          {SKU}
-                        </td>
+                        
 
                         <td className="inv-td inv-td--center">
                           {quantity}
@@ -758,12 +749,7 @@ export default function Invoice() {
                     unitPrice * quantity
                 );
 
-                const SKU =
-                  product.SKU ||
-                  item.SKU ||
-                  product.SKU ||
-                  item.SKU ||
-                  "-";
+                
 
                 const name =
                   product.name ||
@@ -786,9 +772,7 @@ export default function Invoice() {
                           {name}
                         </p>
 
-                        <p className="inv-mobileitem__SKU">
-                          SKU: {SKU}
-                        </p>
+                        
                       </div>
 
                       <p className="inv-mobileitem__total">
@@ -822,20 +806,33 @@ export default function Invoice() {
                   <span className="inv-totalrow__label">
                     Subtotal
                   </span>
+                  
+                  
 
                   <span className="inv-totalrow__value">
                     ৳{subtotal.toLocaleString()}
                   </span>
                 </div>
+                <div className="inv-totalrow">
+                  <span className="inv-totalrow__label">
+                    Delivery
+                  </span>
+                  <span className="ods-summaryrow__value">
+                  Included
+                </span>
+                  
+
+                  
+                </div>
 
                 <div className="inv-totalrow">
-  <span className="inv-totalrow__label">
+  {/* <span className="inv-totalrow__label">
     Delivery
   </span>
 
   <span className="inv-totalrow__value">
     Included
-  </span>
+  </span> */}
 </div>
 
                 

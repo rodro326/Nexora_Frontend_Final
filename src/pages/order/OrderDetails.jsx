@@ -737,12 +737,7 @@ export default function OrderDetails() {
                       </h3>
 
                       <div className="ods-productdetails__meta">
-                        <span>
-                          SKU:{" "}
-                          <strong>
-                            {product.SKU || "-"}
-                          </strong>
-                        </span>
+                        
 
                         <span>
                           Quantity:{" "}

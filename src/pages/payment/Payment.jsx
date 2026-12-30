@@ -241,7 +241,7 @@ export default function Payment() {
                       <div className="pmt-option-text">
                         <p className="pmt-option-title">Online Payment</p>
                         <p className="pmt-option-desc">
-                          bKash, Nagad, Rocket, or card — pay securely.
+                          card — pay securely.
                         </p>
                       </div>
                       <ArrowRight size={18} className="pmt-option-arrow" />
@@ -360,15 +360,7 @@ export default function Payment() {
                   <span className="pmt-total-label">Delivery</span>
                   <span className="pmt-total-value">{formatMoney(deliveryFee)}</span>
                 </div>
-                <div className="pmt-total-row pmt-total-row-last">
-                  <span className="pmt-total-label">Installation</span>
-                  <span className="pmt-total-free">Free</span>
-                </div>
-
-                <div className="pmt-grand-total-row">
-                  <span className="pmt-grand-total-label">Total</span>
-                  <span className="pmt-grand-total-value">{formatMoney(total)}</span>
-                </div>
+               
               </div>
 
               <div className="pmt-summary-footer">

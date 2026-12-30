@@ -593,18 +593,7 @@ export default function Cart() {
                       {item.name}
                     </h2>
 
-                    {item.SKU && (
-                      <p
-                        style={{
-                          margin: "5px 0 0",
-                          fontSize: "12px",
-                          color: "#94a3b8",
-                          overflowWrap: "anywhere",
-                        }}
-                      >
-                        SKU: {item.SKU}
-                      </p>
-                    )}
+                    
 
                     <div
                       style={{

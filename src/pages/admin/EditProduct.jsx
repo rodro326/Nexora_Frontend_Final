@@ -23,14 +23,11 @@ const STATUS_OPTIONS = [
 
 const VISIBILITY_OPTIONS = [
   { value: "public", label: "Public" },
-  { value: "private", label: "Private" },
 ];
 
 const LABEL_OPTIONS = [
-  "New Arrival",
-  "Best Seller",
+
   "Featured",
-  "Flash Sale",
 ];
 
 const styles = {
@@ -414,7 +411,7 @@ export default function EditProduct() {
           brand: data.brand_id || "",
           shortDescription: data.short_description || "",
           fullDescription: data.description || "",
-          SKU: data.SKU || "",
+          SKU: data.Code || data.SKU || "",
           warranty: data.warranty || "",
         });
         setPricing({
@@ -1009,13 +1006,7 @@ export default function EditProduct() {
                   Update Product
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleSaveDraft}
-                  style={styles.secondaryButton}
-                >
-                  Save as Draft
-                </button>
+                
 
                 <Link
                   to="/admin/products"

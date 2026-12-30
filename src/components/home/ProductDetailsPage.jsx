@@ -823,10 +823,8 @@ export default function ProductDetailsPage() {
                     color: "#64748b",
                   }}
                 >
-                  SKU:{" "}
-                  <span style={{ color: "#0f172a" }}>
-                    {product.SKU || "N/A"}
-                  </span>
+                  
+                  
                 </span>
               </div>
 

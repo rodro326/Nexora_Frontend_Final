@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
@@ -26,9 +27,7 @@ function ViewProduct() {
       const response = await axios.get(
         `http://127.0.0.1:8003/api/products/${id}`
       );
-
       setProduct(response.data.data);
-
     } catch (error) {
       console.error(error);
     }
@@ -65,7 +64,6 @@ function ViewProduct() {
       ? null
       : `৳ ${Number(value).toLocaleString("en-BD")}`;
 
-  /* -------------------------- inline style tokens -------------------------- */
   const st = {
     page: {
       maxWidth: "1040px",
@@ -102,7 +100,12 @@ function ViewProduct() {
       cursor: "pointer",
       flexShrink: 0,
     },
-    titleRow: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" },
+    titleRow: {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      flexWrap: "wrap",
+    },
     title: {
       fontSize: "22px",
       fontWeight: 700,
@@ -143,11 +146,11 @@ function ViewProduct() {
       flexShrink: 0,
       boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
     },
-
     mainCard: {
       backgroundColor: "#ffffff",
       borderRadius: "20px",
-      boxShadow: "0 1px 3px rgba(15,23,42,0.06), 0 10px 30px -18px rgba(15,23,42,0.18)",
+      boxShadow:
+        "0 1px 3px rgba(15,23,42,0.06), 0 10px 30px -18px rgba(15,23,42,0.18)",
       overflow: "hidden",
       display: "grid",
       gridTemplateColumns: isDesktop ? "2fr 3fr" : "1fr",
@@ -181,7 +184,6 @@ function ViewProduct() {
       gap: "10px",
       color: "#cbd5e1",
     },
-
     detailsCol: {
       display: "flex",
       flexDirection: "column",
@@ -237,7 +239,6 @@ function ViewProduct() {
       textDecoration: "line-through",
       paddingBottom: "4px",
     },
-
     infoGrid: {
       display: "grid",
       gridTemplateColumns: "1fr 1fr",
@@ -266,11 +267,11 @@ function ViewProduct() {
       marginTop: "5px",
       wordBreak: "break-word",
     },
-
     sectionCard: {
       backgroundColor: "#ffffff",
       borderRadius: "20px",
-      boxShadow: "0 1px 3px rgba(15,23,42,0.06), 0 10px 30px -18px rgba(15,23,42,0.18)",
+      boxShadow:
+        "0 1px 3px rgba(15,23,42,0.06), 0 10px 30px -18px rgba(15,23,42,0.18)",
       padding: isDesktop ? "32px 36px" : "20px",
     },
     sectionHeading: {
@@ -288,14 +289,17 @@ function ViewProduct() {
       marginTop: "10px",
     },
     sectionGap: { marginTop: "28px" },
-
     tableWrap: {
       marginTop: "18px",
       borderRadius: "14px",
       border: "1px solid #e2e8f0",
       overflow: "hidden",
     },
-    table: { width: "100%", borderCollapse: "collapse", fontSize: "14px" },
+    table: {
+      width: "100%",
+      borderCollapse: "collapse",
+      fontSize: "14px",
+    },
     th: {
       textAlign: "left",
       padding: "12px 18px",
@@ -312,7 +316,6 @@ function ViewProduct() {
       color: "#334155",
     },
     tdKey: { fontWeight: 600, color: "#334155" },
-
     footer: {
       display: "flex",
       flexDirection: isDesktop ? "row" : "column-reverse",
@@ -393,8 +396,12 @@ function ViewProduct() {
   const specRows = parseSpecifications(product.specifications);
   const discountPrice = formatPrice(product.discountPrice);
   const regularPrice = formatPrice(product.price);
+
   const isActive =
-    product.status === "active" || product.status === "Active" || product.status === 1;
+    product.status === "active" ||
+    product.status === "Active" ||
+    product.status === 1;
+
   const isFeatured = Boolean(product.featured ?? product.isFeatured);
 
   return (
@@ -422,6 +429,7 @@ function ViewProduct() {
               />
             </svg>
           </button>
+
           <div style={st.titleRow}>
             <h1 style={st.title}>Product Details</h1>
             <span style={st.badge(isActive)}>
@@ -458,14 +466,10 @@ function ViewProduct() {
         <div style={st.imageWrap}>
           {product.image ? (
             <img
-  src={
-    product.image
-      ? `http://127.0.0.1:8003/uploads/products/${product.image}`
-      : "https://via.placeholder.com/500x500"
-  }
-  alt={product.name}
-  style={st.image}
-/>
+              src={`http://127.0.0.1:8003/uploads/products/${product.image}`}
+              alt={product.name}
+              style={st.image}
+            />
           ) : (
             <div style={st.placeholderWrap}>
               <svg
@@ -491,6 +495,7 @@ function ViewProduct() {
         <div style={st.detailsCol}>
           <div style={st.nameRow}>
             <h2 style={st.productName}>{product.name}</h2>
+
             {isFeatured && (
               <span style={st.featuredBadge}>
                 <svg
@@ -507,26 +512,24 @@ function ViewProduct() {
 
           <div style={st.priceRow}>
             <p style={st.price}>{discountPrice ?? regularPrice ?? "—"}</p>
+
             {discountPrice && regularPrice && (
               <span style={st.strikePrice}>{regularPrice}</span>
             )}
           </div>
 
+          {/* Product information - SKU removed */}
           <div style={st.infoGrid}>
-            <div style={st.infoCard}>
-              <p style={st.infoLabel}>SKU</p>
-              <p style={{ ...st.infoValue, fontFamily: "monospace" }}>
-                {product.SKU ?? "—"}
-              </p>
-            </div>
             <div style={st.infoCard}>
               <p style={st.infoLabel}>Stock</p>
               <p style={st.infoValue}>{product.stock ?? "—"}</p>
             </div>
+
             <div style={st.infoCard}>
               <p style={st.infoLabel}>Brand</p>
               <p style={st.infoValue}>{product.brand?.name ?? "—"}</p>
             </div>
+
             <div style={st.infoCard}>
               <p style={st.infoLabel}>Category</p>
               <p style={st.infoValue}>{product.category?.name ?? "—"}</p>
@@ -543,6 +546,7 @@ function ViewProduct() {
             {product.shortDescription || "No short description available."}
           </p>
         </div>
+
         <div style={st.sectionGap}>
           <p style={st.sectionHeading}>Description</p>
           <p style={st.sectionText}>
@@ -568,6 +572,7 @@ function ViewProduct() {
                   <th style={st.th}>Value</th>
                 </tr>
               </thead>
+
               <tbody>
                 {specRows.map(([key, value]) => (
                   <tr key={key}>
@@ -590,6 +595,7 @@ function ViewProduct() {
         >
           Back
         </button>
+
         <button
           type="button"
           onClick={() => navigate(`/admin/products/${id}/edit`)}

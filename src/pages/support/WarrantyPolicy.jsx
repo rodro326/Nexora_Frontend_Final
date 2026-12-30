@@ -164,7 +164,7 @@ export default function WarrantyPolicy() {
           <p className="support-description">
             Our warranty policy is designed to provide customers
             with reliable after-sales support for eligible
-            nexora Mobile &amp; Solar products.
+            nexora Mobile &amp; Electronics products.
           </p>
 
         </div>

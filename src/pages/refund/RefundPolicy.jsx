@@ -249,17 +249,17 @@ const LockIcon = ({ className = "" }) => (
 
 const refundWindow = [
   {
-    time: "0 – 30 minutes",
+    time: "0 – 12 hours",
     fee: "0%",
     tone: "tone-green",
   },
   {
-    time: "30 minutes – 3 hours",
+    time: "12 hours – 24 hours",
     fee: "10%",
     tone: "tone-amber",
   },
   {
-    time: "After 3 hours",
+    time: "After 24 hours",
     fee: "Not eligible",
     tone: "tone-red",
   },
@@ -267,12 +267,12 @@ const refundWindow = [
 
 const codCancellation = [
   {
-    time: "Within 30 minutes",
+    time: "Within 24 hours",
     status: "Allowed",
     tone: "tone-green",
   },
   {
-    time: "After 30 minutes",
+    time: "After 24 hours",
     status: "Not allowed",
     tone: "tone-red",
   },
@@ -324,7 +324,7 @@ function Hero() {
           <div className="hero-badge">
             <span className="hero-badge-dot" />
             <span className="hero-badge-label">
-              nexora Mobile &amp; Solar
+              nexora Mobile &amp; Electronics
             </span>
           </div>
 
@@ -521,7 +521,7 @@ function MainContent() {
 
                 <p className="subcard-desc">
                   Refund requests are accepted only within
-                  the first 3 hours after the order is created.
+                  the first 24 hours after the order is created.
                 </p>
 
                 <div className="subcard-table">

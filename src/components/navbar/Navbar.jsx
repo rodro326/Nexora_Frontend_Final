@@ -145,22 +145,32 @@ export default function Navbar() {
   }, [user]);
 
   // Logout
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("authToken");
+  // Logout and clear the previous user's cart
+const handleLogout = () => {
+  // Clear authentication data
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  localStorage.removeItem("authToken");
 
-    setUser(null);
-    setNotifications([]);
-    setUnreadCount(0);
-    setShowNotifications(false);
-    setShowLogoutModal(false);
-    setMenuOpen(false);
+  // Clear cart data
+  localStorage.removeItem("nexora_cart");
 
-    window.dispatchEvent(new Event("logout"));
+  // Reset Navbar state
+  setUser(null);
+  setCartCount(0);
+  setNotifications([]);
+  setUnreadCount(0);
+  setShowNotifications(false);
+  setShowLogoutModal(false);
+  setMenuOpen(false);
 
-    navigate("/", { replace: true });
-  };
+  // Notify other components
+  window.dispatchEvent(new Event("cartUpdated"));
+  window.dispatchEvent(new Event("logout"));
+
+  // Redirect to homepage
+  navigate("/", { replace: true });
+};
 
   // Cart
   const handleCartClick = () => {

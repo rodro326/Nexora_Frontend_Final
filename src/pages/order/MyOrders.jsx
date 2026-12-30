@@ -805,13 +805,7 @@ export default function MyOrders() {
                                     </h3>
 
                                     <div className="mo-item__meta">
-                                      <span>
-                                        SKU:{" "}
-                                        <strong>
-                                          {product.SKU ||
-                                            "-"}
-                                        </strong>
-                                      </span>
+                                    
 
                                       <span className="mo-item__dot">
                                         ·

@@ -389,6 +389,7 @@ useEffect(() => {
                   <th style={st.th}>SL</th>
                   <th style={st.th}>Category ID</th>
                   <th style={st.th}>Image</th>
+                  <th style={st.th}>New column</th>
                   <th style={st.th}>Name</th>
                   <th style={st.th}>Slug</th>
                   <th style={st.th}>Status</th>

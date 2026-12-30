@@ -795,129 +795,50 @@ export default function Contact() {
 
       {/* CONTACT FORM */}
 
-      <section className="contact-form-section">
-        <div className="contact-container contact-form-wrapper">
-          <div className="contact-form-intro">
-            <span className="contact-eyebrow">
-              SEND US A MESSAGE
-            </span>
+      <section className="contact-form-section py-20 md:py-28 bg-white">
+  <div className="contact-container max-w-4xl mx-auto px-4">
+    <div className="flex flex-col items-center text-center">
 
-            <h2>
-              We'd Love to
-              Hear From You.
-            </h2>
+      <span className="contact-eyebrow justify-center">
+        SEND US A MESSAGE
+      </span>
 
-            <p>
-              Have a question or need assistance? Fill out the
-              contact form and tell us how we can help.
-            </p>
+      <h2 className="mt-7 mb-5 text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-[#11130f]">
+        We'd Love to
+        <span className="block text-[#789b35]">
+          Hear From You.
+        </span>
+      </h2>
 
-            <div className="contact-form-callout">
-              <div className="contact-form-callout-icon">
-                <FiPhone />
-              </div>
+      <p className="max-w-xl text-sm md:text-base leading-8 text-[#77796f]">
+        Have a question or need assistance? Our team is always
+        ready to help you with products, orders, delivery, and
+        your shopping experience at Nexora.
+      </p>
 
-              <div>
-                <small>Prefer to speak directly?</small>
-
-                <button type="button" onClick={handleCall}>
-                01881648001
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <form className="contact-form" onSubmit={handleSubmit}>
-            <h3>Send a Message</h3>
-
-            <div className="contact-form-row">
-              <div className="contact-field">
-                <label htmlFor="contact-name">
-                  Your Name *
-                </label>
-
-                <input
-                  id="contact-name"
-                  type="text"
-                  name="name"
-                  placeholder="Enter your name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="contact-field">
-                <label htmlFor="contact-phone">
-                  Phone Number *
-                </label>
-
-                <input
-                  id="contact-phone"
-                  type="tel"
-                  name="phone"
-                  placeholder="Enter your phone number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="contact-form-row">
-              <div className="contact-field">
-                <label htmlFor="contact-email">
-                  Email Address
-                </label>
-
-                <input
-                  id="contact-email"
-                  type="email"
-                  name="email"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="contact-field">
-                <label htmlFor="contact-subject">
-                  Subject *
-                </label>
-
-                <input
-                  id="contact-subject"
-                  type="text"
-                  name="subject"
-                  placeholder="How can we help?"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="contact-field">
-              <label htmlFor="contact-message">
-                Your Message *
-              </label>
-
-              <textarea
-                id="contact-message"
-                name="message"
-                placeholder="Write your message here..."
-                value={formData.message}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <button type="submit" className="contact-submit-btn">
-              Send Message <FiSend />
-            </button>
-          </form>
+      <div className="mt-9 inline-flex items-center gap-4 bg-[#f5f6f0] border-l-4 border-[#a4c74d] px-6 py-5 text-left">
+        <div className="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-[#c8f169] text-[#11130f] text-xl">
+          <FiPhone />
         </div>
-      </section>
+
+        <div>
+          <small className="block mb-1 text-xs text-[#77796f]">
+            Prefer to speak directly?
+          </small>
+
+          <button
+            type="button"
+            onClick={handleCall}
+            className="text-base font-black text-[#11130f] hover:text-[#789b35] transition-colors"
+          >
+            01881648001
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
 
       {/* CTA */}
 

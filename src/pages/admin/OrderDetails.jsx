@@ -1637,12 +1637,7 @@ export default function OrderDetails() {
                                     "Product"}
                                 </p>
 
-                                <p className="od-product-SKU">
-                                  Product SKU:{" "}
-                                  {product?.SKU ||
-                                    item.SKU ||
-                                    "N/A"}
-                                </p>
+                               
                               </div>
                             </td>
 
@@ -1727,13 +1722,9 @@ export default function OrderDetails() {
                   Confirmed
                 </option>
 
-                <option value="processing">
-                  Processing
-                </option>
+                
 
-                <option value="assigned">
-                  Assigned
-                </option>
+                
 
                 <option value="completed">
                   Completed

@@ -345,7 +345,7 @@ export default function OnlineRefund() {
     } else if (elapsedMinutes <= 720) {
       eligible = true;
       finePercent = 10;
-      period = "3 hours to 12 hours";
+      period = "0 hours to 12 hours";
 
     // More than 12 hours
     } else {

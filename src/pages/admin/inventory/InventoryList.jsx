@@ -396,7 +396,7 @@ function InventoryList() {
           onChange={(e) =>
             setSearchTerm(e.target.value)
           }
-          placeholder="Search product, Product SKU, ID or stock status..."
+          placeholder="Search product, ID or stock status..."
           style={styles.searchInput}
         />
       </div>
@@ -452,9 +452,7 @@ function InventoryList() {
                     Product Name
                   </th>
 
-                  <th style={styles.th}>
-                    Product SKU
-                  </th>
+                  
 
                   <th style={styles.th}>
                     Current Stock
@@ -532,14 +530,7 @@ function InventoryList() {
                           </span>
                         </td>
 
-                        {/* SKU */}
-                        <td style={styles.td}>
-                          <span
-                            style={styles.SKU}
-                          >
-                            {product.SKU || "-"}
-                          </span>
-                        </td>
+                       
 
                         {/* Current Stock */}
                         <td style={styles.td}>

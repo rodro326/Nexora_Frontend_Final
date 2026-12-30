@@ -809,14 +809,7 @@ export default function CancelOrder() {
                                   "Product"}
                               </p>
 
-                              <p className="mt-1 text-xs text-slate-500">
-                                SKU:{" "}
-                                {product.SKU ||
-                                  "-"}
-                                {" • "}
-                                Quantity:{" "}
-                                {item.quantity}
-                              </p>
+                              
 
                             </div>
 
@@ -931,11 +924,11 @@ export default function CancelOrder() {
                     <div>
 
                       <p className="font-extrabold text-green-800">
-                        Within 24 hours
+                        Within 12 hours
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-green-700">
-                        You can cancel your COD
+                        You can cancel your
                         order without any fine.
                       </p>
 

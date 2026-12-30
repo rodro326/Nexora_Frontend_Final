@@ -1,8 +1,52 @@
+
 import { ArrowLeft, HelpCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function FAQ() {
   const navigate = useNavigate();
+
+  const faqs = [
+    {
+      question: "How can I place an order?",
+      answer:
+        "Browse our products, select the product you want, add it to your shopping cart, and proceed to checkout. Enter your delivery information, choose your preferred payment method, and confirm your order."
+    },
+    {
+      question: "What types of products are available on Nexora?",
+      answer:
+        "Nexora offers a wide range of electronic products, including mobile phones, laptops, headphones, smartwatches, cameras, and other electronic accessories."
+    },
+    {
+      question: "What payment methods are available?",
+      answer:
+        "Nexora supports Cash on Delivery (COD) and online card payments through the available payment gateway."
+    },
+    {
+      question: "How much is the delivery charge?",
+      answer:
+        "Delivery charges depend on your delivery location and the total quantity of products ordered. Different delivery rates apply for customers inside and outside Dhaka."
+    },
+    {
+      question: "Can I cancel my order?",
+      answer:
+        "Orders can be cancelled within the first 12 hours without any cancellation fee. A 10% cancellation fee applies between 12 and 24 hours. Orders cannot be cancelled after 24 hours."
+    },
+    {
+      question: "How can I track my order?",
+      answer:
+        "You can check your order information and current order status through your customer account. Log in to your account and visit the order section to view your order details."
+    },
+    {
+      question: "Can I request a refund?",
+      answer:
+        "Refund requests are subject to the applicable refund policy and order conditions. Please review our Refund Policy page for more information about refund eligibility and procedures."
+    },
+    {
+      question: "How can I contact customer support?",
+      answer:
+        "If you have any questions or need assistance with products, orders, payments, or delivery, you can contact Nexora through the contact information provided on our website."
+    }
+  ];
 
   return (
     <div className="support-page">
@@ -82,6 +126,13 @@ export default function FAQ() {
           border-radius: 14px;
           padding: 24px;
           box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+          transition: border-color 0.2s ease,
+                      box-shadow 0.2s ease;
+        }
+
+        .faq-card:hover {
+          border-color: #bfdbfe;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
 
         .faq-question {
@@ -139,74 +190,26 @@ export default function FAQ() {
           </h1>
 
           <p className="support-description">
-            Find answers to the most common questions about
-            nexora Mobile &amp; Solar products, services, orders,
-            payments, delivery, and support.
+            Find answers to common questions about Nexora
+            products, orders, payments, delivery, cancellations,
+            refunds, and customer support.
           </p>
 
         </div>
 
         <div className="faq-list">
 
-          <div className="faq-card">
-            <h3 className="faq-question">
-              How can I place an order?
-            </h3>
+          {faqs.map((faq, index) => (
+            <div className="faq-card" key={index}>
+              <h3 className="faq-question">
+                {faq.question}
+              </h3>
 
-            <p className="faq-answer">
-              Browse our products, select the product you want,
-              add it to your cart, and proceed to checkout.
-              You can then choose your preferred payment method
-              and complete your order.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h3 className="faq-question">
-              What payment methods are available?
-            </h3>
-
-            <p className="faq-answer">
-              We support Cash on Delivery and online payment
-              options through our available payment gateway.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h3 className="faq-question">
-              Can I request a refund?
-            </h3>
-
-            <p className="faq-answer">
-              Refund eligibility depends on the order status,
-              payment method, and our refund policy. Please
-              review the Refund Policy page for complete details.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h3 className="faq-question">
-              Do you provide Mobile installation and service?
-            </h3>
-
-            <p className="faq-answer">
-              Yes. Customers can request Mobile-related services
-              through our Service Request system. An admin can
-              assign a technician to handle the service.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h3 className="faq-question">
-              How can I contact customer support?
-            </h3>
-
-            <p className="faq-answer">
-              You can contact nexora Mobile &amp; Solar using the
-              phone number, email address, or location information
-              provided in the footer of our website.
-            </p>
-          </div>
+              <p className="faq-answer">
+                {faq.answer}
+              </p>
+            </div>
+          ))}
 
         </div>
 

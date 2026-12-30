@@ -173,10 +173,10 @@ const deliveryFee = useMemo(() => {
   }
 
   if (deliveryLocation === "inside") {
-    if (totalQuantity <= 2) return 50;
-    if (totalQuantity <= 5) return 60;
     if (totalQuantity <= 10) return 80;
-    return 120;
+    if (totalQuantity <= 20) return 100;
+    if (totalQuantity <= 30) return 120;
+    return 150;
   }
 
   if (deliveryLocation === "outside") {
