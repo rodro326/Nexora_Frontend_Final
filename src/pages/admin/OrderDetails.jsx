@@ -497,7 +497,7 @@ const styles = `
 
   .od-table {
     width: 100%;
-    min-width: 650px;
+    min-width: 780px;
     border-collapse: collapse;
   }
 
@@ -1332,6 +1332,59 @@ export default function OrderDetails() {
     return null;
   }
 
+  // VAT breakdown: use saved order data, never add VAT again to total_amount.
+  const readAmount = (...values) => {
+    for (const value of values) {
+      if (value == null || typeof value === "boolean" || String(value).trim() === "") continue;
+      const amount = Number(value);
+      if (Number.isFinite(amount) && amount >= 0) return amount;
+    }
+    return null;
+  };
+  const toCents = (amount) => Math.round(amount * 100);
+  const orderItems = Array.isArray(order.items) ? order.items : [];
+  const itemSubtotals = orderItems.map((item) => {
+    const price = readAmount(item.unit_price, item.unitPrice, item.price);
+    const qty = readAmount(item.quantity);
+    const amount = readAmount(item.subtotal, item.total, price !== null && qty !== null ? price * qty : null);
+    return amount === null ? null : toCents(amount);
+  });
+  const subtotalCents = orderItems.length && itemSubtotals.every(v => v !== null)
+    ? itemSubtotals.reduce((sum, value) => sum + value, 0) : null;
+  let deliveryFee = readAmount(order.delivery_fee, order.deliveryFee, order.delivery_charge,
+    order.shipping_fee, notes.deliveryFee, notes.delivery_fee, notes.delivery_charge, notes.delivery?.fee);
+  let vatRate = readAmount(order.vat_rate, order.vatRate, notes.vat_rate, notes.vatRate);
+  const savedVatAmount = readAmount(order.vat_amount, order.vatAmount, notes.vat_amount, notes.vatAmount);
+  const savedTotal = readAmount(order.total_amount, order.totalAmount, order.total);
+  let vatCents = savedVatAmount === null ? null : toCents(savedVatAmount);
+  let estimatedBreakdown = false;
+  if (savedTotal !== null && subtotalCents !== null) {
+    const remainder = toCents(savedTotal) - subtotalCents;
+    const expectedVat = Math.round(subtotalCents * (vatRate ?? 5) / 100);
+    const quantity = orderItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    const inside = quantity <= 10 ? 80 : quantity <= 20 ? 100 : quantity <= 30 ? 120 : 150;
+    const outside = quantity <= 2 ? 100 : quantity <= 5 ? 150 : quantity <= 10 ? 200 : 250;
+    const fees = [inside, outside].map(toCents);
+    if (vatCents === null && deliveryFee !== null && remainder - toCents(deliveryFee) === expectedVat) {
+      vatCents = expectedVat;
+      estimatedBreakdown = true;
+      vatRate = vatRate ?? 5;
+    }
+    if (deliveryFee === null && vatCents !== null && remainder >= vatCents) {
+      deliveryFee = (remainder - vatCents) / 100;
+      estimatedBreakdown = true;
+    }
+    if (vatCents === null && deliveryFee === null && quantity > 0 &&
+        fees.includes(remainder - expectedVat) && !fees.includes(remainder)) {
+      vatCents = expectedVat;
+      vatRate = vatRate ?? 5;
+      deliveryFee = (remainder - expectedVat) / 100;
+      estimatedBreakdown = true;
+    }
+  }
+  const vatLabel = vatRate === null ? "VAT" : `VAT (${vatRate}%)`;
+  const displayAmount = (amount) => amount === null ? "Not available" : formatMoney(amount);
+
   // Delivery data
   const deliveryAddress =
     notes.delivery_address ||
@@ -1594,88 +1647,34 @@ export default function OrderDetails() {
               </div>
             </div>
 
-            <div className="od-table-wrap">
-              <table className="od-table">
-                <thead>
-                  <tr>
-                    <th>
-                      Product
-                    </th>
-
-                    <th className="od-th-center">
-                      Price
-                    </th>
-
-                    <th className="od-th-center">
-                      Qty
-                    </th>
-
-                    <th className="od-th-right">
-                      Subtotal
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {Array.isArray(
-                    order.items
-                  ) &&
-                    order.items.map(
-                      (item) => {
-                        const product =
-                          item.product;
-
-                        return (
-                          <tr
-                            key={item.id}
-                          >
-                            <td>
-                              <div>
-                                <p className="od-product-name">
-                                  {product?.name ||
-                                    item.name ||
-                                    "Product"}
-                                </p>
-
-                               
-                              </div>
-                            </td>
-
-                            <td className="od-td-center">
-                              {formatMoney(
-                                item.unit_price ??
-                                  item.price
-                              )}
-                            </td>
-
-                            <td className="od-td-center--bold">
-                              {item.quantity ||
-                                0}
-                            </td>
-
-                            <td className="od-td-right">
-                              {formatMoney(
-                                item.subtotal
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      }
-                    )}
-                </tbody>
-              </table>
+            <div className="od-card-body" style={{ display: "grid", gap: 12 }}>
+              {orderItems.map((item, index) => (
+                <div key={item.id ?? index} style={{ display: "grid", gap: 12, paddingBottom: 12, borderBottom: "1px solid #f1f5f9" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                    <span className="od-table-total-label">Product Name</span>
+                    <strong style={{ textAlign: "right", color: "#1e293b" }}>{item.product?.name || item.name || item.title || "Product"}</strong>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                    <span className="od-table-total-label">Quantity</span>
+                    <strong>{item.quantity ?? "Not available"}</strong>
+                  </div>
+                </div>
+              ))}
+              {[
+                ["Subtotal", subtotalCents === null ? null : subtotalCents / 100],
+                [vatLabel, vatCents === null ? null : vatCents / 100],
+                ["Delivery Charge", deliveryFee],
+              ].map(([label, amount]) => (
+                <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                  <span className="od-table-total-label">{label}</span>
+                  <strong>{displayAmount(amount)}</strong>
+                </div>
+              ))}
+              {estimatedBreakdown && <small className="od-card-subtitle">Estimated VAT and delivery breakdown.</small>}
             </div>
-
             <div className="od-table-footer">
-              <span className="od-table-total-label">
-                Total
-              </span>
-
-              <span className="od-table-total-value">
-                {formatMoney(
-                  order.total_amount
-                )}
-              </span>
+              <span className="od-table-total-label">Grand Total</span>
+              <span className="od-table-total-value">{displayAmount(savedTotal)}</span>
             </div>
           </div>
         </div>

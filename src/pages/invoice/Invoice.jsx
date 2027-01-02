@@ -370,18 +370,62 @@ export default function Invoice() {
       0
   );
 
-  const subtotal = Number(
-    order.subtotal ??
-      order.sub_total ??
-      order.subTotal ??
-      totalAmount
-  );
-
-  const deliveryFee = Number(
-    order.delivery_fee ??
-      order.deliveryFee ??
-      0
-  );
+  // Order price breakdown: use saved order values first.
+  const moneyValue = (...values) => {
+    for (const value of values) {
+      if (value == null || value === "" || typeof value === "boolean") continue;
+      const number = Number(value);
+      if (Number.isFinite(number) && number >= 0) return number;
+    }
+    return null;
+  };
+  const roundMoney = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
+  const formatMoney = (value) => value == null ? "Not available" :
+    `৳${value.toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
+  const itemAmounts = items.map((item) => {
+    const price = moneyValue(item.unit_price, item.unitPrice, item.price);
+    const qty = moneyValue(item.quantity);
+    return moneyValue(item.subtotal, item.total,
+      price !== null && qty !== null ? price * qty : null);
+  });
+  const subtotalAmount = moneyValue(order.subtotal, order.sub_total, order.subTotal, notes?.subtotal,
+    items.length && itemAmounts.every(value => value !== null)
+      ? roundMoney(itemAmounts.reduce((sum, value) => sum + value, 0)) : null);
+  let vatRate = moneyValue(order.vat_rate, order.vatRate, notes?.vat_rate, notes?.vatRate);
+  let vatAmount = moneyValue(order.vat_amount, order.vatAmount, notes?.vat_amount, notes?.vatAmount);
+  let deliveryCharge = moneyValue(order.delivery_charge, order.delivery_fee, order.deliveryFee,
+    notes?.delivery_charge, notes?.delivery_fee, notes?.deliveryFee, notes?.delivery?.fee);
+  // Recover a missing component only when the other components are known.
+  if (subtotalAmount !== null) {
+    if (vatAmount === null && deliveryCharge !== null) {
+      const remainder = roundMoney(totalAmount - subtotalAmount - deliveryCharge);
+      if (remainder >= 0) vatAmount = remainder;
+    }
+    if (vatAmount === null && vatRate !== null) {
+      vatAmount = roundMoney(subtotalAmount * vatRate / 100);
+    }
+    if (deliveryCharge === null && vatAmount !== null) {
+      const remainder = roundMoney(totalAmount - subtotalAmount - vatAmount);
+      if (remainder >= 0) deliveryCharge = remainder;
+    }
+  }
+  // Legacy demo orders: infer the split only if it matches the known checkout fee schedule.
+  let estimatedBreakdown = false;
+  if (subtotalAmount !== null && vatAmount === null && deliveryCharge === null && items.length) {
+    const quantity = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    const inside = quantity <= 10 ? 80 : quantity <= 20 ? 100 : quantity <= 30 ? 120 : 150;
+    const outside = quantity <= 2 ? 100 : quantity <= 5 ? 150 : quantity <= 10 ? 200 : 250;
+    const remainder = roundMoney(totalAmount - subtotalAmount);
+    const demoVat = roundMoney(subtotalAmount * 0.05);
+    const inferredFee = roundMoney(remainder - demoVat);
+    // Do not confuse an old VAT-free order with a VAT-inclusive order.
+    if (quantity > 0 && [inside, outside].includes(inferredFee) && ![inside, outside].includes(remainder)) {
+      vatAmount = demoVat;
+      vatRate = 5;
+      deliveryCharge = inferredFee;
+      estimatedBreakdown = true;
+    }
+  }
 
   const transactionId =
     order.transaction_id ||
@@ -803,39 +847,20 @@ export default function Invoice() {
               <div className="inv-totals">
 
                 <div className="inv-totalrow">
-                  <span className="inv-totalrow__label">
-                    Subtotal
-                  </span>
-                  
-                  
-
-                  <span className="inv-totalrow__value">
-                    ৳{subtotal.toLocaleString()}
-                  </span>
+                  <span className="inv-totalrow__label">Subtotal</span>
+                  <span className="inv-totalrow__value">{formatMoney(subtotalAmount)}</span>
                 </div>
                 <div className="inv-totalrow">
-                  <span className="inv-totalrow__label">
-                    Delivery
-                  </span>
-                  <span className="ods-summaryrow__value">
-                  Included
-                </span>
-                  
-
-                  
+                  <span className="inv-totalrow__label">VAT{vatRate !== null ? ` (${vatRate}%)` : ""}</span>
+                  <span className="inv-totalrow__value">{formatMoney(vatAmount)}</span>
                 </div>
-
                 <div className="inv-totalrow">
-  {/* <span className="inv-totalrow__label">
-    Delivery
-  </span>
-
-  <span className="inv-totalrow__value">
-    Included
-  </span> */}
-</div>
-
-                
+                  <span className="inv-totalrow__label">Delivery Charge</span>
+                  <span className="inv-totalrow__value">{formatMoney(deliveryCharge)}</span>
+                </div>
+                {estimatedBreakdown && (
+                  <small className="inv-totalrow__label">Estimated VAT and delivery breakdown.</small>
+                )}
 
                 <div className="inv-grandtotal">
                   <span className="inv-grandtotal__label">

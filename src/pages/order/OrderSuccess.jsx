@@ -408,6 +408,13 @@ export default function OrderSuccess() {
                 ৳{Number(checkout.subtotal || 0).toLocaleString()}
               </strong>
             </div>
+            
+            <div className="os-summary__row">
+  <span>VAT ({checkout.vatRate ?? 5}%)</span>
+  <strong>
+    ৳{Number(checkout.vatAmount ?? 0).toLocaleString()}
+  </strong>
+</div>
 
             <div className="os-summary__row">
               <span>Delivery Charge</span>

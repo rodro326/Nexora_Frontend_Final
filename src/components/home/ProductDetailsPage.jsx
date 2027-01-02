@@ -293,11 +293,11 @@ export default function ProductDetailsPage() {
   const stockCount = Number(product.stock) || 0;
 
   const stockStatus =
-    stockCount === 0
-      ? "Out of Stock"
-      : stockCount <= 10
-      ? "Low Stock"
-      : "In Stock";
+  stockCount === 0
+  ? "Out of Stock"
+  : stockCount <= 10
+  ? `Low Stock (Only ${stockCount} left)`
+  : "In Stock";
 
   const warrantyText = product.warranty || "";
 
@@ -367,28 +367,37 @@ export default function ProductDetailsPage() {
   // =====================================================
 
   const handleAddToCart = () => {
+    // CHECK CUSTOMER LOGIN
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+  
+    if (!token || !user) {
+      navigate("/login");
+      return;
+    }
+  
     if (stockCount <= 0) return;
-
+  
     let cart = [];
-
+  
     try {
       const savedCart =
         localStorage.getItem("nexora_cart");
-
+  
       cart = savedCart ? JSON.parse(savedCart) : [];
-
+  
       if (!Array.isArray(cart)) {
         cart = [];
       }
     } catch (error) {
       cart = [];
     }
-
+  
     const existingIndex = cart.findIndex(
       (item) =>
         Number(item.id) === Number(product.id)
     );
-
+  
     const cartItem = {
       id: product.id,
       name: product.name,
@@ -401,11 +410,11 @@ export default function ProductDetailsPage() {
       brand,
       warranty: warrantyText,
     };
-
+  
     if (existingIndex !== -1) {
       const currentQuantity =
         Number(cart[existingIndex].quantity) || 0;
-
+  
       cart[existingIndex] = {
         ...cart[existingIndex],
         ...cartItem,
@@ -417,18 +426,18 @@ export default function ProductDetailsPage() {
     } else {
       cart.push(cartItem);
     }
-
+  
     localStorage.setItem(
       "nexora_cart",
       JSON.stringify(cart)
     );
-
+  
     window.dispatchEvent(
       new Event("cartUpdated")
     );
-
+  
     setCartToast(true);
-
+  
     setTimeout(() => {
       setCartToast(false);
     }, 2500);

@@ -190,8 +190,11 @@ const deliveryFee = useMemo(() => {
 }, [deliveryLocation, totalQuantity]);
 
 
-  const total =
-    subtotal + Number(deliveryFee || 0);
+  const vatRate = 5;
+  const vatAmount = Number(((subtotal * vatRate) / 100).toFixed(2));
+  const total = Number(
+    (subtotal + vatAmount + Number(deliveryFee || 0)).toFixed(2)
+  );
 
 
 
@@ -279,6 +282,9 @@ const deliveryFee = useMemo(() => {
       items: cart,
 
       subtotal,
+
+      vatRate,
+      vatAmount,
 
       deliveryFee,
 
@@ -955,6 +961,17 @@ const deliveryFee = useMemo(() => {
                     </span>
                   </div>
 
+                  {/* VAT / TAX */}
+
+                  <div className="ck-pricerow">
+                    <span className="ck-pricerow__label">
+                      VAT ({vatRate}%)
+                    </span>
+                    <span className="ck-pricerow__value">
+                      {formatMoney(vatAmount)}
+                    </span>
+                  </div>
+
                   {/* DELIVERY */}
 
                   <div className="ck-pricerow">
@@ -1126,6 +1143,17 @@ const deliveryFee = useMemo(() => {
 
                   <span className="ck-pricerow__value">
                     {formatMoney(subtotal)}
+                  </span>
+                </div>
+
+                {/* VAT / TAX */}
+
+                <div className="ck-pricerow">
+                  <span className="ck-pricerow__label">
+                    VAT ({vatRate}%)
+                  </span>
+                  <span className="ck-pricerow__value">
+                    {formatMoney(vatAmount)}
                   </span>
                 </div>
 

@@ -51,11 +51,11 @@ function ProductCard({ product }) {
   const stockCount = Number(product.stock) || 0;
 
   const stockStatus =
-    stockCount === 0
-      ? "Out of Stock"
-      : stockCount <= 10
-      ? "Low Stock"
-      : "In Stock";
+  stockCount === 0
+    ? "Out of Stock"
+    : stockCount <= 10
+    ? `Low Stock (Only ${stockCount} left)`
+    : "In Stock";
 
   const stockClassName =
     stockCount === 0
@@ -77,19 +77,29 @@ function ProductCard({ product }) {
   // =====================================================
 
   const handleAddToCart = () => {
+    // CHECK CUSTOMER LOGIN
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+  
+    if (!token || !user) {
+      navigate("/login");
+      return;
+    }
+  
+    // CHECK STOCK
     if (stockCount <= 0) {
       return;
     }
-
+  
     try {
       const savedCart = localStorage.getItem("nexora_cart");
-
+  
       let cart = [];
-
+  
       if (savedCart) {
         try {
           const parsedCart = JSON.parse(savedCart);
-
+  
           if (Array.isArray(parsedCart)) {
             cart = parsedCart;
           }
@@ -98,87 +108,60 @@ function ProductCard({ product }) {
           cart = [];
         }
       }
-
+  
+      // CHECK EXISTING PRODUCT
       const existingIndex = cart.findIndex(
-        (item) =>
-          Number(item.id) === Number(product.id)
+        (item) => Number(item.id) === Number(product.id)
       );
-
-      // =================================================
+  
       // EXISTING PRODUCT
-      // =================================================
-
       if (existingIndex !== -1) {
         const existingItem = cart[existingIndex];
-
+  
         const currentQuantity =
           Number(existingItem.quantity) || 1;
-
+  
         if (currentQuantity >= stockCount) {
           setShowSuccess(false);
           return;
         }
-
+  
         cart[existingIndex] = {
           ...existingItem,
           quantity: currentQuantity + 1,
+          brand: brand,
         };
       }
-
-      // =================================================
+  
       // NEW PRODUCT
-      // =================================================
-
       else {
         cart.push({
           id: product.id,
           name: product.name,
           image: product.image || null,
-
           price: displayPrice,
           originalPrice: originalPrice,
-
           quantity: 1,
           stock: stockCount,
-
-          SKU: product.SKU || "",
-
           brand: brand,
-
-          discountPrice: hasDiscount
-            ? displayPrice
-            : null,
-
+          discountPrice: hasDiscount ? displayPrice : null,
           warranty: product.warranty || "",
         });
       }
-
-      // =================================================
+  
       // SAVE CART
-      // =================================================
-
-      localStorage.setItem(
-        "nexora_cart",
-        JSON.stringify(cart)
-      );
-
-      // =================================================
-      // UPDATE CART COUNT
-      // =================================================
-
-      window.dispatchEvent(
-        new Event("cartUpdated")
-      );
-
-      // =================================================
+      localStorage.setItem("nexora_cart", JSON.stringify(cart));
+  
+      // UPDATE NAVBAR CART COUNT
+      window.dispatchEvent(new Event("cartUpdated"));
+  
       // SUCCESS POPUP
-      // =================================================
-
       setShowSuccess(true);
-
+  
       setTimeout(() => {
         setShowSuccess(false);
       }, 2500);
+  
     } catch (error) {
       console.error("Add to cart error:", error);
     }
